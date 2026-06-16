@@ -7,6 +7,9 @@ COUNT_ARRAY="${COUNT_ARRAY:-0-31}"
 OUT_DIR="${OUT_DIR:-/groups/ac2248_gp/pd2853/data/HT29_TReK}"
 CREATE_BAM="${CREATE_BAM:-true}"
 WRITE_DENSE_TSV="${WRITE_DENSE_TSV:-false}"
+PARTITION="${PARTITION:-}"
+ACCOUNT="${ACCOUNT:-}"
+QOS="${QOS:-}"
 
 die() {
     printf 'ERROR: %s\n' "$*" >&2
@@ -19,8 +22,14 @@ command -v sbatch >/dev/null 2>&1 || die "sbatch is not available"
 
 mkdir -p "${PROJECT_DIR}/logs" "${OUT_DIR}"
 
+sbatch_extra=()
+[[ -z "${PARTITION}" ]] || sbatch_extra+=(--partition="${PARTITION}")
+[[ -z "${ACCOUNT}" ]] || sbatch_extra+=(--account="${ACCOUNT}")
+[[ -z "${QOS}" ]] || sbatch_extra+=(--qos="${QOS}")
+
 count_job_raw="$(
     sbatch --parsable \
+        "${sbatch_extra[@]}" \
         --array="${COUNT_ARRAY}" \
         --export=ALL,PROJECT_DIR="${PROJECT_DIR}",CREATE_BAM="${CREATE_BAM}",PREPROCESSED_DATA_DIR="${OUT_DIR}" \
         "${PROJECT_DIR}/scripts/run_cellranger_count.slurm"
@@ -29,6 +38,7 @@ count_job="${count_job_raw%%;*}"
 
 aggr_1d_raw="$(
     sbatch --parsable \
+        "${sbatch_extra[@]}" \
         --dependency=afterok:"${count_job}" \
         --export=ALL,PROJECT_DIR="${PROJECT_DIR}",AGGR_SET=1d,PREPROCESSED_DATA_DIR="${OUT_DIR}" \
         "${PROJECT_DIR}/scripts/run_cellranger_count.slurm" aggr
@@ -37,6 +47,7 @@ aggr_1d_job="${aggr_1d_raw%%;*}"
 
 aggr_4d_raw="$(
     sbatch --parsable \
+        "${sbatch_extra[@]}" \
         --dependency=afterok:"${count_job}" \
         --export=ALL,PROJECT_DIR="${PROJECT_DIR}",AGGR_SET=4d,PREPROCESSED_DATA_DIR="${OUT_DIR}" \
         "${PROJECT_DIR}/scripts/run_cellranger_count.slurm" aggr
@@ -45,6 +56,7 @@ aggr_4d_job="${aggr_4d_raw%%;*}"
 
 export_job_raw="$(
     sbatch --parsable \
+        "${sbatch_extra[@]}" \
         --dependency=afterok:"${aggr_1d_job}":"${aggr_4d_job}" \
         --export=ALL,PROJECT_DIR="${PROJECT_DIR}",OUT_DIR="${OUT_DIR}",GENE_SOURCE=cellranger,WRITE_DENSE_TSV="${WRITE_DENSE_TSV}" \
         "${PROJECT_DIR}/scripts/export_trek_preprocessed.slurm"

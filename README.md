@@ -124,6 +124,21 @@ Optional settings:
 CREATE_BAM=true bash scripts/submit_full_preprocessing.sh
 WRITE_DENSE_TSV=true bash scripts/submit_full_preprocessing.sh
 OUT_DIR=/groups/ac2248_gp/pd2853/data/HT29_TReK bash scripts/submit_full_preprocessing.sh
+PARTITION=<slurm_partition> bash scripts/submit_full_preprocessing.sh
+ACCOUNT=<slurm_account> bash scripts/submit_full_preprocessing.sh
+QOS=<slurm_qos> bash scripts/submit_full_preprocessing.sh
+```
+
+If Slurm reports an invalid partition, list available partitions with:
+
+```bash
+sinfo -s
+```
+
+Then rerun with the correct partition name:
+
+```bash
+PARTITION=<slurm_partition> bash scripts/submit_full_preprocessing.sh
 ```
 
 The dense TSV option also writes:

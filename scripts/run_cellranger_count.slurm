@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=HT29_TReK_CR
-#SBATCH --partition=compute
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16
