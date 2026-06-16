@@ -1,0 +1,23 @@
+# One non-comment row equals one Cell Ranger output folder.
+# Columns are tab-separated.
+#
+# Gene-expression-only mode:
+#   cellranger_id          = name of the Cell Ranger output folder
+#   gex_fastq_sample       = FASTQ sample prefix for the gene expression library
+#   libraries_csv          = NA
+#   feature_ref            = NA
+#
+# Feature-barcode mode, matching the old HRTReK_RunCellRanger.sh pattern:
+#   cellranger_id          = name of the Cell Ranger output folder
+#   gex_fastq_sample       = NA
+#   libraries_csv          = full path to the per-sample Cell Ranger libraries CSV
+#   feature_ref            = full path to the TReK feature reference CSV
+#
+# Replace the example rows below after running:
+#   bash scripts/run_cellranger_count.slurm inspect
+cellranger_id	gex_fastq_sample	libraries_csv	feature_ref
+TREK20	TREK20	NA	NA
+TREK33	TREK33	NA	NA
+TREK53	TREK53	NA	NA
+TREK96	TREK96	NA	NA
+TREK144	TREK144	NA	NA

@@ -1,0 +1,35 @@
+.DS_Store
+.vscode/
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+*-checkpoint.ipynb
+
+# Logs
+*.log
+*.out
+*.err
+
+# Raw / large genomics files
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.bam
+*.bai
+*.sam
+*.cram
+*.h5
+*.h5ad
+*.loom
+*.mtx
+*.mtx.gz
+*.tar
+*.tar.gz
+*.zip
+
+
+# Python/cache
+__pycache__/
+*.pyc
+EOF
+
