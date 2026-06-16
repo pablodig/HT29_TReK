@@ -14,6 +14,8 @@ get_arg <- function(name, default = NULL) {
 config_file <- get_arg("config", "config/trek_preprocessed_sources.tsv")
 out_dir <- get_arg("out-dir", "/groups/ac2248_gp/pd2853/data/HT29_TReK")
 timepoint_filter <- get_arg("timepoint", "all")
+gene_source <- get_arg("gene-source", "cellranger")
+matrix_subdir <- get_arg("matrix-subdir", "trek_feature_bc_matrix")
 write_dense <- tolower(get_arg("write-dense-tsv", "false")) %in% c("true", "1", "yes")
 
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
@@ -22,6 +24,44 @@ stop_if_missing <- function(path, label) {
   if (is.na(path) || !nzchar(path) || !file.exists(path)) {
     stop(label, " does not exist: ", path, call. = FALSE)
   }
+}
+
+row_sums <- function(mat) {
+  if (inherits(mat, "Matrix")) return(Matrix::rowSums(mat))
+  rowSums(mat)
+}
+
+read_tsv_gz <- function(path, header = FALSE) {
+  con <- gzfile(path, open = "rt")
+  on.exit(close(con), add = TRUE)
+  read.delim(con, header = header, stringsAsFactors = FALSE, check.names = FALSE)
+}
+
+read_feature_bc_matrix <- function(matrix_dir) {
+  stop_if_missing(matrix_dir, "cellranger_matrix_dir")
+
+  matrix_path <- file.path(matrix_dir, "matrix.mtx.gz")
+  features_path <- file.path(matrix_dir, "features.tsv.gz")
+  barcodes_path <- file.path(matrix_dir, "barcodes.tsv.gz")
+
+  stop_if_missing(matrix_path, "Cell Ranger matrix.mtx.gz")
+  stop_if_missing(features_path, "Cell Ranger features.tsv.gz")
+  stop_if_missing(barcodes_path, "Cell Ranger barcodes.tsv.gz")
+
+  mat <- readMM(gzfile(matrix_path, open = "rt"))
+  features <- read_tsv_gz(features_path, header = FALSE)
+  barcodes <- read_tsv_gz(barcodes_path, header = FALSE)
+
+  if (nrow(features) != nrow(mat)) {
+    stop("Feature count does not match matrix rows in ", matrix_dir, call. = FALSE)
+  }
+  if (nrow(barcodes) != ncol(mat)) {
+    stop("Barcode count does not match matrix columns in ", matrix_dir, call. = FALSE)
+  }
+
+  rownames(mat) <- make.unique(as.character(features[[1]]))
+  colnames(mat) <- as.character(barcodes[[1]])
+  Matrix(mat, sparse = TRUE)
 }
 
 clean_scalar <- function(x) {
@@ -135,16 +175,21 @@ write_cell_annotation <- function(cells, timepoint, output_id, path) {
   write.table(annotation, path, quote = FALSE, sep = "\t", row.names = FALSE)
 }
 
-write_run_summary <- function(output_id, timepoint, combined, out_root, dense_path) {
+write_run_summary <- function(output_id, timepoint, combined, out_root, dense_path, source_summary) {
   summary <- data.frame(
     output_id = output_id,
     timepoint = timepoint,
+    gene_source = source_summary$gene_source,
+    cellranger_matrix_dir = source_summary$cellranger_matrix_dir,
+    gene_cells_before_intersection = source_summary$gene_cells_before_intersection,
+    polii_cells_before_intersection = source_summary$polii_cells_before_intersection,
+    poliii_cells_before_intersection = source_summary$poliii_cells_before_intersection,
     features = nrow(combined),
     cells = ncol(combined),
     gene_expression_features = sum(!startsWith(rownames(combined), "PolII_sgRNA_") & !startsWith(rownames(combined), "PolIII_sgRNA_")),
     polii_sgrna_features = sum(startsWith(rownames(combined), "PolII_sgRNA_")),
     poliii_sgrna_features = sum(startsWith(rownames(combined), "PolIII_sgRNA_")),
-    matrix_market_dir = file.path(out_root, "feature_bc_matrix"),
+    matrix_market_dir = file.path(out_root, matrix_subdir),
     cell_annotation = file.path(out_root, paste0(output_id, "_cell_silencing_annotation.tsv")),
     dense_tsv = ifelse(is.null(dense_path), "not_written", dense_path),
     stringsAsFactors = FALSE
@@ -153,10 +198,14 @@ write_run_summary <- function(output_id, timepoint, combined, out_root, dense_pa
 }
 
 config <- read.delim(config_file, stringsAsFactors = FALSE, check.names = FALSE)
-required_cols <- c("timepoint", "output_id", "preprocess_rda", "bcassignment_rda")
+required_cols <- c("timepoint", "output_id", "cellranger_matrix_dir", "preprocess_rda", "bcassignment_rda")
 missing_cols <- setdiff(required_cols, colnames(config))
 if (length(missing_cols) > 0) {
   stop("Config is missing required columns: ", paste(missing_cols, collapse = ", "), call. = FALSE)
+}
+
+if (!(gene_source %in% c("cellranger", "archived"))) {
+  stop("--gene-source must be 'cellranger' or 'archived'", call. = FALSE)
 }
 
 if (timepoint_filter != "all") {
@@ -169,6 +218,7 @@ if (nrow(config) == 0) {
 for (i in seq_len(nrow(config))) {
   timepoint <- config$timepoint[[i]]
   output_id <- config$output_id[[i]]
+  cellranger_matrix_dir <- config$cellranger_matrix_dir[[i]]
   preprocess_rda <- config$preprocess_rda[[i]]
   bcassignment_rda <- config$bcassignment_rda[[i]]
 
@@ -183,6 +233,14 @@ for (i in seq_len(nrow(config))) {
     stop(preprocess_rda, " is missing objects: ", paste(missing_preprocess, collapse = ", "), call. = FALSE)
   }
 
+  if (gene_source == "cellranger") {
+    message("Loading regenerated Cell Ranger gene-expression matrix from ", cellranger_matrix_dir)
+    exprs <- read_feature_bc_matrix(cellranger_matrix_dir)
+  } else {
+    message("Using archived gene-expression matrix from ", preprocess_rda)
+    exprs <- Matrix(exprs, sparse = TRUE)
+  }
+
   message("Loading ", bcassignment_rda)
   loaded_assignment <- load(bcassignment_rda)
   if (!("BC_assigned" %in% loaded_assignment)) {
@@ -192,12 +250,25 @@ for (i in seq_len(nrow(config))) {
   rownames(exprs_PolIIBC) <- paste0("PolII_sgRNA_", rownames(exprs_PolIIBC))
   rownames(exprs_PolIIIBC) <- paste0("PolIII_sgRNA_", rownames(exprs_PolIIIBC))
 
-  exprs <- exprs[apply(exprs, 1, sum) > 0, , drop = FALSE]
+  exprs <- exprs[row_sums(exprs) > 0, , drop = FALSE]
 
   common_cells <- Reduce(intersect, list(colnames(exprs), colnames(exprs_PolIIBC), colnames(exprs_PolIIIBC)))
   if (length(common_cells) == 0) {
-    stop("No common cells across exprs, exprs_PolIIBC, and exprs_PolIIIBC for ", output_id, call. = FALSE)
+    stop(
+      "No common cells across gene-expression, exprs_PolIIBC, and exprs_PolIIIBC for ",
+      output_id,
+      ". If Cell Ranger was rerun, check that cellranger aggr used the same sample order as the archived TReK aggregation.",
+      call. = FALSE
+    )
   }
+
+  source_summary <- list(
+    gene_source = gene_source,
+    cellranger_matrix_dir = ifelse(gene_source == "cellranger", cellranger_matrix_dir, "not_used"),
+    gene_cells_before_intersection = ncol(exprs),
+    polii_cells_before_intersection = ncol(exprs_PolIIBC),
+    poliii_cells_before_intersection = ncol(exprs_PolIIIBC)
+  )
 
   exprs <- exprs[, common_cells, drop = FALSE]
   exprs_PolIIBC <- exprs_PolIIBC[, common_cells, drop = FALSE]
@@ -212,7 +283,7 @@ for (i in seq_len(nrow(config))) {
   out_root <- file.path(out_dir, output_id)
   dir.create(out_root, recursive = TRUE, showWarnings = FALSE)
 
-  matrix_dir <- file.path(out_root, "feature_bc_matrix")
+  matrix_dir <- file.path(out_root, matrix_subdir)
   message("Writing Matrix Market output to ", matrix_dir)
   write_matrix_market(combined, matrix_dir)
 
@@ -227,7 +298,7 @@ for (i in seq_len(nrow(config))) {
     write_tsv_gz_matrix(combined, dense_path)
   }
 
-  write_run_summary(output_id, timepoint, combined, out_root, dense_path)
+  write_run_summary(output_id, timepoint, combined, out_root, dense_path, source_summary)
 
   rm(exprs, exprs_PolIIBC, exprs_PolIIIBC, combined)
   if (exists("BC_assigned", inherits = FALSE)) rm(BC_assigned)

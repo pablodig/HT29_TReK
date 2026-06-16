@@ -15,6 +15,8 @@ PROJECT_DIR="${PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(pwd)}}"
 CONFIG="${CONFIG:-${PROJECT_DIR}/config/trek_preprocessed_sources.tsv}"
 OUT_DIR="${OUT_DIR:-/groups/ac2248_gp/pd2853/data/HT29_TReK}"
 TIMEPOINT="${TIMEPOINT:-all}"
+GENE_SOURCE="${GENE_SOURCE:-cellranger}"
+MATRIX_SUBDIR="${MATRIX_SUBDIR:-trek_feature_bc_matrix}"
 WRITE_DENSE_TSV="${WRITE_DENSE_TSV:-false}"
 RSCRIPT="${RSCRIPT:-Rscript}"
 R_MODULE="${R_MODULE:-}"
@@ -45,12 +47,16 @@ log "Exporting TReK preprocessed matrices"
 log "Config: ${CONFIG}"
 log "Output directory: ${OUT_DIR}"
 log "Timepoint: ${TIMEPOINT}"
+log "Gene source: ${GENE_SOURCE}"
+log "Matrix subdirectory: ${MATRIX_SUBDIR}"
 log "Write dense TSV: ${WRITE_DENSE_TSV}"
 
 "${RSCRIPT}" --vanilla "${PROJECT_DIR}/scripts/export_trek_preprocessed.R" \
     --config="${CONFIG}" \
     --out-dir="${OUT_DIR}" \
     --timepoint="${TIMEPOINT}" \
+    --gene-source="${GENE_SOURCE}" \
+    --matrix-subdir="${MATRIX_SUBDIR}" \
     --write-dense-tsv="${WRITE_DENSE_TSV}"
 
 log "Done"
