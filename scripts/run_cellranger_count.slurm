@@ -40,7 +40,7 @@ SAMPLE_MANIFEST="${SAMPLE_MANIFEST:-${PROJECT_DIR}/config/samples.tsv}"
 DETECTED_SAMPLES="${DETECTED_SAMPLES:-${PROJECT_DIR}/config/detected_fastq_samples.tsv}"
 
 CELLRANGER_MODULE="${CELLRANGER_MODULE:-cellranger/9.0.0}"
-TRANSCRIPTOME="${TRANSCRIPTOME:-/path/to/refdata-gex-GRCh38-2020-A}"
+TRANSCRIPTOME="${TRANSCRIPTOME:-/groups/ac2248_gp/shares/sequencing_alignment/genomes/refdata-gex-GRCh38-2024-A}"
 
 LOCALCORES="${LOCALCORES:-${SLURM_CPUS_PER_TASK:-16}}"
 LOCALMEM="${LOCALMEM:-120}"
@@ -68,7 +68,7 @@ usage() {
     cat <<'USAGE'
 Usage:
   bash scripts/run_cellranger_count.slurm inspect
-  sbatch --array=0-31 --export=ALL,TRANSCRIPTOME=/path/to/refdata scripts/run_cellranger_count.slurm
+  sbatch --array=0-31 scripts/run_cellranger_count.slurm
   sbatch --export=ALL,AGGR_SET=1d scripts/run_cellranger_count.slurm aggr
   sbatch --export=ALL,AGGR_SET=4d scripts/run_cellranger_count.slurm aggr
   bash scripts/run_cellranger_count.slurm write-metadata
@@ -137,7 +137,6 @@ validate_manifest() {
 
 validate_count_inputs() {
     validate_manifest
-    [[ "${TRANSCRIPTOME}" != "/path/to/refdata-gex-GRCh38-2020-A" ]] || die "Pass TRANSCRIPTOME=/path/to/refdata-gex-GRCh38-2020-A"
     [[ -d "${TRANSCRIPTOME}" ]] || die "TRANSCRIPTOME directory does not exist: ${TRANSCRIPTOME}"
     [[ "${CREATE_BAM}" == "true" || "${CREATE_BAM}" == "false" ]] || die "CREATE_BAM must be true or false"
     mkdir -p "${CELLRANGER_RUN_ROOT}" "${PROJECT_OUTPUT_DIR}" "${LOG_DIR}" "${METADATA_DIR}"
