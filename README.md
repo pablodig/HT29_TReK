@@ -7,7 +7,7 @@ This repo runs Cell Ranger on the HT29 TReK FASTQs and keeps the outputs needed 
 - `molecule_info.h5` files for aggregation/reanalysis
 - BAM files generated in a group-share temporary output root
 - barcode/cell annotation tables that can carry the silenced gene assignment
-- optional Cell Ranger `aggr` outputs for final combined matrices
+- Cell Ranger `aggr` outputs for the final `1d` and `4d` matrices
 
 ## Data Inventory Used
 
@@ -69,6 +69,13 @@ cellranger_out/<cellranger_id>/outs/web_summary.html
 
 Because `cellranger_out/<cellranger_id>` is a symlink, the BAM file physically lives under `/groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp/`.
 
+Final preprocessed matrices are written as two separate Cell Ranger aggregate outputs:
+
+```bash
+/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/outs/filtered_feature_bc_matrix/
+/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/outs/filtered_feature_bc_matrix/
+```
+
 ## Silenced Gene Per Cell
 
 The gene-expression FASTQs and inventory alone do not identify which gene was silenced in each cell unless that information is encoded by either:
@@ -114,12 +121,7 @@ find /groups /opt /shared -maxdepth 6 -type d -name 'refdata*gex*GRCh38*' 2>/dev
 find /groups /opt /shared -maxdepth 6 -type d -name 'refdata*cellranger*GRCh38*' 2>/dev/null
 ```
 
-## Step 1: Prepare The Repo On The Cluster
-
-```bash
-cd /groups/ac2248_gp/pd2853/projects/HT29_TReK
-mkdir -p logs
-```
+## Step 1: Check The Manifest
 
 Check the manifest row count:
 
@@ -221,9 +223,15 @@ WRITE_RAW_BARCODE_METADATA=true bash scripts/run_cellranger_count.slurm write-me
 METADATA_SCOPE=raw bash scripts/run_cellranger_count.slurm collect-metadata
 ```
 
-## Step 6: Generate Final Aggregated Matrices
+## Step 6: Generate Final 1d And 4d Matrices
 
-Cell Ranger `aggr` combines per-sample `molecule_info.h5` files into one final matrix. The script uses `AGGR_NORMALIZE=none` by default so UMI counts are not downsample-normalized.
+Cell Ranger `aggr` combines per-sample `molecule_info.h5` files into final matrices. The script uses `AGGR_NORMALIZE=none` by default so UMI counts are not downsample-normalized.
+
+The default preprocessed-data directory is:
+
+```bash
+/groups/ac2248_gp/pd2853/data/HT29_TReK
+```
 
 Aggregate all 1d samples:
 
@@ -241,32 +249,24 @@ sbatch \
   scripts/run_cellranger_count.slurm aggr
 ```
 
-Aggregate all 32 samples together:
+The final aggregated gene x cell UMI matrices are:
 
 ```bash
-sbatch \
-  --export=ALL,AGGR_SET=all \
-  scripts/run_cellranger_count.slurm aggr
+/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/outs/filtered_feature_bc_matrix/
+/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/outs/filtered_feature_bc_matrix/
 ```
 
-Aggregated outputs are written under:
-
-```bash
-/groups/ac2248_gp/shares/HT29_TReK_cellranger_aggr_tmp/
-```
-
-Project-side symlinks are created under:
+Project-side symlinks are also created under:
 
 ```bash
 cellranger_aggr/
 ```
 
-The final aggregated gene x cell UMI matrices are:
+So the same matrices can also be reached as:
 
 ```bash
 cellranger_aggr/HT29_1d/outs/filtered_feature_bc_matrix/
 cellranger_aggr/HT29_4d/outs/filtered_feature_bc_matrix/
-cellranger_aggr/HT29_all/outs/filtered_feature_bc_matrix/
 ```
 
 The script also attempts to write aggregate-level cell annotations:
@@ -274,7 +274,6 @@ The script also attempts to write aggregate-level cell annotations:
 ```bash
 metadata/HT29_1d.filtered_cell_silencing_annotation.tsv
 metadata/HT29_4d.filtered_cell_silencing_annotation.tsv
-metadata/HT29_all.filtered_cell_silencing_annotation.tsv
 ```
 
 ## Notes

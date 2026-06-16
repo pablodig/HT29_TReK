@@ -23,15 +23,13 @@ PROJECT_DIR="${PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(pwd)}}"
 CELLRANGER_RUN_ROOT="${CELLRANGER_RUN_ROOT:-/groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp}"
 PROJECT_OUTPUT_DIR="${PROJECT_OUTPUT_DIR:-${PROJECT_DIR}/cellranger_out}"
 
-AGGR_SET="${AGGR_SET:-all}"
+PREPROCESSED_DATA_DIR="${PREPROCESSED_DATA_DIR:-/groups/ac2248_gp/pd2853/data/HT29_TReK}"
+
+AGGR_SET="${AGGR_SET:-1d}"
 if [[ -z "${AGGR_ID:-}" ]]; then
-    if [[ "${AGGR_SET}" == "all" ]]; then
-        AGGR_ID="HT29_all"
-    else
-        AGGR_ID="HT29_${AGGR_SET}"
-    fi
+    AGGR_ID="HT29_${AGGR_SET}"
 fi
-AGGR_RUN_ROOT="${AGGR_RUN_ROOT:-/groups/ac2248_gp/shares/HT29_TReK_cellranger_aggr_tmp}"
+AGGR_RUN_ROOT="${AGGR_RUN_ROOT:-${PREPROCESSED_DATA_DIR}}"
 AGGR_LINK_DIR="${AGGR_LINK_DIR:-${PROJECT_DIR}/cellranger_aggr}"
 AGGR_CSV_DIR="${AGGR_CSV_DIR:-${PROJECT_DIR}/config}"
 AGGR_NORMALIZE="${AGGR_NORMALIZE:-none}"
@@ -72,13 +70,14 @@ Usage:
   bash scripts/run_cellranger_count.slurm inspect
   sbatch --array=0-31 --export=ALL,TRANSCRIPTOME=/path/to/refdata scripts/run_cellranger_count.slurm
   sbatch --export=ALL,AGGR_SET=1d scripts/run_cellranger_count.slurm aggr
+  sbatch --export=ALL,AGGR_SET=4d scripts/run_cellranger_count.slurm aggr
   bash scripts/run_cellranger_count.slurm write-metadata
   bash scripts/run_cellranger_count.slurm collect-metadata
 
 Modes:
   inspect           Summarize FASTQ sample directories under FASTQ_ROOT.
   run               Run one cellranger count job selected by SLURM_ARRAY_TASK_ID.
-  aggr              Run cellranger aggr for AGGR_SET=all, 1d, or 4d.
+  aggr              Run cellranger aggr for AGGR_SET=1d or 4d.
   write-metadata    Write per-sample barcode annotation from completed outputs.
   collect-metadata  Combine per-sample barcode annotation files.
 
@@ -88,7 +87,8 @@ Important environment variables:
   CELLRANGER_RUN_ROOT    Group-share root for count outputs and BAMs.
   PROJECT_OUTPUT_DIR     Project-side symlink directory for count outputs.
   CREATE_BAM             true or false. Default: true.
-  AGGR_SET               all, 1d, or 4d for aggr mode. Default: all.
+  PREPROCESSED_DATA_DIR  Root for final 1d/4d aggregate matrices.
+  AGGR_SET               1d or 4d for aggr mode. Default: 1d.
 USAGE
 }
 
@@ -441,6 +441,7 @@ write_metadata_for_completed_outputs() {
 
 write_aggr_csv() {
     mkdir -p "${AGGR_CSV_DIR}"
+    [[ "${AGGR_SET}" == "1d" || "${AGGR_SET}" == "4d" ]] || die "AGGR_SET must be 1d or 4d"
 
     local csv_file="${AGGR_CSV_DIR}/cellranger_aggr_${AGGR_SET}.csv"
     local tmp_file="${csv_file}.tmp"
@@ -448,7 +449,7 @@ write_aggr_csv() {
 
     printf 'library_id,molecule_h5\n' > "${tmp_file}"
     while IFS=$'\t' read -r cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref ignored; do
-        if [[ "${AGGR_SET}" != "all" && "${timepoint}" != "${AGGR_SET}" ]]; then
+        if [[ "${timepoint}" != "${AGGR_SET}" ]]; then
             continue
         fi
 
@@ -497,7 +498,7 @@ write_aggr_metadata() {
     local output_file="${METADATA_DIR}/${aggr_id}.filtered_cell_silencing_annotation.tsv"
 
     while IFS=$'\t' read -r cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref ignored; do
-        if [[ "${AGGR_SET}" != "all" && "${timepoint}" != "${AGGR_SET}" ]]; then
+        if [[ "${timepoint}" != "${AGGR_SET}" ]]; then
             continue
         fi
         silenced_gene="${silenced_gene:-UNKNOWN}"
