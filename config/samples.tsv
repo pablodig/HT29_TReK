@@ -1,23 +1,52 @@
-# One non-comment row equals one Cell Ranger output folder.
+# One non-comment row equals one Cell Ranger count output folder.
 # Columns are tab-separated.
 #
-# Gene-expression-only mode:
-#   cellranger_id          = name of the Cell Ranger output folder
-#   gex_fastq_sample       = FASTQ sample prefix for the gene expression library
-#   libraries_csv          = NA
-#   feature_ref            = NA
+# Inventory summary used for this manifest:
+#   FASTQ root: /groups/ac2248_gp/shares/HT29_TReK_fastq
+#   1d samples: AJ066A-H and AJ066FA-FH
+#   4d samples: AJ065A-H and AJ065FA-FH
+#   FASTQs per sample: 9 files, lanes 002-004, reads I1/R1/R2
 #
-# Feature-barcode mode, matching the old HRTReK_RunCellRanger.sh pattern:
-#   cellranger_id          = name of the Cell Ranger output folder
-#   gex_fastq_sample       = NA
-#   libraries_csv          = full path to the per-sample Cell Ranger libraries CSV
-#   feature_ref            = full path to the TReK feature reference CSV
+# Fill silenced_gene with the actual target gene when the experimental design
+# map is available. The current inventory does not contain that mapping.
 #
-# Replace the example rows below after running:
-#   bash scripts/run_cellranger_count.slurm inspect
-cellranger_id	gex_fastq_sample	libraries_csv	feature_ref
-TREK20	TREK20	NA	NA
-TREK33	TREK33	NA	NA
-TREK53	TREK53	NA	NA
-TREK96	TREK96	NA	NA
-TREK144	TREK144	NA	NA
+# Gene-expression mode:
+#   libraries_csv = NA
+#   feature_ref   = NA
+#
+# Feature-barcode/TReK mode:
+#   Set libraries_csv to the per-sample Cell Ranger libraries CSV.
+#   Set feature_ref to the TReK feature reference CSV when feature barcodes are present.
+cellranger_id	timepoint	fastq_dir	gex_fastq_sample	silenced_gene	libraries_csv	feature_ref
+HT29_1d_AJ066A	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066A	AJ066A	UNKNOWN	NA	NA
+HT29_1d_AJ066B	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066B	AJ066B	UNKNOWN	NA	NA
+HT29_1d_AJ066C	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066C	AJ066C	UNKNOWN	NA	NA
+HT29_1d_AJ066D	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066D	AJ066D	UNKNOWN	NA	NA
+HT29_1d_AJ066E	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066E	AJ066E	UNKNOWN	NA	NA
+HT29_1d_AJ066F	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066F	AJ066F	UNKNOWN	NA	NA
+HT29_1d_AJ066FA	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FA	AJ066FA	UNKNOWN	NA	NA
+HT29_1d_AJ066FB	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FB	AJ066FB	UNKNOWN	NA	NA
+HT29_1d_AJ066FC	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FC	AJ066FC	UNKNOWN	NA	NA
+HT29_1d_AJ066FD	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FD	AJ066FD	UNKNOWN	NA	NA
+HT29_1d_AJ066FE	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FE	AJ066FE	UNKNOWN	NA	NA
+HT29_1d_AJ066FF	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FF	AJ066FF	UNKNOWN	NA	NA
+HT29_1d_AJ066FG	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FG	AJ066FG	UNKNOWN	NA	NA
+HT29_1d_AJ066FH	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FH	AJ066FH	UNKNOWN	NA	NA
+HT29_1d_AJ066G	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066G	AJ066G	UNKNOWN	NA	NA
+HT29_1d_AJ066H	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066H	AJ066H	UNKNOWN	NA	NA
+HT29_4d_AJ065A	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065A	AJ065A	UNKNOWN	NA	NA
+HT29_4d_AJ065B	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065B	AJ065B	UNKNOWN	NA	NA
+HT29_4d_AJ065C	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065C	AJ065C	UNKNOWN	NA	NA
+HT29_4d_AJ065D	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065D	AJ065D	UNKNOWN	NA	NA
+HT29_4d_AJ065E	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065E	AJ065E	UNKNOWN	NA	NA
+HT29_4d_AJ065F	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065F	AJ065F	UNKNOWN	NA	NA
+HT29_4d_AJ065FA	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FA	AJ065FA	UNKNOWN	NA	NA
+HT29_4d_AJ065FB	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FB	AJ065FB	UNKNOWN	NA	NA
+HT29_4d_AJ065FC	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FC	AJ065FC	UNKNOWN	NA	NA
+HT29_4d_AJ065FD	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FD	AJ065FD	UNKNOWN	NA	NA
+HT29_4d_AJ065FE	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FE	AJ065FE	UNKNOWN	NA	NA
+HT29_4d_AJ065FF	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FF	AJ065FF	UNKNOWN	NA	NA
+HT29_4d_AJ065FG	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FG	AJ065FG	UNKNOWN	NA	NA
+HT29_4d_AJ065FH	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FH	AJ065FH	UNKNOWN	NA	NA
+HT29_4d_AJ065G	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065G	AJ065G	UNKNOWN	NA	NA
+HT29_4d_AJ065H	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065H	AJ065H	UNKNOWN	NA	NA
