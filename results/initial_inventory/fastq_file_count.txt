@@ -1,0 +1,1 @@
+288 results/initial_inventory/fastq_files.tsv
