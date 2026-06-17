@@ -4,6 +4,12 @@
 **/.ipynb_checkpoints/
 *-checkpoint.ipynb
 
+# Logs
+#logs/
+#*.log
+#*.out
+#*.err
+
 # Raw / large genomics files
 *.fastq
 *.fastq.gz
