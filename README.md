@@ -291,6 +291,40 @@ If read-level inspection becomes necessary later, rerun the relevant
 CREATE_BAM=true bash scripts/submit_full_preprocessing.sh
 ```
 
+## Cleaning Cell Ranger Runs
+
+The per-sample directories under:
+
+```bash
+/groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp
+```
+
+are not just BAM storage. Even with `CREATE_BAM=false`, Cell Ranger writes its
+per-sample pipestance and outputs there, including `molecule_info.h5`,
+`filtered_feature_bc_matrix/`, `raw_feature_bc_matrix/`, logs, and run metadata.
+
+Do not remove those folders between `cellranger count` and downstream jobs:
+
+- `cellranger aggr` needs each sample's `outs/molecule_info.h5`.
+- The FASTQ-derived guide assignment path needs each sample's
+  `outs/filtered_feature_bc_matrix/barcodes.tsv.gz`.
+
+It is safe to remove the per-sample folders after a failed preflight run, or
+after the full workflow has successfully produced the aggregate matrices and
+guide assignment tables in `OUT_DIR`.
+
+Check what would be removed:
+
+```bash
+bash scripts/cleanup_failed_cellranger_runs.sh
+```
+
+Remove the manifest sample folders:
+
+```bash
+bash scripts/cleanup_failed_cellranger_runs.sh --yes
+```
+
 ## Repository Layout
 
 ```bash
@@ -302,6 +336,7 @@ HT29_TReK/
   scripts/
     run_cellranger_count.slurm
     submit_full_preprocessing.sh
+    cleanup_failed_cellranger_runs.sh
     assign_crispr_guides.py
     assign_crispr_guides.slurm
     validate_feature_reference.py
