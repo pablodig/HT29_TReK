@@ -4,12 +4,6 @@
 **/.ipynb_checkpoints/
 *-checkpoint.ipynb
 
-# Logs
-#logs/
-#*.log
-#*.out
-#*.err
-
 # Raw / large genomics files
 *.fastq
 *.fastq.gz
@@ -29,12 +23,12 @@
 *.zip
 
 # Generated Cell Ranger outputs
-cellranger_out/
-cellranger_aggr/
-metadata/
-config/libraries/
-config/detected_fastq_samples.tsv
-config/cellranger_aggr_*.csv
+#cellranger_out/
+#cellranger_aggr/
+#metadata/
+#config/libraries/
+#config/detected_fastq_samples.tsv
+#config/cellranger_aggr_*.csv
 
 # Python/cache
 __pycache__/
