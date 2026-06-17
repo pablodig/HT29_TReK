@@ -93,15 +93,25 @@ count_one_sample() {
     [[ -d "${matrix_dir}" ]] || die "Cell Ranger filtered matrix directory does not exist: ${matrix_dir}"
     mkdir -p "${sample_out_dir}" "${PROJECT_DIR}/logs"
 
+    local output_counts="${sample_out_dir}/${cellranger_id}_guide_counts.tsv.gz"
+    local output_assignments="${sample_out_dir}/${cellranger_id}_crispr_guide_assignments.tsv"
+    local summary_output="${sample_out_dir}/${cellranger_id}_guide_count_summary.tsv"
+
+    if [[ -s "${output_counts}" && -s "${output_assignments}" && -s "${summary_output}" ]]; then
+        log "Guide outputs already exist for ${cellranger_id}; skipping FASTQ guide counting"
+        log "Guide assignments: ${output_assignments}"
+        return
+    fi
+
     log "Counting TREK guide UMIs for ${cellranger_id}"
     "${PYTHON}" "${PROJECT_DIR}/scripts/count_trek_guides_from_fastqs.py" \
         --feature-ref="${FEATURE_REF}" \
         --fastq-dir="${resolved_fastq_dir}" \
         --fastq-sample="${gex_fastq_sample}" \
         --cellranger-matrix-dir="${matrix_dir}" \
-        --output-counts="${sample_out_dir}/${cellranger_id}_guide_counts.tsv.gz" \
-        --output-assignments="${sample_out_dir}/${cellranger_id}_crispr_guide_assignments.tsv" \
-        --summary-output="${sample_out_dir}/${cellranger_id}_guide_count_summary.tsv" \
+        --output-counts="${output_counts}" \
+        --output-assignments="${output_assignments}" \
+        --summary-output="${summary_output}" \
         --output-id="${cellranger_id}" \
         --timepoint="${timepoint}" \
         --min-count="${MIN_CRISPR_UMIS}" \
