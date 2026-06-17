@@ -656,14 +656,15 @@ write_aggr_metadata() {
                 sample_col = h["sample_id"]
             }
             gem_col = h["gem_group"]
-            if (!sample_col || !gem_col) {
+            if (!sample_col) {
                 exit 2
             }
             next
         }
         {
             gsub(/\r/, "")
-            print $gem_col, $sample_col
+            gem = gem_col ? $gem_col : NR - 1
+            print gem, $sample_col
         }
     ' "${aggregation_csv}" > "${gem_meta}" || {
         log "Could not parse Cell Ranger aggregation CSV: ${aggregation_csv}"

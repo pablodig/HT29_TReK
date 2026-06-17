@@ -59,9 +59,17 @@ def read_gem_group_map(path: pathlib.Path) -> dict[str, str]:
         if not reader.fieldnames:
             fail(f"empty aggregation.csv: {path}")
         sample_col = "library_id" if "library_id" in reader.fieldnames else "sample_id"
-        if sample_col not in reader.fieldnames or "gem_group" not in reader.fieldnames:
-            fail(f"aggregation.csv must contain library_id/sample_id and gem_group: {path}")
-        return {row["gem_group"]: row[sample_col] for row in reader}
+        if sample_col not in reader.fieldnames:
+            fail(f"aggregation.csv must contain library_id or sample_id: {path}")
+        rows = list(reader)
+
+    if not rows:
+        fail(f"aggregation.csv has no sample rows: {path}")
+
+    if "gem_group" in (reader.fieldnames or []):
+        return {row["gem_group"].strip(): row[sample_col].strip() for row in rows}
+
+    return {str(index): row[sample_col].strip() for index, row in enumerate(rows, start=1)}
 
 
 def read_barcodes(path: pathlib.Path) -> list[str]:

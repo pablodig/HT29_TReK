@@ -278,6 +278,9 @@ Aggregated Cell Ranger feature-barcode matrices:
 
 Cell Ranger 9 writes `cellranger aggr` count matrices under `outs/count/`.
 The scripts also accept the older `outs/filtered_feature_bc_matrix/` layout.
+Cell Ranger 9 may also omit `gem_group` from `outs/aggregation.csv`; in that
+case the guide-assignment combine step maps aggregate barcode suffixes to
+samples by the row order of the aggr CSV.
 
 In the default Gene Expression-only run, these matrices contain:
 
