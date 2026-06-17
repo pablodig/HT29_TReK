@@ -22,14 +22,6 @@
 *.tar.gz
 *.zip
 
-# Generated Cell Ranger outputs
-#cellranger_out/
-#cellranger_aggr/
-#metadata/
-#config/libraries/
-#config/detected_fastq_samples.tsv
-#config/cellranger_aggr_*.csv
-
 # Python/cache
 __pycache__/
 *.pyc
