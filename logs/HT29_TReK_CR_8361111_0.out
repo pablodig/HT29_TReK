@@ -1,0 +1,5 @@
+[2026-06-17 16:27:27] Using cellranger cellranger-9.0.0
+[2026-06-17 16:27:27] Feature Barcode mode is disabled; running HT29_1d_AJ066A as Gene Expression only
+[2026-06-17 16:27:27] Output already exists for HT29_1d_AJ066A: /groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp_smoke/HT29_1d_AJ066A/outs/filtered_feature_bc_matrix/matrix.mtx.gz
+[2026-06-17 16:27:27] Wrote filtered barcode annotation: /groups/ac2248_gp/pd2853/projects/HT29_TReK/metadata/HT29_1d_AJ066A.filtered_barcodes.tsv
+[2026-06-17 16:27:27] Skipping completed sample HT29_1d_AJ066A
