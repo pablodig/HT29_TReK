@@ -130,6 +130,7 @@ Useful overrides:
 CREATE_BAM=true bash scripts/submit_full_preprocessing.sh
 ENABLE_FEATURE_BARCODES=true bash scripts/submit_full_preprocessing.sh
 COUNT_GUIDES_FROM_FASTQS=false bash scripts/submit_full_preprocessing.sh
+CLEAN_LOGS=false bash scripts/submit_full_preprocessing.sh
 OUT_DIR=/groups/ac2248_gp/pd2853/data/HT29_TReK bash scripts/submit_full_preprocessing.sh
 FEATURE_REF=/path/to/feature_ref.csv bash scripts/submit_full_preprocessing.sh
 MIN_CRISPR_UMIS=2 MIN_CRISPR_RATIO=1.5 bash scripts/submit_full_preprocessing.sh
@@ -137,6 +138,10 @@ PARTITION=<slurm_partition> bash scripts/submit_full_preprocessing.sh
 ACCOUNT=<slurm_account> bash scripts/submit_full_preprocessing.sh
 QOS=<slurm_qos> bash scripts/submit_full_preprocessing.sh
 ```
+
+By default, `submit_full_preprocessing.sh` removes and recreates the project
+`logs/` directory before submitting a new run. Use `CLEAN_LOGS=false` to keep
+existing logs during debugging.
 
 Use either `ENABLE_FEATURE_BARCODES=true` or `COUNT_GUIDES_FROM_FASTQS=true`,
 not both, because both paths write guide assignment tables with the same final

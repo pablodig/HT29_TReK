@@ -11,6 +11,7 @@ MIN_CRISPR_UMIS="${MIN_CRISPR_UMIS:-1}"
 MIN_CRISPR_RATIO="${MIN_CRISPR_RATIO:-1}"
 ENABLE_FEATURE_BARCODES="${ENABLE_FEATURE_BARCODES:-false}"
 COUNT_GUIDES_FROM_FASTQS="${COUNT_GUIDES_FROM_FASTQS:-true}"
+CLEAN_LOGS="${CLEAN_LOGS:-true}"
 PARTITION="${PARTITION:-}"
 ACCOUNT="${ACCOUNT:-}"
 QOS="${QOS:-}"
@@ -38,6 +39,7 @@ command -v sbatch >/dev/null 2>&1 || die "sbatch is not available"
 [[ -f "${FEATURE_REF}" ]] || die "Missing feature reference: ${FEATURE_REF}"
 [[ "${ENABLE_FEATURE_BARCODES}" == "true" || "${ENABLE_FEATURE_BARCODES}" == "false" ]] || die "ENABLE_FEATURE_BARCODES must be true or false"
 [[ "${COUNT_GUIDES_FROM_FASTQS}" == "true" || "${COUNT_GUIDES_FROM_FASTQS}" == "false" ]] || die "COUNT_GUIDES_FROM_FASTQS must be true or false"
+[[ "${CLEAN_LOGS}" == "true" || "${CLEAN_LOGS}" == "false" ]] || die "CLEAN_LOGS must be true or false"
 if [[ "${ENABLE_FEATURE_BARCODES}" == "true" && "${COUNT_GUIDES_FROM_FASTQS}" == "true" ]]; then
     die "Choose one guide-assignment path: set either ENABLE_FEATURE_BARCODES=true or COUNT_GUIDES_FROM_FASTQS=true, not both"
 fi
@@ -46,6 +48,9 @@ MANIFEST_ROWS="$(manifest_row_count)"
 [[ "${MANIFEST_ROWS}" -gt 0 ]] || die "No runnable rows found in ${SAMPLE_MANIFEST}"
 COUNT_ARRAY="${COUNT_ARRAY:-0-$((MANIFEST_ROWS - 1))}"
 
+if [[ "${CLEAN_LOGS}" == "true" ]]; then
+    rm -rf "${PROJECT_DIR}/logs"
+fi
 mkdir -p "${PROJECT_DIR}/logs" "${OUT_DIR}"
 
 sbatch_extra=()
