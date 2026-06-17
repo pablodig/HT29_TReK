@@ -8,7 +8,10 @@ The default workflow is:
 
 1. Validate the HT29 CRISPR Guide Capture feature reference CSV.
 2. Run `cellranger count` for all 32 FASTQ samples in Gene Expression mode.
-3. Run `cellranger aggr` separately for `1d` and `4d`.
+3. Count TREK guide UMIs directly from FASTQ read pairs using the feature-reference
+   pattern, R1 cell barcodes, and R1 UMIs.
+4. Run `cellranger aggr` separately for `1d` and `4d`.
+5. Map per-sample guide assignments onto the aggregated Cell Ranger barcodes.
 
 CRISPR Guide Capture counting is optional and must be enabled only when separate
 CRISPR Guide Capture FASTQs, or valid prebuilt Cell Ranger Libraries CSVs, are
@@ -49,9 +52,11 @@ are the FASTQs, transcriptome reference, and the sample layout in
 `config/samples.tsv`.
 
 The CRISPR guide metadata CSV is enough to define guide features, but it is not
-enough to assign silenced genes to cells. Cell-level silencing assignments require
-one of these additional data sources:
+enough by itself to assign silenced genes to cells. Cell-level silencing
+assignments require guide observations from one of these data sources:
 
+- TREK guide sequences embedded in the existing FASTQ read pairs. This repo tries
+  this by default with `COUNT_GUIDES_FROM_FASTQS=true`.
 - Separate CRISPR Guide Capture FASTQs that can be counted by Cell Ranger.
 - Valid prebuilt Cell Ranger Libraries CSVs pointing to distinct GEX and CRISPR
   FASTQ entries.
@@ -110,7 +115,9 @@ bash scripts/submit_full_preprocessing.sh
 This submits the jobs with Slurm dependencies:
 
 ```text
-Cell Ranger count array -> 1d/4d Cell Ranger aggr
+Cell Ranger count array -> FASTQ guide count array
+                        -> 1d/4d Cell Ranger aggr
+                        -> FASTQ-derived guide assignment combine
 ```
 
 BAM generation is off by default through `CREATE_BAM=false`, which keeps the
@@ -122,6 +129,7 @@ Useful overrides:
 ```bash
 CREATE_BAM=true bash scripts/submit_full_preprocessing.sh
 ENABLE_FEATURE_BARCODES=true bash scripts/submit_full_preprocessing.sh
+COUNT_GUIDES_FROM_FASTQS=false bash scripts/submit_full_preprocessing.sh
 OUT_DIR=/groups/ac2248_gp/pd2853/data/HT29_TReK bash scripts/submit_full_preprocessing.sh
 FEATURE_REF=/path/to/feature_ref.csv bash scripts/submit_full_preprocessing.sh
 MIN_CRISPR_UMIS=2 MIN_CRISPR_RATIO=1.5 bash scripts/submit_full_preprocessing.sh
@@ -129,6 +137,10 @@ PARTITION=<slurm_partition> bash scripts/submit_full_preprocessing.sh
 ACCOUNT=<slurm_account> bash scripts/submit_full_preprocessing.sh
 QOS=<slurm_qos> bash scripts/submit_full_preprocessing.sh
 ```
+
+Use either `ENABLE_FEATURE_BARCODES=true` or `COUNT_GUIDES_FROM_FASTQS=true`,
+not both, because both paths write guide assignment tables with the same final
+filenames.
 
 If Slurm reports an invalid partition, list available partitions with:
 
@@ -183,6 +195,14 @@ sbatch --export=ALL,TIMEPOINT=1d scripts/assign_crispr_guides.slurm
 sbatch --export=ALL,TIMEPOINT=4d scripts/assign_crispr_guides.slurm
 ```
 
+If using the default FASTQ-derived guide assignment path manually, run the guide
+counter after `cellranger count` and combine after `cellranger aggr`:
+
+```bash
+sbatch --array=0-31 scripts/count_trek_guides_from_fastqs.slurm count
+sbatch scripts/count_trek_guides_from_fastqs.slurm combine
+```
+
 ## Outputs
 
 Per-sample Cell Ranger outputs:
@@ -220,14 +240,15 @@ Gene Expression
 CRISPR Guide Capture
 ```
 
-Cell-level guide assignment tables, written only after a Feature Barcode run:
+Cell-level guide assignment tables, written after either the default
+FASTQ-derived guide assignment path or a successful Feature Barcode run:
 
 ```bash
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_crispr_guide_assignments.tsv
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_crispr_guide_assignments.tsv
 ```
 
-Guide assignment summaries, written only after a Feature Barcode run:
+Guide assignment summaries, written after either guide-assignment path:
 
 ```bash
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_crispr_guide_assignment_summary.tsv
@@ -296,6 +317,8 @@ HT29_TReK/
 - BAM output is disabled by default with `CREATE_BAM=false`.
 - Feature Barcode output is disabled by default with
   `ENABLE_FEATURE_BARCODES=false`.
+- FASTQ-derived guide assignment is enabled by default with
+  `COUNT_GUIDES_FROM_FASTQS=true`.
 - When Feature Barcode output is enabled, the feature reference is used directly
   by Cell Ranger through `--feature-ref`.
 - For GEX + CRISPR runs, Cell Ranger uses `--libraries`; this repo generates
