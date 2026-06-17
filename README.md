@@ -106,12 +106,14 @@ This submits the jobs with Slurm dependencies:
 Cell Ranger count array -> 1d/4d Cell Ranger aggr -> CRISPR guide assignment
 ```
 
-BAM generation is on by default through `CREATE_BAM=true`.
+BAM generation is off by default through `CREATE_BAM=false`, which keeps the
+workflow focused on the gene x cell UMI matrix and cell-level CRISPR guide
+assignment while saving substantial disk space.
 
 Useful overrides:
 
 ```bash
-CREATE_BAM=false bash scripts/submit_full_preprocessing.sh
+CREATE_BAM=true bash scripts/submit_full_preprocessing.sh
 OUT_DIR=/groups/ac2248_gp/pd2853/data/HT29_TReK bash scripts/submit_full_preprocessing.sh
 FEATURE_REF=/path/to/feature_ref.csv bash scripts/submit_full_preprocessing.sh
 MIN_CRISPR_UMIS=2 MIN_CRISPR_RATIO=1.5 bash scripts/submit_full_preprocessing.sh
@@ -169,11 +171,13 @@ sbatch --export=ALL,TIMEPOINT=4d scripts/assign_crispr_guides.slurm
 
 ## Outputs
 
-Per-sample Cell Ranger outputs, including BAMs:
+Per-sample Cell Ranger outputs:
 
 ```bash
 /groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp/<cellranger_id>/outs/
 ```
+
+BAM files are present only when the workflow is run with `CREATE_BAM=true`.
 
 Project-side symlinks:
 
@@ -217,6 +221,34 @@ Assignment status values:
 - `MULTIPLE_TOP`: two or more guides tie for top count.
 - `AMBIGUOUS`: top guide does not pass `MIN_CRISPR_RATIO` versus the runner-up.
 
+## BAM Files
+
+BAM stands for Binary Alignment/Map. It is the compressed binary form of a SAM
+alignment file and stores read-level alignment records: where each read mapped
+on the reference genome, alignment quality, flags, and tags such as cell
+barcodes and UMIs.
+
+BAM files are not required to produce the gene x cell UMI count matrix, the
+Cell Ranger feature-barcode matrix, `cellranger aggr` results, or the
+cell-level CRISPR guide assignment tables in this repo. Cell Ranger can compute
+those outputs while `--create-bam=false`.
+
+BAM files are useful when read-level evidence matters:
+
+- Inspecting alignments in genome browsers such as IGV.
+- Debugging mapping, intronic/exonic assignment, strand, or reference issues.
+- Running custom read-level analyses outside Cell Ranger.
+- Supporting downstream tools that require aligned reads rather than UMI count
+  matrices.
+
+For this project goal, BAMs are optional and usually not worth the disk cost.
+If read-level inspection becomes necessary later, rerun the relevant
+`cellranger count` jobs with:
+
+```bash
+CREATE_BAM=true bash scripts/submit_full_preprocessing.sh
+```
+
 ## Repository Layout
 
 ```bash
@@ -240,6 +272,7 @@ HT29_TReK/
 
 - `run_cellranger_count.slurm` defaults to Cell Ranger module
   `cellranger/9.0.0`.
+- BAM output is disabled by default with `CREATE_BAM=false`.
 - The feature reference is used directly by Cell Ranger through
   `--feature-ref`.
 - For GEX + CRISPR runs, Cell Ranger uses `--libraries`; this repo generates

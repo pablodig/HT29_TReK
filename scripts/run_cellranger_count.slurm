@@ -16,9 +16,10 @@ MODE="${1:-run}"
 FASTQ_ROOT="${FASTQ_ROOT:-${FASTQ_DIR:-/groups/ac2248_gp/shares/HT29_TReK_fastq}}"
 PROJECT_DIR="${PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(pwd)}}"
 
-# Cell Ranger creates BAMs inside each count output. To keep those large files
-# off the project working tree, count jobs run under this group-share root and
-# the project receives symlinks in PROJECT_OUTPUT_DIR.
+# When CREATE_BAM=true, Cell Ranger writes large alignment BAMs inside each
+# count output. To keep those large files off the project working tree, count
+# jobs run under this group-share root and the project receives symlinks in
+# PROJECT_OUTPUT_DIR.
 CELLRANGER_RUN_ROOT="${CELLRANGER_RUN_ROOT:-/groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp}"
 PROJECT_OUTPUT_DIR="${PROJECT_OUTPUT_DIR:-${PROJECT_DIR}/cellranger_out}"
 
@@ -47,7 +48,7 @@ TRANSCRIPTOME="${TRANSCRIPTOME:-/groups/ac2248_gp/shares/sequencing_alignment/ge
 
 LOCALCORES="${LOCALCORES:-${SLURM_CPUS_PER_TASK:-16}}"
 LOCALMEM="${LOCALMEM:-120}"
-CREATE_BAM="${CREATE_BAM:-true}"
+CREATE_BAM="${CREATE_BAM:-false}"
 
 EXPECT_CELLS="${EXPECT_CELLS:-}"
 FORCE_CELLS="${FORCE_CELLS:-}"
@@ -125,7 +126,7 @@ Important environment variables:
   TRANSCRIPTOME          Cell Ranger-compatible transcriptome reference.
   CELLRANGER_RUN_ROOT    Group-share root for count outputs and BAMs.
   PROJECT_OUTPUT_DIR     Project-side symlink directory for count outputs.
-  CREATE_BAM             true or false. Default: true.
+  CREATE_BAM             true or false. Default: false.
   PREPROCESSED_DATA_DIR  Root for final 1d/4d aggregate matrices.
   AGGR_SET               1d or 4d for aggr mode. Default: 1d.
   FEATURE_REF_DEFAULT    Default CRISPR Guide Capture feature reference CSV.
