@@ -595,11 +595,35 @@ link_aggr_output() {
     fi
 }
 
+aggr_filtered_matrix_dir() {
+    local out_dir="$1"
+    local candidate
+
+    for candidate in \
+        "${out_dir}/filtered_feature_bc_matrix" \
+        "${out_dir}/count/filtered_feature_bc_matrix"
+    do
+        if [[ -s "${candidate}/matrix.mtx.gz" ]]; then
+            printf '%s\n' "${candidate}"
+            return 0
+        fi
+    done
+
+    return 1
+}
+
 write_aggr_metadata() {
     local aggr_id="$1"
     local out_dir="${AGGR_RUN_ROOT}/${aggr_id}/outs"
     local aggregation_csv="${out_dir}/aggregation.csv"
-    local barcodes_file="${out_dir}/filtered_feature_bc_matrix/barcodes.tsv.gz"
+    local matrix_dir barcodes_file
+
+    if ! matrix_dir="$(aggr_filtered_matrix_dir "${out_dir}")"; then
+        log "Skipping aggregate metadata; missing filtered matrix under ${out_dir}"
+        return
+    fi
+
+    barcodes_file="${matrix_dir}/barcodes.tsv.gz"
 
     if [[ ! -s "${aggregation_csv}" || ! -s "${barcodes_file}" ]]; then
         log "Skipping aggregate metadata; missing ${aggregation_csv} or ${barcodes_file}"
@@ -685,11 +709,12 @@ run_aggr() {
     mkdir -p "${AGGR_RUN_ROOT}" "${AGGR_LINK_DIR}" "${METADATA_DIR}" "${LOG_DIR}"
     load_cellranger
 
-    local aggr_csv output_matrix
+    local aggr_csv out_dir matrix_dir output_matrix
     aggr_csv="$(write_aggr_csv)"
-    output_matrix="${AGGR_RUN_ROOT}/${AGGR_ID}/outs/filtered_feature_bc_matrix/matrix.mtx.gz"
+    out_dir="${AGGR_RUN_ROOT}/${AGGR_ID}/outs"
 
-    if [[ -s "${output_matrix}" ]]; then
+    if matrix_dir="$(aggr_filtered_matrix_dir "${out_dir}")"; then
+        output_matrix="${matrix_dir}/matrix.mtx.gz"
         log "Aggregate output already exists: ${output_matrix}"
         link_aggr_output "${AGGR_ID}"
         write_aggr_metadata "${AGGR_ID}"
@@ -717,12 +742,16 @@ run_aggr() {
 
     "${cmd[@]}"
 
-    [[ -s "${output_matrix}" ]] || die "Cell Ranger aggr finished, but matrix.mtx.gz was not found: ${output_matrix}"
+    if ! matrix_dir="$(aggr_filtered_matrix_dir "${out_dir}")"; then
+        die "Cell Ranger aggr finished, but matrix.mtx.gz was not found under ${out_dir}/filtered_feature_bc_matrix or ${out_dir}/count/filtered_feature_bc_matrix"
+    fi
+    output_matrix="${matrix_dir}/matrix.mtx.gz"
+
     link_aggr_output "${AGGR_ID}"
     write_aggr_metadata "${AGGR_ID}"
 
     log "Cell Ranger aggr completed successfully for ${AGGR_ID}"
-    log "Aggregated filtered gene x cell UMI matrix: ${AGGR_RUN_ROOT}/${AGGR_ID}/outs/filtered_feature_bc_matrix"
+    log "Aggregated filtered gene x cell UMI matrix: ${matrix_dir}"
 }
 
 case "${MODE}" in

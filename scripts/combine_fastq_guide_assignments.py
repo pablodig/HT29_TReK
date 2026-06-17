@@ -71,6 +71,20 @@ def read_barcodes(path: pathlib.Path) -> list[str]:
         return [line.strip() for line in handle if line.strip()]
 
 
+def aggr_filtered_matrix_dir(aggr_outs_dir: pathlib.Path) -> pathlib.Path:
+    candidates = [
+        aggr_outs_dir / "filtered_feature_bc_matrix",
+        aggr_outs_dir / "count" / "filtered_feature_bc_matrix",
+    ]
+    for candidate in candidates:
+        if (candidate / "barcodes.tsv.gz").is_file():
+            return candidate
+    fail(
+        "aggr filtered matrix directory does not exist. Tried: "
+        + ", ".join(str(candidate) for candidate in candidates)
+    )
+
+
 def read_sample_assignments(path: pathlib.Path) -> dict[str, dict[str, str]]:
     if not path.is_file():
         fail(f"per-sample assignment file does not exist: {path}")
@@ -101,7 +115,8 @@ def main() -> None:
 
     expected_samples = manifest_samples(manifest, args.timepoint)
     gem_to_sample = read_gem_group_map(aggr_outs_dir / "aggregation.csv")
-    barcodes = read_barcodes(aggr_outs_dir / "filtered_feature_bc_matrix" / "barcodes.tsv.gz")
+    matrix_dir = aggr_filtered_matrix_dir(aggr_outs_dir)
+    barcodes = read_barcodes(matrix_dir / "barcodes.tsv.gz")
 
     assignments_by_sample: dict[str, dict[str, dict[str, str]]] = {}
     for sample in expected_samples:
@@ -202,6 +217,7 @@ def main() -> None:
         writer.writerow(["output_id", args.output_id])
         writer.writerow(["timepoint", args.timepoint])
         writer.writerow(["aggr_outs_dir", str(aggr_outs_dir)])
+        writer.writerow(["aggr_matrix_dir", str(matrix_dir)])
         writer.writerow(["per_sample_dir", str(per_sample_dir)])
         writer.writerow(["aggr_cells", len(barcodes)])
         writer.writerow(["missing_guide_assignment_rows", missing])

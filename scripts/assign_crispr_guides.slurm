@@ -27,15 +27,35 @@ die() {
     exit 1
 }
 
+aggr_filtered_matrix_dir() {
+    local out_dir="$1"
+    local candidate
+
+    for candidate in \
+        "${out_dir}/filtered_feature_bc_matrix" \
+        "${out_dir}/count/filtered_feature_bc_matrix"
+    do
+        if [[ -s "${candidate}/matrix.mtx.gz" ]]; then
+            printf '%s\n' "${candidate}"
+            return 0
+        fi
+    done
+
+    return 1
+}
+
 run_assignment() {
     local timepoint="$1"
     local output_id="HT29_${timepoint}"
-    local matrix_dir="${OUT_DIR}/${output_id}/outs/filtered_feature_bc_matrix"
+    local aggr_outs="${OUT_DIR}/${output_id}/outs"
+    local matrix_dir
     local output_root="${OUT_DIR}/${output_id}"
     local output_tsv="${output_root}/${output_id}_crispr_guide_assignments.tsv"
     local summary_tsv="${output_root}/${output_id}_crispr_guide_assignment_summary.tsv"
 
-    [[ -d "${matrix_dir}" ]] || die "Missing aggregate filtered matrix directory: ${matrix_dir}"
+    if ! matrix_dir="$(aggr_filtered_matrix_dir "${aggr_outs}")"; then
+        die "Missing aggregate filtered matrix directory under ${aggr_outs}/filtered_feature_bc_matrix or ${aggr_outs}/count/filtered_feature_bc_matrix"
+    fi
     [[ -f "${FEATURE_REF}" ]] || die "Missing feature reference: ${FEATURE_REF}"
 
     mkdir -p "${output_root}" "${PROJECT_DIR}/logs"

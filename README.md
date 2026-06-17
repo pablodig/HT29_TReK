@@ -169,8 +169,8 @@ tail -n 80 logs/*.out
 Check smoke-test outputs:
 
 ```bash
-ls /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_1d/outs/filtered_feature_bc_matrix/
-ls /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_4d/outs/filtered_feature_bc_matrix/
+ls /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_1d/outs/count/filtered_feature_bc_matrix/
+ls /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_4d/outs/count/filtered_feature_bc_matrix/
 cat /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_1d/HT29_1d_crispr_guide_assignment_summary.tsv
 cat /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_4d/HT29_4d_crispr_guide_assignment_summary.tsv
 ```
@@ -267,9 +267,12 @@ cellranger_out/<cellranger_id> -> /groups/ac2248_gp/shares/HT29_TReK_cellranger_
 Aggregated Cell Ranger feature-barcode matrices:
 
 ```bash
-/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/outs/filtered_feature_bc_matrix/
-/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/outs/filtered_feature_bc_matrix/
+/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/outs/count/filtered_feature_bc_matrix/
+/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/outs/count/filtered_feature_bc_matrix/
 ```
+
+Cell Ranger 9 writes `cellranger aggr` count matrices under `outs/count/`.
+The scripts also accept the older `outs/filtered_feature_bc_matrix/` layout.
 
 In the default Gene Expression-only run, these matrices contain:
 
