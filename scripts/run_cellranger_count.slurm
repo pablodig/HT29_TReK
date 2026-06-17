@@ -562,7 +562,7 @@ write_aggr_csv() {
     local tmp_file="${csv_file}.tmp"
     local count=0
 
-    printf 'library_id,molecule_h5\n' > "${tmp_file}"
+    printf 'sample_id,molecule_h5\n' > "${tmp_file}"
     while IFS=$'\t' read -r cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref crispr_fastq_dir crispr_fastq_sample ignored; do
         if [[ "${timepoint}" != "${AGGR_SET}" ]]; then
             continue

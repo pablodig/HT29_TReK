@@ -220,6 +220,11 @@ sbatch --export=ALL,AGGR_SET=1d scripts/run_cellranger_count.slurm aggr
 sbatch --export=ALL,AGGR_SET=4d scripts/run_cellranger_count.slurm aggr
 ```
 
+The aggr input CSV is generated automatically in `config/` with the Cell
+Ranger 9 `sample_id,molecule_h5` header. If aggr exits with
+`The column 'library_id' is deprecated`, rerun with the current scripts after
+removing the failed aggr pipestance folder for that timepoint.
+
 If Feature Barcode mode was enabled and the aggregate matrices contain CRISPR
 Guide Capture features, call cell-level CRISPR guide assignments after
 aggregates finish:
