@@ -311,6 +311,17 @@ Guide assignment summaries, written after either guide-assignment path:
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_crispr_guide_assignment_summary.tsv
 ```
 
+The FASTQ-derived guide counter also writes per-sample diagnostics under:
+
+```bash
+/groups/ac2248_gp/pd2853/data/HT29_TReK/trek_guide_assignments/per_sample/
+```
+
+Files ending in `_unknown_guide_sequences.tsv` list the most common 20 bp
+sequences that matched the expected guide-capture prefix/suffix but did not
+match the feature-reference guide list. They also report whether the reverse
+complement would match a known guide.
+
 Assignment status values:
 
 - `SINGLET`: one dominant guide passes thresholds.

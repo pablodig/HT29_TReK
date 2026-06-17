@@ -23,6 +23,7 @@ GUIDE_OUTPUT_DIR="${GUIDE_OUTPUT_DIR:-${OUT_DIR}/trek_guide_assignments}"
 PYTHON="${PYTHON:-python3}"
 MIN_CRISPR_UMIS="${MIN_CRISPR_UMIS:-1}"
 MIN_CRISPR_RATIO="${MIN_CRISPR_RATIO:-1}"
+MAX_DIAGNOSTIC_SEQUENCES="${MAX_DIAGNOSTIC_SEQUENCES:-1000}"
 TIMEPOINT="${TIMEPOINT:-all}"
 
 log() {
@@ -96,8 +97,9 @@ count_one_sample() {
     local output_counts="${sample_out_dir}/${cellranger_id}_guide_counts.tsv.gz"
     local output_assignments="${sample_out_dir}/${cellranger_id}_crispr_guide_assignments.tsv"
     local summary_output="${sample_out_dir}/${cellranger_id}_guide_count_summary.tsv"
+    local diagnostics_output="${sample_out_dir}/${cellranger_id}_unknown_guide_sequences.tsv"
 
-    if [[ -s "${output_counts}" && -s "${output_assignments}" && -s "${summary_output}" ]]; then
+    if [[ -s "${output_counts}" && -s "${output_assignments}" && -s "${summary_output}" && -s "${diagnostics_output}" ]]; then
         log "Guide outputs already exist for ${cellranger_id}; skipping FASTQ guide counting"
         log "Guide assignments: ${output_assignments}"
         return
@@ -112,6 +114,8 @@ count_one_sample() {
         --output-counts="${output_counts}" \
         --output-assignments="${output_assignments}" \
         --summary-output="${summary_output}" \
+        --diagnostics-output="${diagnostics_output}" \
+        --max-diagnostic-sequences="${MAX_DIAGNOSTIC_SEQUENCES}" \
         --output-id="${cellranger_id}" \
         --timepoint="${timepoint}" \
         --min-count="${MIN_CRISPR_UMIS}" \

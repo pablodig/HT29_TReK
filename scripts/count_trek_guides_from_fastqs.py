@@ -34,6 +34,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-counts", required=True)
     parser.add_argument("--output-assignments", required=True)
     parser.add_argument("--summary-output", required=True)
+    parser.add_argument("--diagnostics-output")
+    parser.add_argument("--max-diagnostic-sequences", type=int, default=1000)
     parser.add_argument("--output-id", required=True)
     parser.add_argument("--timepoint", required=True)
     parser.add_argument("--cell-barcode-length", type=int, default=16)
@@ -60,6 +62,10 @@ def target_from_name(name: str, feature_id: str) -> str:
     if match:
         return match.group(1)
     return name or feature_id
+
+
+def reverse_complement(sequence: str) -> str:
+    return sequence.translate(str.maketrans("ACGTN", "TGCAN"))[::-1]
 
 
 def read_feature_ref(path: pathlib.Path) -> tuple[dict[str, Feature], str, str]:
@@ -185,6 +191,7 @@ def main() -> None:
     output_counts = pathlib.Path(args.output_counts)
     output_assignments = pathlib.Path(args.output_assignments)
     summary_output = pathlib.Path(args.summary_output)
+    diagnostics_output = pathlib.Path(args.diagnostics_output) if args.diagnostics_output else None
 
     features_by_sequence, prefix, suffix = read_feature_ref(feature_ref)
     guide_lengths = {len(sequence) for sequence in features_by_sequence}
@@ -200,6 +207,8 @@ def main() -> None:
     filtered_cell_reads = 0
     pattern_reads = 0
     recognized_guide_reads = 0
+    reverse_complement_known_reads = 0
+    unknown_sequence_counts: collections.Counter[str] = collections.Counter()
 
     for r1_path, r2_path in pairs:
         print(f"Reading {r1_path.name} / {r2_path.name}", file=sys.stderr)
@@ -218,6 +227,9 @@ def main() -> None:
             pattern_reads += 1
             feature = features_by_sequence.get(guide_sequence)
             if feature is None:
+                unknown_sequence_counts[guide_sequence] += 1
+                if reverse_complement(guide_sequence) in features_by_sequence:
+                    reverse_complement_known_reads += 1
                 continue
             recognized_guide_reads += 1
             umi = read1[args.umi_start : args.umi_start + args.umi_length]
@@ -325,10 +337,42 @@ def main() -> None:
         writer.writerow(["cells_with_guide_umis", len(counts_by_cell)])
         for status in ("SINGLET", "UNASSIGNED", "LOW_COUNT", "MULTIPLE_TOP", "AMBIGUOUS"):
             writer.writerow([f"cells_{status.lower()}", status_counts[status]])
+        writer.writerow(["reads_matching_known_guides_reverse_complement", reverse_complement_known_reads])
+        writer.writerow(["distinct_unknown_guide_sequences", len(unknown_sequence_counts)])
+
+    if diagnostics_output is not None:
+        diagnostics_output.parent.mkdir(parents=True, exist_ok=True)
+        with diagnostics_output.open("w", newline="") as handle:
+            writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+            writer.writerow(
+                [
+                    "guide_sequence",
+                    "read_count",
+                    "reverse_complement",
+                    "reverse_complement_known_feature_id",
+                    "reverse_complement_known_feature_name",
+                    "reverse_complement_silenced_gene",
+                ]
+            )
+            for sequence, count in unknown_sequence_counts.most_common(args.max_diagnostic_sequences):
+                rc_sequence = reverse_complement(sequence)
+                rc_feature = features_by_sequence.get(rc_sequence)
+                writer.writerow(
+                    [
+                        sequence,
+                        count,
+                        rc_sequence,
+                        rc_feature.feature_id if rc_feature else "",
+                        rc_feature.name if rc_feature else "",
+                        target_from_name(rc_feature.name, rc_feature.feature_id) if rc_feature else "",
+                    ]
+                )
 
     print(f"Wrote {output_counts}")
     print(f"Wrote {output_assignments}")
     print(f"Wrote {summary_output}")
+    if diagnostics_output is not None:
+        print(f"Wrote {diagnostics_output}")
 
 
 if __name__ == "__main__":
