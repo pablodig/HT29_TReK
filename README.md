@@ -142,6 +142,46 @@ Use either `ENABLE_FEATURE_BARCODES=true` or `COUNT_GUIDES_FROM_FASTQS=true`,
 not both, because both paths write guide assignment tables with the same final
 filenames.
 
+## Smoke Test
+
+Before running the full dataset, run a two-sample smoke test: one `1d` sample
+and one `4d` sample from `config/samples_smoke.tsv`.
+
+```bash
+bash scripts/submit_smoke_test.sh
+```
+
+The smoke test writes to separate roots so it does not collide with the full
+run:
+
+```bash
+/groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp_smoke
+/groups/ac2248_gp/pd2853/data/HT29_TReK_smoke
+```
+
+Check Slurm logs:
+
+```bash
+tail -n 80 logs/*.err
+tail -n 80 logs/*.out
+```
+
+Check smoke-test outputs:
+
+```bash
+ls /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_1d/outs/filtered_feature_bc_matrix/
+ls /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_4d/outs/filtered_feature_bc_matrix/
+cat /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_1d/HT29_1d_crispr_guide_assignment_summary.tsv
+cat /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_4d/HT29_4d_crispr_guide_assignment_summary.tsv
+```
+
+If the smoke test succeeds, clean failed or no-longer-needed smoke run folders
+when you are done:
+
+```bash
+CELLRANGER_RUN_ROOT=/groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp_smoke bash scripts/cleanup_failed_cellranger_runs.sh --yes
+```
+
 If Slurm reports an invalid partition, list available partitions with:
 
 ```bash
@@ -337,6 +377,7 @@ HT29_TReK/
     run_cellranger_count.slurm
     submit_full_preprocessing.sh
     cleanup_failed_cellranger_runs.sh
+    submit_smoke_test.sh
     assign_crispr_guides.py
     assign_crispr_guides.slurm
     validate_feature_reference.py
