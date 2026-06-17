@@ -130,6 +130,9 @@ Important environment variables:
   CREATE_BAM             true or false. Default: false.
   PREPROCESSED_DATA_DIR  Root for final 1d/4d aggregate matrices.
   AGGR_SET               1d or 4d for aggr mode. Default: 1d.
+  ENABLE_FEATURE_BARCODES
+                         true only when separate CRISPR Guide Capture FASTQs are
+                         available and configured. Default: false.
   FEATURE_REF_DEFAULT    Default CRISPR Guide Capture feature reference CSV.
   LIBRARY_CSV_DIR        Directory for generated per-sample libraries CSVs.
 USAGE
@@ -182,6 +185,7 @@ validate_count_inputs() {
     validate_manifest
     [[ -d "${TRANSCRIPTOME}" ]] || die "TRANSCRIPTOME directory does not exist: ${TRANSCRIPTOME}"
     [[ "${CREATE_BAM}" == "true" || "${CREATE_BAM}" == "false" ]] || die "CREATE_BAM must be true or false"
+    [[ "${ENABLE_FEATURE_BARCODES}" == "true" || "${ENABLE_FEATURE_BARCODES}" == "false" ]] || die "ENABLE_FEATURE_BARCODES must be true or false"
     mkdir -p "${CELLRANGER_RUN_ROOT}" "${PROJECT_OUTPUT_DIR}" "${LOG_DIR}" "${METADATA_DIR}" "${LIBRARY_CSV_DIR}"
 }
 
@@ -295,6 +299,10 @@ write_libraries_csv_for_sample() {
 
     validate_gene_expression_fastqs "${crispr_fastq_dir}" "${crispr_fastq_sample}" >&2
 
+    if [[ "${gex_fastq_dir}" == "${crispr_fastq_dir}" && "${gex_fastq_sample}" == "${crispr_fastq_sample}" ]]; then
+        die "Feature Barcode mode needs a distinct CRISPR Guide Capture FASTQ sample or FASTQ directory for ${cellranger_id}. Cell Ranger rejects duplicate Libraries CSV entries with the same fastq path and sample. Update crispr_fastq_dir/crispr_fastq_sample in ${SAMPLE_MANIFEST}, provide a prebuilt libraries_csv, or run with ENABLE_FEATURE_BARCODES=false."
+    fi
+
     assert_csv_value "${gex_fastq_dir}" "Gene Expression FASTQ directory"
     assert_csv_value "${gex_fastq_sample}" "Gene Expression FASTQ sample"
     assert_csv_value "${crispr_fastq_dir}" "CRISPR FASTQ directory"
@@ -394,6 +402,12 @@ run_cellranger_for_task() {
 
     [[ -n "${cellranger_id}" ]] || die "cellranger_id is empty in manifest row ${task_index}"
     [[ -n "${timepoint}" ]] || die "timepoint is empty for ${cellranger_id}"
+
+    if [[ "${ENABLE_FEATURE_BARCODES}" != "true" ]]; then
+        libraries_csv="NA"
+        feature_ref="NA"
+        log "Feature Barcode mode is disabled; running ${cellranger_id} as Gene Expression only"
+    fi
 
     local run_output="${CELLRANGER_RUN_ROOT}/${cellranger_id}"
     local output_matrix="${run_output}/outs/filtered_feature_bc_matrix/matrix.mtx.gz"

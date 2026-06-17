@@ -4,14 +4,15 @@ This repo preprocesses the HT29 TReK FASTQs with Cell Ranger using a checked-in
 CRISPR Guide Capture feature reference. It no longer loads archived R objects or
 `.rda` files.
 
-The current workflow is:
+The default workflow is:
 
 1. Validate the HT29 CRISPR Guide Capture feature reference CSV.
-2. Run `cellranger count` for all 32 FASTQ samples with Gene Expression and
-   CRISPR Guide Capture libraries.
+2. Run `cellranger count` for all 32 FASTQ samples in Gene Expression mode.
 3. Run `cellranger aggr` separately for `1d` and `4d`.
-4. Call the dominant CRISPR guide per cell from the fresh Cell Ranger
-   feature-barcode matrix.
+
+CRISPR Guide Capture counting is optional and must be enabled only when separate
+CRISPR Guide Capture FASTQs, or valid prebuilt Cell Ranger Libraries CSVs, are
+available.
 
 ## Metadata Assessment
 
@@ -43,12 +44,18 @@ count matrices and cell barcode assignments; those are analysis outputs, not
 metadata. This repo now recomputes guide counts from FASTQs instead of reusing
 those archived outputs.
 
-The only additional non-RDA inputs still required are the FASTQs, transcriptome
-reference, and the sample/library layout in `config/samples.tsv`. The manifest
-currently assumes that CRISPR Guide Capture reads use the same demultiplexed
-FASTQ sample as Gene Expression (`SAME_AS_GEX`). If separate CRISPR FASTQ sample
-names exist, update `crispr_fastq_dir` and `crispr_fastq_sample`, or provide a
-prebuilt `libraries_csv` for that row.
+The only additional non-RDA inputs still required for the Gene Expression matrix
+are the FASTQs, transcriptome reference, and the sample layout in
+`config/samples.tsv`.
+
+The CRISPR guide metadata CSV is enough to define guide features, but it is not
+enough to assign silenced genes to cells. Cell-level silencing assignments require
+one of these additional data sources:
+
+- Separate CRISPR Guide Capture FASTQs that can be counted by Cell Ranger.
+- Valid prebuilt Cell Ranger Libraries CSVs pointing to distinct GEX and CRISPR
+  FASTQ entries.
+- An external cell-to-guide assignment table from another trusted analysis.
 
 ## Inputs
 
@@ -103,17 +110,18 @@ bash scripts/submit_full_preprocessing.sh
 This submits the jobs with Slurm dependencies:
 
 ```text
-Cell Ranger count array -> 1d/4d Cell Ranger aggr -> CRISPR guide assignment
+Cell Ranger count array -> 1d/4d Cell Ranger aggr
 ```
 
 BAM generation is off by default through `CREATE_BAM=false`, which keeps the
-workflow focused on the gene x cell UMI matrix and cell-level CRISPR guide
-assignment while saving substantial disk space.
+workflow focused on the gene x cell UMI matrix while saving substantial disk
+space.
 
 Useful overrides:
 
 ```bash
 CREATE_BAM=true bash scripts/submit_full_preprocessing.sh
+ENABLE_FEATURE_BARCODES=true bash scripts/submit_full_preprocessing.sh
 OUT_DIR=/groups/ac2248_gp/pd2853/data/HT29_TReK bash scripts/submit_full_preprocessing.sh
 FEATURE_REF=/path/to/feature_ref.csv bash scripts/submit_full_preprocessing.sh
 MIN_CRISPR_UMIS=2 MIN_CRISPR_RATIO=1.5 bash scripts/submit_full_preprocessing.sh
@@ -142,12 +150,16 @@ Count all samples:
 sbatch --array=0-31 scripts/run_cellranger_count.slurm
 ```
 
-For rows with `libraries_csv=AUTO`, the runner writes per-sample Libraries CSVs
-under:
+When `ENABLE_FEATURE_BARCODES=true`, rows with `libraries_csv=AUTO` write
+per-sample Libraries CSVs under:
 
 ```bash
 config/libraries/
 ```
+
+Do not enable Feature Barcode mode while `crispr_fastq_dir` and
+`crispr_fastq_sample` are `SAME_AS_GEX`; Cell Ranger rejects duplicate Libraries
+CSV entries with the same FASTQ path and sample name.
 
 Aggregate each timepoint:
 
@@ -156,7 +168,9 @@ sbatch --export=ALL,AGGR_SET=1d scripts/run_cellranger_count.slurm aggr
 sbatch --export=ALL,AGGR_SET=4d scripts/run_cellranger_count.slurm aggr
 ```
 
-Call cell-level CRISPR guide assignments after aggregates finish:
+If Feature Barcode mode was enabled and the aggregate matrices contain CRISPR
+Guide Capture features, call cell-level CRISPR guide assignments after
+aggregates finish:
 
 ```bash
 sbatch scripts/assign_crispr_guides.slurm
@@ -192,21 +206,28 @@ Aggregated Cell Ranger feature-barcode matrices:
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/outs/filtered_feature_bc_matrix/
 ```
 
-These matrices contain both:
+In the default Gene Expression-only run, these matrices contain:
+
+```text
+Gene Expression
+```
+
+When `ENABLE_FEATURE_BARCODES=true` and valid CRISPR FASTQs are configured, the
+matrices contain both:
 
 ```text
 Gene Expression
 CRISPR Guide Capture
 ```
 
-Cell-level guide assignment tables:
+Cell-level guide assignment tables, written only after a Feature Barcode run:
 
 ```bash
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_crispr_guide_assignments.tsv
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_crispr_guide_assignments.tsv
 ```
 
-Guide assignment summaries:
+Guide assignment summaries, written only after a Feature Barcode run:
 
 ```bash
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_crispr_guide_assignment_summary.tsv
@@ -273,8 +294,10 @@ HT29_TReK/
 - `run_cellranger_count.slurm` defaults to Cell Ranger module
   `cellranger/9.0.0`.
 - BAM output is disabled by default with `CREATE_BAM=false`.
-- The feature reference is used directly by Cell Ranger through
-  `--feature-ref`.
+- Feature Barcode output is disabled by default with
+  `ENABLE_FEATURE_BARCODES=false`.
+- When Feature Barcode output is enabled, the feature reference is used directly
+  by Cell Ranger through `--feature-ref`.
 - For GEX + CRISPR runs, Cell Ranger uses `--libraries`; this repo generates
   those files from `config/samples.tsv` when `libraries_csv=AUTO`.
 - No archived `HT29_*_PreProcess.rda` or `HT29_*_BCassignment.rda` inputs are

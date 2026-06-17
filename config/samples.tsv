@@ -7,13 +7,15 @@
 #   4d samples: AJ065A-H and AJ065FA-FH
 #   FASTQs per sample: 9 files, lanes 002-004, reads I1/R1/R2
 #
-# Feature Barcode mode:
+# Feature Barcode mode, only when ENABLE_FEATURE_BARCODES=true:
 #   libraries_csv = AUTO tells scripts/run_cellranger_count.slurm to generate a
 #                   per-sample Cell Ranger libraries CSV under config/libraries/.
 #   feature_ref   = Cell Ranger CRISPR Guide Capture feature reference CSV.
 #   crispr_fastq_dir/sample = SAME_AS_GEX uses the same demultiplexed FASTQs for
 #                   guide capture. Replace these values if CRISPR Guide Capture
-#                   FASTQs are available as separate FASTQ sample names.
+#                   FASTQs are available as separate FASTQ sample names. Cell
+#                   Ranger rejects duplicate Gene Expression and CRISPR rows
+#                   with the same FASTQ path and sample name.
 #
 # silenced_gene is sample-level metadata only. Cell-level silenced_gene calls are
 # derived after Cell Ranger from the CRISPR Guide Capture feature counts.
