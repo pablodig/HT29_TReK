@@ -1,6 +1,0 @@
-[2026-06-17 11:47:23] FASTQ check for AJ066FA: 9 files (3 R1, 3 R2, 3 I1)
-[2026-06-17 11:47:23] FASTQ check for AJ066FA: 9 files (3 R1, 3 R2, 3 I1)
-
-
-Could not find a 10x cloud token in the default user directory.  In order to enable cell annotation, run cellranger cloud auth setup, or please supply a --tenx-cloud-token-path argument.
-Could not get disk stats for /opt/weka/data/agent/tmpfss/cgroup/weka: permission denied
