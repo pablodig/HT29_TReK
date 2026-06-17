@@ -1,0 +1,21 @@
+[2026-06-17 11:47:23] Using cellranger cellranger-9.0.0
+[2026-06-17 11:47:23] Generated libraries CSV: /groups/ac2248_gp/pd2853/projects/HT29_TReK/config/libraries/HT29_1d_AJ066D.libraries.csv
+[2026-06-17 11:47:23] Running Cell Ranger count for HT29_1d_AJ066D
+Command: cellranger count --id=HT29_1d_AJ066D --transcriptome=/groups/ac2248_gp/shares/sequencing_alignment/genomes/refdata-gex-GRCh38-2024-A --localcores=16 --localmem=120 --create-bam=true --libraries=/groups/ac2248_gp/pd2853/projects/HT29_TReK/config/libraries/HT29_1d_AJ066D.libraries.csv --feature-ref=/groups/ac2248_gp/pd2853/projects/HT29_TReK/config/TREK_HT29_Feature_ref_xt.csv
+Martian Runtime - v4.0.13
+Serving UI at http://c0901:38373?auth=Djv4q8BAsybVurRr1wxi9HEpOrtyfPSYAKVJBbFNvfw
+
+Running preflight checks (please wait)...
+Checking feature definition file...
+Checking sample info...
+
+[error] Duplicated entry in the input FASTQ data. Please use a unique combination of fastq path and sample name.
+Path: /groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066D
+Note in demux mode, a unique combination fastq path, sample indices, and lanes is required.
+
+2026-06-17 11:47:26 Shutting down.
+Saving pipestance info to "HT29_1d_AJ066D/HT29_1d_AJ066D.mri.tgz"
+For assistance, upload this file to 10x Genomics by running:
+
+cellranger upload <your_email> "HT29_1d_AJ066D/HT29_1d_AJ066D.mri.tgz"
+
