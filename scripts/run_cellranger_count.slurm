@@ -37,6 +37,10 @@ LOG_DIR="${LOG_DIR:-${PROJECT_DIR}/logs}"
 METADATA_DIR="${METADATA_DIR:-${PROJECT_DIR}/metadata}"
 SAMPLE_MANIFEST="${SAMPLE_MANIFEST:-${PROJECT_DIR}/config/samples.tsv}"
 DETECTED_SAMPLES="${DETECTED_SAMPLES:-${PROJECT_DIR}/config/detected_fastq_samples.tsv}"
+FEATURE_REF_DEFAULT="${FEATURE_REF_DEFAULT:-${PROJECT_DIR}/config/TREK_HT29_Feature_ref_xt.csv}"
+LIBRARY_CSV_DIR="${LIBRARY_CSV_DIR:-${PROJECT_DIR}/config/libraries}"
+DEFAULT_CRISPR_FASTQ_DIR="${DEFAULT_CRISPR_FASTQ_DIR:-SAME_AS_GEX}"
+DEFAULT_CRISPR_FASTQ_SAMPLE="${DEFAULT_CRISPR_FASTQ_SAMPLE:-SAME_AS_GEX}"
 
 CELLRANGER_MODULE="${CELLRANGER_MODULE:-cellranger/9.0.0}"
 TRANSCRIPTOME="${TRANSCRIPTOME:-/groups/ac2248_gp/shares/sequencing_alignment/genomes/refdata-gex-GRCh38-2024-A}"
@@ -61,6 +65,42 @@ die() {
 
 is_na() {
     [[ -z "${1:-}" || "${1}" == "NA" || "${1}" == "." ]]
+}
+
+is_auto() {
+    [[ "${1:-}" == "AUTO" || "${1:-}" == "DEFAULT" ]]
+}
+
+is_same_as_gex() {
+    [[ "${1:-}" == "SAME_AS_GEX" || "${1:-}" == "SAME" ]]
+}
+
+resolve_project_path() {
+    local path="$1"
+    if is_na "${path}"; then
+        printf '%s\n' "${path}"
+    elif [[ "${path}" = /* ]]; then
+        printf '%s\n' "${path}"
+    else
+        printf '%s/%s\n' "${PROJECT_DIR}" "${path#./}"
+    fi
+}
+
+resolve_feature_ref() {
+    local feature_ref="$1"
+    if is_na "${feature_ref}"; then
+        printf 'NA\n'
+    elif is_auto "${feature_ref}"; then
+        resolve_project_path "${FEATURE_REF_DEFAULT}"
+    else
+        resolve_project_path "${feature_ref}"
+    fi
+}
+
+assert_csv_value() {
+    local value="$1"
+    local label="$2"
+    [[ "${value}" != *","* ]] || die "${label} contains a comma, which would break the generated libraries CSV: ${value}"
 }
 
 usage() {
@@ -88,6 +128,8 @@ Important environment variables:
   CREATE_BAM             true or false. Default: true.
   PREPROCESSED_DATA_DIR  Root for final 1d/4d aggregate matrices.
   AGGR_SET               1d or 4d for aggr mode. Default: 1d.
+  FEATURE_REF_DEFAULT    Default CRISPR Guide Capture feature reference CSV.
+  LIBRARY_CSV_DIR        Directory for generated per-sample libraries CSVs.
 USAGE
 }
 
@@ -138,7 +180,7 @@ validate_count_inputs() {
     validate_manifest
     [[ -d "${TRANSCRIPTOME}" ]] || die "TRANSCRIPTOME directory does not exist: ${TRANSCRIPTOME}"
     [[ "${CREATE_BAM}" == "true" || "${CREATE_BAM}" == "false" ]] || die "CREATE_BAM must be true or false"
-    mkdir -p "${CELLRANGER_RUN_ROOT}" "${PROJECT_OUTPUT_DIR}" "${LOG_DIR}" "${METADATA_DIR}"
+    mkdir -p "${CELLRANGER_RUN_ROOT}" "${PROJECT_OUTPUT_DIR}" "${LOG_DIR}" "${METADATA_DIR}" "${LIBRARY_CSV_DIR}"
 }
 
 load_cellranger() {
@@ -229,6 +271,45 @@ validate_gene_expression_fastqs() {
     log "FASTQ check for ${fastq_sample}: ${total_count} files (${r1_count} R1, ${r2_count} R2, ${i1_count} I1)"
 }
 
+write_libraries_csv_for_sample() {
+    local cellranger_id="$1"
+    local timepoint="$2"
+    local gex_fastq_dir="$3"
+    local gex_fastq_sample="$4"
+    local crispr_fastq_dir="$5"
+    local crispr_fastq_sample="$6"
+
+    gex_fastq_dir="$(resolve_fastq_dir "${timepoint}" "${gex_fastq_sample}" "${gex_fastq_dir}")"
+    validate_gene_expression_fastqs "${gex_fastq_dir}" "${gex_fastq_sample}" >&2
+
+    if is_na "${crispr_fastq_sample}" || is_same_as_gex "${crispr_fastq_sample}"; then
+        crispr_fastq_sample="${gex_fastq_sample}"
+    fi
+    if is_na "${crispr_fastq_dir}" || is_same_as_gex "${crispr_fastq_dir}"; then
+        crispr_fastq_dir="${gex_fastq_dir}"
+    else
+        crispr_fastq_dir="$(resolve_fastq_dir "${timepoint}" "${crispr_fastq_sample}" "${crispr_fastq_dir}")"
+    fi
+
+    validate_gene_expression_fastqs "${crispr_fastq_dir}" "${crispr_fastq_sample}" >&2
+
+    assert_csv_value "${gex_fastq_dir}" "Gene Expression FASTQ directory"
+    assert_csv_value "${gex_fastq_sample}" "Gene Expression FASTQ sample"
+    assert_csv_value "${crispr_fastq_dir}" "CRISPR FASTQ directory"
+    assert_csv_value "${crispr_fastq_sample}" "CRISPR FASTQ sample"
+
+    local csv_file="${LIBRARY_CSV_DIR}/${cellranger_id}.libraries.csv"
+    local tmp_file="${csv_file}.tmp"
+    mkdir -p "${LIBRARY_CSV_DIR}"
+    {
+        printf 'fastqs,sample,library_type\n'
+        printf '%s,%s,Gene Expression\n' "${gex_fastq_dir}" "${gex_fastq_sample}"
+        printf '%s,%s,CRISPR Guide Capture\n' "${crispr_fastq_dir}" "${crispr_fastq_sample}"
+    } > "${tmp_file}"
+    mv "${tmp_file}" "${csv_file}"
+    printf '%s\n' "${csv_file}"
+}
+
 link_project_output() {
     local cellranger_id="$1"
     local target="${CELLRANGER_RUN_ROOT}/${cellranger_id}"
@@ -298,11 +379,13 @@ run_cellranger_for_task() {
     row="$(manifest_row_for_task "${task_index}")"
     [[ -n "${row}" ]] || die "Could not read row ${task_index} from ${SAMPLE_MANIFEST}"
 
-    local cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref ignored
-    IFS=$'\t' read -r cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref ignored <<< "${row}"
+    local cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref crispr_fastq_dir crispr_fastq_sample ignored
+    IFS=$'\t' read -r cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref crispr_fastq_dir crispr_fastq_sample ignored <<< "${row}"
 
     libraries_csv="${libraries_csv:-NA}"
     feature_ref="${feature_ref:-NA}"
+    crispr_fastq_dir="${crispr_fastq_dir:-${DEFAULT_CRISPR_FASTQ_DIR}}"
+    crispr_fastq_sample="${crispr_fastq_sample:-${DEFAULT_CRISPR_FASTQ_SAMPLE}}"
     fastq_dir="${fastq_dir:-AUTO}"
     gex_fastq_sample="${gex_fastq_sample:-NA}"
     silenced_gene="${silenced_gene:-UNKNOWN}"
@@ -342,13 +425,31 @@ run_cellranger_for_task() {
         --create-bam="${CREATE_BAM}"
     )
 
-    if ! is_na "${libraries_csv}"; then
+    feature_ref="$(resolve_feature_ref "${feature_ref}")"
+
+    if ! is_na "${feature_ref}"; then
+        [[ -f "${feature_ref}" ]] || die "feature_ref does not exist: ${feature_ref}"
+        if is_na "${libraries_csv}" || is_auto "${libraries_csv}"; then
+            [[ -n "${gex_fastq_sample}" && "${gex_fastq_sample}" != "NA" ]] || die "gex_fastq_sample is required when generating a libraries CSV"
+            libraries_csv="$(write_libraries_csv_for_sample \
+                "${cellranger_id}" \
+                "${timepoint}" \
+                "${fastq_dir}" \
+                "${gex_fastq_sample}" \
+                "${crispr_fastq_dir}" \
+                "${crispr_fastq_sample}")"
+            log "Generated libraries CSV: ${libraries_csv}"
+        else
+            libraries_csv="$(resolve_project_path "${libraries_csv}")"
+            [[ -f "${libraries_csv}" ]] || die "libraries_csv does not exist: ${libraries_csv}"
+        fi
+        cmd+=(--libraries="${libraries_csv}")
+        cmd+=(--feature-ref="${feature_ref}")
+    elif ! is_na "${libraries_csv}"; then
+        is_auto "${libraries_csv}" && die "libraries_csv=AUTO requires a feature_ref value"
+        libraries_csv="$(resolve_project_path "${libraries_csv}")"
         [[ -f "${libraries_csv}" ]] || die "libraries_csv does not exist: ${libraries_csv}"
         cmd+=(--libraries="${libraries_csv}")
-        if ! is_na "${feature_ref}"; then
-            [[ -f "${feature_ref}" ]] || die "feature_ref does not exist: ${feature_ref}"
-            cmd+=(--feature-ref="${feature_ref}")
-        fi
     else
         [[ -n "${gex_fastq_sample}" && "${gex_fastq_sample}" != "NA" ]] || die "gex_fastq_sample is required for gene-expression mode"
         fastq_dir="$(resolve_fastq_dir "${timepoint}" "${gex_fastq_sample}" "${fastq_dir}")"
@@ -404,7 +505,7 @@ collect_metadata() {
 
     {
         printf 'cell_id\tbarcode\tmatrix_scope\tcellranger_id\ttimepoint\tfastq_sample\tsilenced_gene\n'
-        while IFS=$'\t' read -r cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref ignored; do
+        while IFS=$'\t' read -r cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref crispr_fastq_dir crispr_fastq_sample ignored; do
             local file="${METADATA_DIR}/${cellranger_id}.${scope}_barcodes.tsv"
             if [[ -s "${file}" ]]; then
                 awk 'NR > 1 { print }' "${file}"
@@ -421,7 +522,7 @@ write_metadata_for_completed_outputs() {
     validate_manifest
     mkdir -p "${METADATA_DIR}"
 
-    while IFS=$'\t' read -r cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref ignored; do
+    while IFS=$'\t' read -r cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref crispr_fastq_dir crispr_fastq_sample ignored; do
         local output_matrix="${CELLRANGER_RUN_ROOT}/${cellranger_id}/outs/filtered_feature_bc_matrix/matrix.mtx.gz"
         if [[ ! -s "${output_matrix}" ]]; then
             log "Skipping ${cellranger_id}; completed matrix not found: ${output_matrix}"
@@ -446,7 +547,7 @@ write_aggr_csv() {
     local count=0
 
     printf 'library_id,molecule_h5\n' > "${tmp_file}"
-    while IFS=$'\t' read -r cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref ignored; do
+    while IFS=$'\t' read -r cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref crispr_fastq_dir crispr_fastq_sample ignored; do
         if [[ "${timepoint}" != "${AGGR_SET}" ]]; then
             continue
         fi
@@ -495,7 +596,7 @@ write_aggr_metadata() {
     local gem_meta="${METADATA_DIR}/${aggr_id}.gem_group_annotation.tmp"
     local output_file="${METADATA_DIR}/${aggr_id}.filtered_cell_silencing_annotation.tsv"
 
-    while IFS=$'\t' read -r cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref ignored; do
+    while IFS=$'\t' read -r cellranger_id timepoint fastq_dir gex_fastq_sample silenced_gene libraries_csv feature_ref crispr_fastq_dir crispr_fastq_sample ignored; do
         if [[ "${timepoint}" != "${AGGR_SET}" ]]; then
             continue
         fi

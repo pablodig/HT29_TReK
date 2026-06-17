@@ -1,13 +1,54 @@
 # HT29_TReK
 
-This repo preprocesses the HT29 TReK dataset from FASTQs. The default workflow is:
+This repo preprocesses the HT29 TReK FASTQs with Cell Ranger using a checked-in
+CRISPR Guide Capture feature reference. It no longer loads archived R objects or
+`.rda` files.
 
-1. Run `cellranger count` for all 32 FASTQ samples and generate BAM files.
-2. Run `cellranger aggr` separately for `1d` and `4d` to create regenerated gene-expression UMI matrices.
-3. Add the archived TReK PolII/PolIII sgRNA count matrices and cell-level barcode assignments.
-4. Export final feature x cell matrices and cell silencing annotations.
+The current workflow is:
 
-The final output is a matrix for each timepoint with gene-expression rows plus TReK sgRNA rows, and a table identifying the silencing feature assigned to each cell.
+1. Validate the HT29 CRISPR Guide Capture feature reference CSV.
+2. Run `cellranger count` for all 32 FASTQ samples with Gene Expression and
+   CRISPR Guide Capture libraries.
+3. Run `cellranger aggr` separately for `1d` and `4d`.
+4. Call the dominant CRISPR guide per cell from the fresh Cell Ranger
+   feature-barcode matrix.
+
+## Metadata Assessment
+
+The feature reference is:
+
+```bash
+config/TREK_HT29_Feature_ref_xt.csv
+```
+
+It has the columns required by Cell Ranger Feature Barcode analysis:
+
+```text
+id,name,feature_type,read,pattern,sequence
+```
+
+Validation summary:
+
+- 3,051 CRISPR Guide Capture features.
+- 1,008 target-name groups after removing the trailing guide number.
+- No blank `id`, `name`, `feature_type`, `read`, `pattern`, or `sequence` values.
+- Unique `id`, `name`, and `sequence` values.
+- All guide sequences are 20 bp A/C/G/T/N strings.
+- All rows use `read=R2`.
+- All rows use `pattern=AAGCAGTGGTATCAACGCAGAGTACATGGGG(BC)GTTT`.
+
+This CSV is sufficient to identify and count TReK guide features in a new Cell
+Ranger run. The old `.rda` files also contained already-computed PolII/PolIII
+count matrices and cell barcode assignments; those are analysis outputs, not
+metadata. This repo now recomputes guide counts from FASTQs instead of reusing
+those archived outputs.
+
+The only additional non-RDA inputs still required are the FASTQs, transcriptome
+reference, and the sample/library layout in `config/samples.tsv`. The manifest
+currently assumes that CRISPR Guide Capture reads use the same demultiplexed
+FASTQ sample as Gene Expression (`SAME_AS_GEX`). If separate CRISPR FASTQ sample
+names exist, update `crispr_fastq_dir` and `crispr_fastq_sample`, or provide a
+prebuilt `libraries_csv` for that row.
 
 ## Inputs
 
@@ -17,89 +58,38 @@ FASTQs:
 /groups/ac2248_gp/shares/HT29_TReK_fastq
 ```
 
-Cell Ranger reference:
+Cell Ranger transcriptome reference:
 
 ```bash
 /groups/ac2248_gp/shares/sequencing_alignment/genomes/refdata-gex-GRCh38-2024-A
 ```
 
-The FASTQ inventory in `results/initial_inventory/` found 32 samples:
+Sample manifest:
+
+```bash
+config/samples.tsv
+```
+
+The manifest contains 32 count jobs:
 
 - `1d`: `AJ066A-H` and `AJ066FA-FH`
 - `4d`: `AJ065A-H` and `AJ065FA-FH`
 - Each sample has lanes `002-004` and reads `I1/R1/R2`.
 
-Archived TReK files used to add silencing information after Cell Ranger:
+## Validate Metadata
+
+From the repo root:
 
 ```bash
-/ifs/archive/c2b2/ac_lab/xt2171/TREK/HT29/1d/aggr/HT29_1d_PreProcess.rda
-/ifs/archive/c2b2/ac_lab/xt2171/TREK/HT29/1d/aggr/HT29_1d_BCassignment.rda
-/ifs/archive/c2b2/ac_lab/xt2171/TREK/HT29/4d/aggr/HT29_4d_PreProcess.rda
-/ifs/archive/c2b2/ac_lab/xt2171/TREK/HT29/4d/aggr/HT29_4d_BCassignment.rda
+python3 scripts/validate_feature_reference.py config/TREK_HT29_Feature_ref_xt.csv
 ```
 
-These paths are listed in:
-
-```bash
-config/trek_preprocessed_sources.tsv
-```
-
-`*_PreProcess.rda` provides `exprs_PolIIBC` and `exprs_PolIIIBC`. `*_BCassignment.rda` provides `BC_assigned`, `PolII_BC_assigned`, and `PolIII_BC_assigned`.
-
-## Outputs
-
-Per-sample Cell Ranger outputs, including BAMs:
-
-```bash
-/groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp/<cellranger_id>/outs/
-```
-
-Key per-sample files:
-
-```bash
-filtered_feature_bc_matrix/
-raw_feature_bc_matrix/
-molecule_info.h5
-possorted_genome_bam.bam
-web_summary.html
-```
-
-Regenerated Cell Ranger gene-expression aggregates:
-
-```bash
-/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/outs/filtered_feature_bc_matrix/
-/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/outs/filtered_feature_bc_matrix/
-```
-
-Final TReK-integrated feature x cell matrices:
-
-```bash
-/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/trek_feature_bc_matrix/
-/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/trek_feature_bc_matrix/
-```
-
-Each final matrix directory contains:
-
-```bash
-barcodes.tsv.gz
-features.tsv.gz
-matrix.mtx.gz
-feature_metadata.tsv
-```
-
-The final matrix rows include:
+Expected result:
 
 ```text
-gene-expression features from regenerated Cell Ranger counts
-PolII_sgRNA_* features from archived exprs_PolIIBC
-PolIII_sgRNA_* features from archived exprs_PolIIIBC
-```
-
-Cell-level silencing annotations:
-
-```bash
-/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_cell_silencing_annotation.tsv
-/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_cell_silencing_annotation.tsv
+OK: config/TREK_HT29_Feature_ref_xt.csv
+features: 3051
+target_name_groups: 1008
 ```
 
 ## Run The Full Workflow
@@ -113,17 +103,18 @@ bash scripts/submit_full_preprocessing.sh
 This submits the jobs with Slurm dependencies:
 
 ```text
-Cell Ranger count array -> 1d/4d Cell Ranger aggr -> final TReK export
+Cell Ranger count array -> 1d/4d Cell Ranger aggr -> CRISPR guide assignment
 ```
 
 BAM generation is on by default through `CREATE_BAM=true`.
 
-Optional settings:
+Useful overrides:
 
 ```bash
-CREATE_BAM=true bash scripts/submit_full_preprocessing.sh
-WRITE_DENSE_TSV=true bash scripts/submit_full_preprocessing.sh
+CREATE_BAM=false bash scripts/submit_full_preprocessing.sh
 OUT_DIR=/groups/ac2248_gp/pd2853/data/HT29_TReK bash scripts/submit_full_preprocessing.sh
+FEATURE_REF=/path/to/feature_ref.csv bash scripts/submit_full_preprocessing.sh
+MIN_CRISPR_UMIS=2 MIN_CRISPR_RATIO=1.5 bash scripts/submit_full_preprocessing.sh
 PARTITION=<slurm_partition> bash scripts/submit_full_preprocessing.sh
 ACCOUNT=<slurm_account> bash scripts/submit_full_preprocessing.sh
 QOS=<slurm_qos> bash scripts/submit_full_preprocessing.sh
@@ -135,17 +126,10 @@ If Slurm reports an invalid partition, list available partitions with:
 sinfo -s
 ```
 
-Then rerun with the correct partition name:
+Then rerun with the correct partition:
 
 ```bash
 PARTITION=<slurm_partition> bash scripts/submit_full_preprocessing.sh
-```
-
-The dense TSV option also writes:
-
-```bash
-/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_gene_sgrna_UMI_counts_matrix.tsv.gz
-/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_gene_sgrna_UMI_counts_matrix.tsv.gz
 ```
 
 ## Manual Workflow
@@ -156,52 +140,82 @@ Count all samples:
 sbatch --array=0-31 scripts/run_cellranger_count.slurm
 ```
 
-Aggregate regenerated gene-expression matrices:
+For rows with `libraries_csv=AUTO`, the runner writes per-sample Libraries CSVs
+under:
+
+```bash
+config/libraries/
+```
+
+Aggregate each timepoint:
 
 ```bash
 sbatch --export=ALL,AGGR_SET=1d scripts/run_cellranger_count.slurm aggr
 sbatch --export=ALL,AGGR_SET=4d scripts/run_cellranger_count.slurm aggr
 ```
 
-After both `aggr` jobs finish, add TReK PolII/PolIII features and cell assignments:
+Call cell-level CRISPR guide assignments after aggregates finish:
 
 ```bash
-sbatch scripts/export_trek_preprocessed.slurm
+sbatch scripts/assign_crispr_guides.slurm
 ```
 
-The export step defaults to:
+Run one timepoint only:
 
 ```bash
-GENE_SOURCE=cellranger
-MATRIX_SUBDIR=trek_feature_bc_matrix
+sbatch --export=ALL,TIMEPOINT=1d scripts/assign_crispr_guides.slurm
+sbatch --export=ALL,TIMEPOINT=4d scripts/assign_crispr_guides.slurm
 ```
 
-So the gene-expression counts come from the regenerated Cell Ranger aggregates, while the PolII/PolIII count blocks and cell assignments come from the archived TReK `.rda` files.
+## Outputs
 
-## Check Outputs
-
-Check the final matrices:
+Per-sample Cell Ranger outputs, including BAMs:
 
 ```bash
-ls /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/trek_feature_bc_matrix/
-ls /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/trek_feature_bc_matrix/
+/groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp/<cellranger_id>/outs/
 ```
 
-Check export summaries:
+Project-side symlinks:
 
 ```bash
-cat /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_export_summary.tsv
-cat /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_export_summary.tsv
+cellranger_out/<cellranger_id> -> /groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp/<cellranger_id>
 ```
 
-Check cell silencing annotations:
+Aggregated Cell Ranger feature-barcode matrices:
 
 ```bash
-head /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_cell_silencing_annotation.tsv
-head /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_cell_silencing_annotation.tsv
+/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/outs/filtered_feature_bc_matrix/
+/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/outs/filtered_feature_bc_matrix/
 ```
 
-The export summary reports how many regenerated Cell Ranger cells overlapped the archived PolII/PolIII matrices. If overlap is unexpectedly low or zero, verify that `cellranger aggr` used the same sample order as the original TReK aggregation.
+These matrices contain both:
+
+```text
+Gene Expression
+CRISPR Guide Capture
+```
+
+Cell-level guide assignment tables:
+
+```bash
+/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_crispr_guide_assignments.tsv
+/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_crispr_guide_assignments.tsv
+```
+
+Guide assignment summaries:
+
+```bash
+/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_crispr_guide_assignment_summary.tsv
+/groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_crispr_guide_assignment_summary.tsv
+```
+
+Assignment status values:
+
+- `SINGLET`: one dominant guide passes thresholds.
+- `UNASSIGNED`: no CRISPR guide UMIs.
+- `LOW_COUNT`: top guide is below `MIN_CRISPR_UMIS`.
+- `MULTIPLE_TOP`: two or more guides tie for top count.
+- `AMBIGUOUS`: top guide does not pass `MIN_CRISPR_RATIO` versus the runner-up.
 
 ## Repository Layout
 
@@ -210,19 +224,25 @@ HT29_TReK/
   README.md
   config/
     samples.tsv
-    trek_preprocessed_sources.tsv
+    TREK_HT29_Feature_ref_xt.csv
   scripts/
     run_cellranger_count.slurm
     submit_full_preprocessing.sh
-    export_trek_preprocessed.R
-    export_trek_preprocessed.slurm
+    assign_crispr_guides.py
+    assign_crispr_guides.slurm
+    validate_feature_reference.py
+    check_fastq_integrity.slurm
   results/
     initial_inventory/
 ```
 
 ## Notes
 
-- `run_cellranger_count.slurm` defaults to the GRCh38 2024-A reference listed above.
-- `cellranger count` writes BAM files by default.
-- The TReK export keeps only cells present in the regenerated Cell Ranger aggregate and in both archived PolII/PolIII matrices.
-- The `silenced_gene` column is copied from the consolidated TReK assignment label. Unassigned cells are marked `UNASSIGNED`; cells with multiple assignments are marked `MULTIPLE`.
+- `run_cellranger_count.slurm` defaults to Cell Ranger module
+  `cellranger/9.0.0`.
+- The feature reference is used directly by Cell Ranger through
+  `--feature-ref`.
+- For GEX + CRISPR runs, Cell Ranger uses `--libraries`; this repo generates
+  those files from `config/samples.tsv` when `libraries_csv=AUTO`.
+- No archived `HT29_*_PreProcess.rda` or `HT29_*_BCassignment.rda` inputs are
+  used by the new workflow.

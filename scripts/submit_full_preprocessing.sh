@@ -6,7 +6,9 @@ PROJECT_DIR="${PROJECT_DIR:-$(pwd)}"
 COUNT_ARRAY="${COUNT_ARRAY:-0-31}"
 OUT_DIR="${OUT_DIR:-/groups/ac2248_gp/pd2853/data/HT29_TReK}"
 CREATE_BAM="${CREATE_BAM:-true}"
-WRITE_DENSE_TSV="${WRITE_DENSE_TSV:-false}"
+FEATURE_REF="${FEATURE_REF:-${PROJECT_DIR}/config/TREK_HT29_Feature_ref_xt.csv}"
+MIN_CRISPR_UMIS="${MIN_CRISPR_UMIS:-1}"
+MIN_CRISPR_RATIO="${MIN_CRISPR_RATIO:-1}"
 PARTITION="${PARTITION:-}"
 ACCOUNT="${ACCOUNT:-}"
 QOS="${QOS:-}"
@@ -18,7 +20,8 @@ die() {
 
 command -v sbatch >/dev/null 2>&1 || die "sbatch is not available"
 [[ -f "${PROJECT_DIR}/scripts/run_cellranger_count.slurm" ]] || die "Run from the repo root or set PROJECT_DIR"
-[[ -f "${PROJECT_DIR}/scripts/export_trek_preprocessed.slurm" ]] || die "Missing export_trek_preprocessed.slurm"
+[[ -f "${PROJECT_DIR}/scripts/assign_crispr_guides.slurm" ]] || die "Missing assign_crispr_guides.slurm"
+[[ -f "${FEATURE_REF}" ]] || die "Missing feature reference: ${FEATURE_REF}"
 
 mkdir -p "${PROJECT_DIR}/logs" "${OUT_DIR}"
 
@@ -54,16 +57,16 @@ aggr_4d_raw="$(
 )"
 aggr_4d_job="${aggr_4d_raw%%;*}"
 
-export_job_raw="$(
+assign_job_raw="$(
     sbatch --parsable \
         "${sbatch_extra[@]}" \
         --dependency=afterok:"${aggr_1d_job}":"${aggr_4d_job}" \
-        --export=ALL,PROJECT_DIR="${PROJECT_DIR}",OUT_DIR="${OUT_DIR}",GENE_SOURCE=cellranger,WRITE_DENSE_TSV="${WRITE_DENSE_TSV}" \
-        "${PROJECT_DIR}/scripts/export_trek_preprocessed.slurm"
+        --export=ALL,PROJECT_DIR="${PROJECT_DIR}",OUT_DIR="${OUT_DIR}",FEATURE_REF="${FEATURE_REF}",MIN_CRISPR_UMIS="${MIN_CRISPR_UMIS}",MIN_CRISPR_RATIO="${MIN_CRISPR_RATIO}" \
+        "${PROJECT_DIR}/scripts/assign_crispr_guides.slurm"
 )"
-export_job="${export_job_raw%%;*}"
+assign_job="${assign_job_raw%%;*}"
 
 printf 'Submitted Cell Ranger count array: %s\n' "${count_job}"
 printf 'Submitted 1d Cell Ranger aggr: %s\n' "${aggr_1d_job}"
 printf 'Submitted 4d Cell Ranger aggr: %s\n' "${aggr_4d_job}"
-printf 'Submitted final TReK export: %s\n' "${export_job}"
+printf 'Submitted CRISPR guide assignment: %s\n' "${assign_job}"
