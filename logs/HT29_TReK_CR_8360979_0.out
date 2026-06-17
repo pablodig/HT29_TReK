@@ -1,0 +1,26 @@
+[2026-06-17 16:05:26] Using cellranger cellranger-9.0.0
+[2026-06-17 16:05:26] Running Cell Ranger aggr for AGGR_SET=1d
+Command: cellranger aggr --id=HT29_1d --csv=/groups/ac2248_gp/pd2853/projects/HT29_TReK/config/cellranger_aggr_1d.csv --normalize=none --localcores=16 --localmem=120
+Martian Runtime - v4.0.13
+Serving UI at http://c0909:36529?auth=_FZRHX8dQXPywRAiYfdqNJVU6-YvMttX2aCWtfL5beE
+
+Running preflight checks (please wait)...
+2026-06-17 16:05:27 [runtime] (ready)           ID.HT29_1d.SC_RNA_AGGREGATOR_CS.PARSE_AGGR_CSV
+2026-06-17 16:05:27 [runtime] (run:local)       ID.HT29_1d.SC_RNA_AGGREGATOR_CS.PARSE_AGGR_CSV.fork0.chnk0.main
+2026-06-17 16:05:27 [runtime] (failed)          ID.HT29_1d.SC_RNA_AGGREGATOR_CS.PARSE_AGGR_CSV
+
+[error] Pipestance failed. Error log at:
+HT29_1d/SC_RNA_AGGREGATOR_CS/PARSE_AGGR_CSV/fork0/chnk0-ub55432fe07/_errors
+
+Log message:
+The column 'library_id' is deprecated. Please use the column name 'sample_id' instead of 'library_id'.
+
+Waiting 6 seconds for UI to do final refresh.
+Pipestance failed. Use --noexit option to keep UI running after failure.
+
+2026-06-17 16:05:33 Shutting down.
+Saving pipestance info to "HT29_1d/HT29_1d.mri.tgz"
+For assistance, upload this file to 10x Genomics by running:
+
+cellranger upload <your_email> "HT29_1d/HT29_1d.mri.tgz"
+
