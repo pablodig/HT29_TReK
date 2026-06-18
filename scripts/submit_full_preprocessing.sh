@@ -6,6 +6,7 @@ PROJECT_DIR="${PROJECT_DIR:-$(pwd)}"
 SAMPLE_MANIFEST="${SAMPLE_MANIFEST:-${PROJECT_DIR}/config/samples.tsv}"
 OUT_DIR="${OUT_DIR:-/groups/ac2248_gp/pd2853/data/HT29_TReK}"
 FEATURE_REF="${FEATURE_REF:-${PROJECT_DIR}/config/TREK_HT29_Feature_ref_xt.csv}"
+CELLRANGER_RUN_ROOT="${CELLRANGER_RUN_ROOT:-/groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp}"
 CREATE_BAM="${CREATE_BAM:-false}"
 CLEAN_LOGS="${CLEAN_LOGS:-true}"
 PARTITION="${PARTITION:-}"
@@ -30,6 +31,39 @@ manifest_row_count() {
     ' "${SAMPLE_MANIFEST}"
 }
 
+manifest_sample_ids() {
+    awk -F '\t' '
+        $0 ~ /^#/ { next }
+        $0 ~ /^[[:space:]]*$/ { next }
+        $1 == "cellranger_id" { next }
+        { print $1 }
+    ' "${SAMPLE_MANIFEST}"
+}
+
+check_for_incomplete_count_dirs() {
+    local incomplete=()
+    local sample_id sample_dir matrix_file
+
+    [[ -d "${CELLRANGER_RUN_ROOT}" ]] || return 0
+
+    while IFS= read -r sample_id; do
+        [[ -n "${sample_id}" ]] || continue
+        sample_dir="${CELLRANGER_RUN_ROOT}/${sample_id}"
+        matrix_file="${sample_dir}/outs/filtered_feature_bc_matrix/matrix.mtx.gz"
+        if [[ -e "${sample_dir}" && ! -s "${matrix_file}" ]]; then
+            incomplete+=("${sample_dir}")
+        fi
+    done < <(manifest_sample_ids)
+
+    if [[ "${#incomplete[@]}" -gt 0 ]]; then
+        printf 'ERROR: existing incomplete Cell Ranger count directories were found:\n' >&2
+        printf '  %s\n' "${incomplete[@]}" >&2
+        printf '\nMove/remove them before submitting, or run:\n' >&2
+        printf '  CELLRANGER_RUN_ROOT=%q bash scripts/cleanup_failed_cellranger_runs.sh --yes\n' "${CELLRANGER_RUN_ROOT}" >&2
+        exit 1
+    fi
+}
+
 command -v sbatch >/dev/null 2>&1 || die "sbatch is not available"
 [[ -f "${PROJECT_DIR}/scripts/run_cellranger_count.slurm" ]] || die "Run from the repo root or set PROJECT_DIR"
 [[ -f "${PROJECT_DIR}/scripts/map_legacy_bc_assignments.slurm" ]] || die "Missing map_legacy_bc_assignments.slurm"
@@ -39,6 +73,7 @@ command -v sbatch >/dev/null 2>&1 || die "sbatch is not available"
 [[ -f "${BC_RDA_4D}" ]] || die "Missing 4d legacy BC assignment RDA: ${BC_RDA_4D}"
 [[ "${CREATE_BAM}" == "true" || "${CREATE_BAM}" == "false" ]] || die "CREATE_BAM must be true or false"
 [[ "${CLEAN_LOGS}" == "true" || "${CLEAN_LOGS}" == "false" ]] || die "CLEAN_LOGS must be true or false"
+check_for_incomplete_count_dirs
 
 MANIFEST_ROWS="$(manifest_row_count)"
 [[ "${MANIFEST_ROWS}" -gt 0 ]] || die "No runnable rows found in ${SAMPLE_MANIFEST}"
@@ -58,7 +93,7 @@ count_job_raw="$(
     sbatch --parsable \
         "${sbatch_extra[@]}" \
         --array="${COUNT_ARRAY}" \
-        --export=ALL,PROJECT_DIR="${PROJECT_DIR}",SAMPLE_MANIFEST="${SAMPLE_MANIFEST}",CREATE_BAM="${CREATE_BAM}",PREPROCESSED_DATA_DIR="${OUT_DIR}" \
+        --export=ALL,PROJECT_DIR="${PROJECT_DIR}",SAMPLE_MANIFEST="${SAMPLE_MANIFEST}",CREATE_BAM="${CREATE_BAM}",PREPROCESSED_DATA_DIR="${OUT_DIR}",CELLRANGER_RUN_ROOT="${CELLRANGER_RUN_ROOT}" \
         "${PROJECT_DIR}/scripts/run_cellranger_count.slurm"
 )"
 count_job="${count_job_raw%%;*}"
@@ -67,7 +102,7 @@ aggr_1d_raw="$(
     sbatch --parsable \
         "${sbatch_extra[@]}" \
         --dependency=afterok:"${count_job}" \
-        --export=ALL,PROJECT_DIR="${PROJECT_DIR}",SAMPLE_MANIFEST="${SAMPLE_MANIFEST}",AGGR_SET=1d,PREPROCESSED_DATA_DIR="${OUT_DIR}" \
+        --export=ALL,PROJECT_DIR="${PROJECT_DIR}",SAMPLE_MANIFEST="${SAMPLE_MANIFEST}",AGGR_SET=1d,PREPROCESSED_DATA_DIR="${OUT_DIR}",CELLRANGER_RUN_ROOT="${CELLRANGER_RUN_ROOT}" \
         "${PROJECT_DIR}/scripts/run_cellranger_count.slurm" aggr
 )"
 aggr_1d_job="${aggr_1d_raw%%;*}"
@@ -76,7 +111,7 @@ aggr_4d_raw="$(
     sbatch --parsable \
         "${sbatch_extra[@]}" \
         --dependency=afterok:"${count_job}" \
-        --export=ALL,PROJECT_DIR="${PROJECT_DIR}",SAMPLE_MANIFEST="${SAMPLE_MANIFEST}",AGGR_SET=4d,PREPROCESSED_DATA_DIR="${OUT_DIR}" \
+        --export=ALL,PROJECT_DIR="${PROJECT_DIR}",SAMPLE_MANIFEST="${SAMPLE_MANIFEST}",AGGR_SET=4d,PREPROCESSED_DATA_DIR="${OUT_DIR}",CELLRANGER_RUN_ROOT="${CELLRANGER_RUN_ROOT}" \
         "${PROJECT_DIR}/scripts/run_cellranger_count.slurm" aggr
 )"
 aggr_4d_job="${aggr_4d_raw%%;*}"
