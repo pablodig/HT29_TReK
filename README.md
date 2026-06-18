@@ -36,11 +36,16 @@ Sample manifest:
 config/samples.tsv
 ```
 
-The manifest currently includes 8 GEX libraries per timepoint, `AJ066A-H` for
-`1d` and `AJ065A-H` for `4d`. The legacy assignment files contain barcode
-suffixes `-1` through `-8`; adding `AJ066F*/AJ065F*` folders as independent GEX
-samples would create additional aggregate suffixes that the legacy assignment
-files cannot annotate.
+The manifest currently includes 8 GEX libraries for `1d` and 7 GEX libraries
+for `4d`. `HT29_4d_AJ065G` is excluded because
+`AJ065G_S10_L002_R1_001.fastq.gz` is truncated in both the shared FASTQ root and
+the archive copy checked during troubleshooting.
+
+The legacy assignment files contain original barcode suffixes `-1` through `-8`.
+Because `AJ065G` is excluded, the generated `4d` aggregate has only seven GEM
+groups. `config/legacy_gem_groups.tsv` preserves the original A-H suffix mapping
+so `AJ065H` still maps to legacy suffix `-8`, not the newly generated aggregate
+suffix `-7`.
 
 Guide feature reference:
 
@@ -53,6 +58,12 @@ Legacy per-cell guide assignments:
 ```bash
 r_scripts/HT29_1d_BCassignment.rda
 r_scripts/HT29_4d_BCassignment.rda
+```
+
+Legacy GEM-group map:
+
+```bash
+config/legacy_gem_groups.tsv
 ```
 
 `TREK_HT29_Feature_ref_xt.csv` defines the guide library: guide IDs, guide
@@ -173,6 +184,8 @@ Important summary metrics:
 - `matrix_cells`: cells in the generated aggregate matrix.
 - `legacy_assignment_cells`: barcodes stored in the legacy RDA.
 - `matrix_cells_with_legacy_assignment`: matrix cells found in the legacy RDA.
+- `mapping_mode`: `legacy_gem_map` when Cell Ranger aggregate suffixes are
+  translated back to original legacy GEM groups.
 - `legacy_singlet_feature_ref_missing`: legacy singlet guides not present in the
   feature-reference CSV; this should be `0`.
 
@@ -181,7 +194,7 @@ Important summary metrics:
 Run all Cell Ranger count jobs:
 
 ```bash
-sbatch --array=0-15 scripts/run_cellranger_count.slurm
+sbatch --array=0-14 scripts/run_cellranger_count.slurm
 ```
 
 Aggregate one timepoint:
@@ -257,6 +270,7 @@ HT29_TReK/
   config/
     samples.tsv
     TREK_HT29_Feature_ref_xt.csv
+    legacy_gem_groups.tsv
   r_scripts/
     HT29_1d_BCassignment.rda
     HT29_4d_BCassignment.rda

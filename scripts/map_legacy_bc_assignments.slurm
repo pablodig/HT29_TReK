@@ -15,6 +15,7 @@ PROJECT_DIR="${PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(pwd)}}"
 OUT_DIR="${OUT_DIR:-/groups/ac2248_gp/pd2853/data/HT29_TReK}"
 TIMEPOINT="${TIMEPOINT:-1d}"
 FEATURE_REF="${FEATURE_REF:-${PROJECT_DIR}/config/TREK_HT29_Feature_ref_xt.csv}"
+LEGACY_GEM_MAP="${LEGACY_GEM_MAP:-${PROJECT_DIR}/config/legacy_gem_groups.tsv}"
 PYTHON="${PYTHON:-python3}"
 
 die() {
@@ -33,7 +34,9 @@ SUMMARY_TSV="${SUMMARY_TSV:-${OUT_DIR}/${OUTPUT_ID}/${OUTPUT_ID}_legacy_guide_as
 [[ -f "${PROJECT_DIR}/scripts/map_legacy_bc_assignments.py" ]] || die "Missing mapper script"
 [[ -f "${BC_RDA}" ]] || die "Missing legacy BC assignment RDA: ${BC_RDA}"
 [[ -f "${FEATURE_REF}" ]] || die "Missing feature reference: ${FEATURE_REF}"
+[[ -f "${LEGACY_GEM_MAP}" ]] || die "Missing legacy GEM-group map: ${LEGACY_GEM_MAP}"
 [[ -d "${AGGR_OUTS}" ]] || die "Missing aggregate outs directory: ${AGGR_OUTS}"
+[[ -f "${AGGR_OUTS}/aggregation.csv" ]] || die "Missing Cell Ranger aggregation CSV: ${AGGR_OUTS}/aggregation.csv"
 
 mkdir -p "$(dirname "${OUTPUT_TSV}")" "$(dirname "${SUMMARY_TSV}")" "${PROJECT_DIR}/logs"
 
@@ -41,6 +44,8 @@ mkdir -p "$(dirname "${OUTPUT_TSV}")" "$(dirname "${SUMMARY_TSV}")" "${PROJECT_D
     --bc-rda "${BC_RDA}" \
     --matrix-dir "${AGGR_OUTS}" \
     --feature-ref "${FEATURE_REF}" \
+    --aggregation-csv "${AGGR_OUTS}/aggregation.csv" \
+    --sample-to-legacy-gem "${LEGACY_GEM_MAP}" \
     --output "${OUTPUT_TSV}" \
     --summary-output "${SUMMARY_TSV}" \
     --output-id "${OUTPUT_ID}" \

@@ -53,7 +53,7 @@ usage() {
     cat <<'USAGE'
 Usage:
   bash scripts/run_cellranger_count.slurm inspect
-  sbatch --array=0-15 scripts/run_cellranger_count.slurm
+  sbatch --array=0-14 scripts/run_cellranger_count.slurm
   sbatch --export=ALL,AGGR_SET=1d scripts/run_cellranger_count.slurm aggr
   sbatch --export=ALL,AGGR_SET=4d scripts/run_cellranger_count.slurm aggr
 

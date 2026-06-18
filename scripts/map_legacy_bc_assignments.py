@@ -59,6 +59,21 @@ def parse_args() -> argparse.Namespace:
         "--existing-assignments",
         help="Optional current guide assignment TSV to compare against legacy assignments.",
     )
+    parser.add_argument(
+        "--aggregation-csv",
+        help=(
+            "Optional Cell Ranger aggr aggregation.csv. When provided with "
+            "--sample-to-legacy-gem, generated aggregate suffixes are translated "
+            "back to legacy GEM groups before RDA lookup."
+        ),
+    )
+    parser.add_argument(
+        "--sample-to-legacy-gem",
+        help=(
+            "Optional TSV/CSV with cellranger_id and legacy_gem_group columns. "
+            "Use this when an aggregate excludes one original GEM group."
+        ),
+    )
     parser.add_argument("--output", required=True, help="Output mapped/comparison TSV.")
     parser.add_argument("--summary-output", required=True, help="Output summary TSV.")
     parser.add_argument("--output-id", default="", help="Optional dataset identifier.")
@@ -296,6 +311,72 @@ def read_existing_assignments(path: pathlib.Path | None) -> dict[str, dict[str, 
     return assignments
 
 
+def split_barcode(barcode: str) -> tuple[str, str]:
+    if "-" not in barcode:
+        fail(f"barcode has no GEM-group suffix: {barcode}")
+    return barcode.rsplit("-", 1)
+
+
+def read_aggregation_csv(path: pathlib.Path | None) -> dict[str, str]:
+    if path is None:
+        return {}
+    if not path.is_file():
+        fail(f"aggregation CSV does not exist: {path}")
+
+    with path.open(newline="") as handle:
+        reader = csv.DictReader(handle)
+        if not reader.fieldnames:
+            fail(f"aggregation CSV is empty: {path}")
+        sample_col = "sample_id" if "sample_id" in reader.fieldnames else "library_id"
+        if sample_col not in reader.fieldnames:
+            fail(f"aggregation CSV must contain sample_id or library_id: {path}")
+        has_gem_group = "gem_group" in reader.fieldnames
+
+        gem_to_sample: dict[str, str] = {}
+        for index, row in enumerate(reader, start=1):
+            sample_id = (row.get(sample_col) or "").strip()
+            if not sample_id:
+                fail(f"aggregation CSV has blank {sample_col} on data row {index}: {path}")
+            gem_group = (row.get("gem_group") or "").strip() if has_gem_group else str(index)
+            if not gem_group:
+                gem_group = str(index)
+            gem_to_sample[gem_group] = sample_id
+
+    return gem_to_sample
+
+
+def read_sample_to_legacy_gem(path: pathlib.Path | None, timepoint: str) -> dict[str, str]:
+    if path is None:
+        return {}
+    if not path.is_file():
+        fail(f"sample-to-legacy-GEM map does not exist: {path}")
+
+    delimiter = "," if path.suffix.lower() == ".csv" else "\t"
+    with path.open(newline="") as handle:
+        reader = csv.DictReader(handle, delimiter=delimiter)
+        required = {"cellranger_id", "legacy_gem_group"}
+        missing = required.difference(reader.fieldnames or [])
+        if missing:
+            fail(
+                f"sample-to-legacy-GEM map missing required column(s): "
+                f"{', '.join(sorted(missing))}"
+            )
+
+        sample_to_legacy: dict[str, str] = {}
+        for row in reader:
+            row_timepoint = (row.get("timepoint") or "").strip()
+            if timepoint and row_timepoint and row_timepoint != timepoint:
+                continue
+            sample_id = (row.get("cellranger_id") or "").strip()
+            legacy_gem = (row.get("legacy_gem_group") or "").strip()
+            if sample_id and legacy_gem:
+                sample_to_legacy[sample_id] = legacy_gem
+
+    if not sample_to_legacy:
+        fail(f"sample-to-legacy-GEM map has no usable rows for timepoint {timepoint}: {path}")
+    return sample_to_legacy
+
+
 def compare_assignments(
     legacy: LegacyAssignment | None,
     existing: dict[str, str] | None,
@@ -326,6 +407,26 @@ def increment(counts: dict[str, int], key: str) -> None:
     counts[key] = counts.get(key, 0) + 1
 
 
+def legacy_lookup_for_barcode(
+    barcode: str,
+    gem_to_sample: dict[str, str],
+    sample_to_legacy_gem: dict[str, str],
+) -> tuple[str, str, str, str]:
+    raw_barcode, matrix_gem_group = split_barcode(barcode)
+    if not gem_to_sample and not sample_to_legacy_gem:
+        return barcode, raw_barcode, matrix_gem_group, matrix_gem_group
+    if not gem_to_sample or not sample_to_legacy_gem:
+        fail("provide both --aggregation-csv and --sample-to-legacy-gem, or neither")
+
+    sample_id = gem_to_sample.get(matrix_gem_group)
+    if not sample_id:
+        fail(f"matrix GEM group {matrix_gem_group} is not present in aggregation CSV")
+    legacy_gem_group = sample_to_legacy_gem.get(sample_id)
+    if not legacy_gem_group:
+        fail(f"sample {sample_id} is not present in sample-to-legacy-GEM map")
+    return f"{raw_barcode}-{legacy_gem_group}", raw_barcode, matrix_gem_group, legacy_gem_group
+
+
 def main() -> None:
     args = parse_args()
     if not args.matrix_dir and not args.barcode_file:
@@ -339,6 +440,16 @@ def main() -> None:
     existing_by_barcode = read_existing_assignments(
         pathlib.Path(args.existing_assignments) if args.existing_assignments else None
     )
+    gem_to_sample = read_aggregation_csv(
+        pathlib.Path(args.aggregation_csv) if args.aggregation_csv else None
+    )
+    sample_to_legacy_gem = read_sample_to_legacy_gem(
+        pathlib.Path(args.sample_to_legacy_gem) if args.sample_to_legacy_gem else None,
+        args.timepoint,
+    )
+    if bool(gem_to_sample) != bool(sample_to_legacy_gem):
+        fail("provide both --aggregation-csv and --sample-to-legacy-gem, or neither")
+    mapping_mode = "legacy_gem_map" if gem_to_sample else "direct_barcode"
 
     if args.matrix_dir:
         barcode_source = str(resolve_matrix_dir(pathlib.Path(args.matrix_dir)))
@@ -355,6 +466,7 @@ def main() -> None:
     comparison_counts: dict[str, int] = {}
     feature_ref_missing = 0
     matrix_legacy_matches = 0
+    legacy_lookup_barcodes_seen: set[str] = set()
 
     with output_path.open("w", newline="") as handle:
         writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
@@ -362,6 +474,11 @@ def main() -> None:
             [
                 "cell_id",
                 "barcode",
+                "raw_cell_barcode",
+                "matrix_gem_group",
+                "cellranger_id",
+                "legacy_lookup_barcode",
+                "legacy_gem_group",
                 "output_id",
                 "timepoint",
                 "legacy_assignment_status",
@@ -377,7 +494,13 @@ def main() -> None:
             ]
         )
         for barcode in matrix_barcodes:
-            legacy = legacy_by_barcode.get(barcode)
+            legacy_lookup_barcode, raw_barcode, matrix_gem_group, legacy_gem_group = (
+                legacy_lookup_for_barcode(barcode, gem_to_sample, sample_to_legacy_gem)
+            )
+            sample_id = gem_to_sample.get(matrix_gem_group, "")
+            legacy_lookup_barcodes_seen.add(legacy_lookup_barcode)
+
+            legacy = legacy_by_barcode.get(legacy_lookup_barcode)
             existing = existing_by_barcode.get(barcode)
             comparison = compare_assignments(legacy, existing)
             increment(comparison_counts, comparison)
@@ -391,6 +514,11 @@ def main() -> None:
                     [
                         f"{args.output_id}:{barcode}" if args.output_id else barcode,
                         barcode,
+                        raw_barcode,
+                        matrix_gem_group,
+                        sample_id,
+                        legacy_lookup_barcode,
+                        legacy_gem_group,
                         args.output_id,
                         args.timepoint,
                         "LEGACY_MISSING",
@@ -417,6 +545,11 @@ def main() -> None:
                 [
                     f"{args.output_id}:{barcode}" if args.output_id else barcode,
                     barcode,
+                    raw_barcode,
+                    matrix_gem_group,
+                    sample_id,
+                    legacy_lookup_barcode,
+                    legacy_gem_group,
                     args.output_id,
                     args.timepoint,
                     legacy.status,
@@ -434,7 +567,7 @@ def main() -> None:
 
     summary_path = pathlib.Path(args.summary_output)
     summary_path.parent.mkdir(parents=True, exist_ok=True)
-    legacy_rows_not_in_matrix = len(set(legacy_by_barcode).difference(matrix_barcodes))
+    legacy_rows_not_in_matrix = len(set(legacy_by_barcode).difference(legacy_lookup_barcodes_seen))
     with summary_path.open("w", newline="") as handle:
         writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
         writer.writerow(["metric", "value"])
@@ -442,6 +575,9 @@ def main() -> None:
         writer.writerow(["barcode_source", barcode_source])
         writer.writerow(["feature_ref", args.feature_ref or ""])
         writer.writerow(["existing_assignments", args.existing_assignments or ""])
+        writer.writerow(["aggregation_csv", args.aggregation_csv or ""])
+        writer.writerow(["sample_to_legacy_gem", args.sample_to_legacy_gem or ""])
+        writer.writerow(["mapping_mode", mapping_mode])
         writer.writerow(["output_id", args.output_id])
         writer.writerow(["timepoint", args.timepoint])
         writer.writerow(["matrix_cells", len(matrix_barcodes)])

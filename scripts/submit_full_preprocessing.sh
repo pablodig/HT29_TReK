@@ -7,6 +7,7 @@ SAMPLE_MANIFEST="${SAMPLE_MANIFEST:-${PROJECT_DIR}/config/samples.tsv}"
 OUT_DIR="${OUT_DIR:-/groups/ac2248_gp/pd2853/data/HT29_TReK}"
 FEATURE_REF="${FEATURE_REF:-${PROJECT_DIR}/config/TREK_HT29_Feature_ref_xt.csv}"
 CELLRANGER_RUN_ROOT="${CELLRANGER_RUN_ROOT:-/groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp}"
+LEGACY_GEM_MAP="${LEGACY_GEM_MAP:-${PROJECT_DIR}/config/legacy_gem_groups.tsv}"
 CREATE_BAM="${CREATE_BAM:-false}"
 CLEAN_LOGS="${CLEAN_LOGS:-true}"
 PARTITION="${PARTITION:-}"
@@ -69,6 +70,7 @@ command -v sbatch >/dev/null 2>&1 || die "sbatch is not available"
 [[ -f "${PROJECT_DIR}/scripts/map_legacy_bc_assignments.slurm" ]] || die "Missing map_legacy_bc_assignments.slurm"
 [[ -f "${SAMPLE_MANIFEST}" ]] || die "Missing sample manifest: ${SAMPLE_MANIFEST}"
 [[ -f "${FEATURE_REF}" ]] || die "Missing feature reference: ${FEATURE_REF}"
+[[ -f "${LEGACY_GEM_MAP}" ]] || die "Missing legacy GEM-group map: ${LEGACY_GEM_MAP}"
 [[ -f "${BC_RDA_1D}" ]] || die "Missing 1d legacy BC assignment RDA: ${BC_RDA_1D}"
 [[ -f "${BC_RDA_4D}" ]] || die "Missing 4d legacy BC assignment RDA: ${BC_RDA_4D}"
 [[ "${CREATE_BAM}" == "true" || "${CREATE_BAM}" == "false" ]] || die "CREATE_BAM must be true or false"
@@ -120,7 +122,7 @@ legacy_1d_raw="$(
     sbatch --parsable \
         "${sbatch_extra[@]}" \
         --dependency=afterok:"${aggr_1d_job}" \
-        --export=ALL,PROJECT_DIR="${PROJECT_DIR}",TIMEPOINT=1d,OUT_DIR="${OUT_DIR}",FEATURE_REF="${FEATURE_REF}",BC_RDA="${BC_RDA_1D}" \
+        --export=ALL,PROJECT_DIR="${PROJECT_DIR}",TIMEPOINT=1d,OUT_DIR="${OUT_DIR}",FEATURE_REF="${FEATURE_REF}",BC_RDA="${BC_RDA_1D}",LEGACY_GEM_MAP="${LEGACY_GEM_MAP}" \
         "${PROJECT_DIR}/scripts/map_legacy_bc_assignments.slurm"
 )"
 legacy_1d_job="${legacy_1d_raw%%;*}"
@@ -129,7 +131,7 @@ legacy_4d_raw="$(
     sbatch --parsable \
         "${sbatch_extra[@]}" \
         --dependency=afterok:"${aggr_4d_job}" \
-        --export=ALL,PROJECT_DIR="${PROJECT_DIR}",TIMEPOINT=4d,OUT_DIR="${OUT_DIR}",FEATURE_REF="${FEATURE_REF}",BC_RDA="${BC_RDA_4D}" \
+        --export=ALL,PROJECT_DIR="${PROJECT_DIR}",TIMEPOINT=4d,OUT_DIR="${OUT_DIR}",FEATURE_REF="${FEATURE_REF}",BC_RDA="${BC_RDA_4D}",LEGACY_GEM_MAP="${LEGACY_GEM_MAP}" \
         "${PROJECT_DIR}/scripts/map_legacy_bc_assignments.slurm"
 )"
 legacy_4d_job="${legacy_4d_raw%%;*}"
