@@ -1,8 +1,9 @@
 # HT29_TReK
 
 This repo preprocesses the HT29 TReK FASTQs with Cell Ranger using a checked-in
-CRISPR Guide Capture feature reference. It no longer loads archived R objects or
-`.rda` files.
+CRISPR Guide Capture feature reference. The default workflow does not load
+archived R objects or `.rda` files, but optional diagnostic scripts can compare
+new outputs against legacy preprocessing objects when those files are available.
 
 The default workflow is:
 
@@ -61,6 +62,44 @@ assignments require guide observations from one of these data sources:
 - Valid prebuilt Cell Ranger Libraries CSVs pointing to distinct GEX and CRISPR
   FASTQ entries.
 - An external cell-to-guide assignment table from another trusted analysis.
+
+## Legacy Barcode Assignment Remapping
+
+When a legacy `HT29_*_BCassignment.rda` file is available, map its
+cell-to-guide assignments onto a generated Cell Ranger matrix before deciding
+whether to use those assignments downstream. For example, to compare the
+`HT29_1d` legacy assignments against the smoke-test matrix and the current
+FASTQ-derived assignment table:
+
+```bash
+python3 scripts/map_legacy_bc_assignments.py \
+  --bc-rda r_scripts/HT29_1d_BCassignment.rda \
+  --matrix-dir /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_1d/outs/count/filtered_feature_bc_matrix \
+  --feature-ref config/TREK_HT29_Feature_ref_xt.csv \
+  --existing-assignments /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_1d/HT29_1d_crispr_guide_assignments.tsv \
+  --output /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_1d/HT29_1d_legacy_bc_assignment_map.tsv \
+  --summary-output /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_1d/HT29_1d_legacy_bc_assignment_map_summary.tsv \
+  --output-id HT29_1d \
+  --timepoint 1d
+```
+
+The output maps every matrix barcode to one of:
+
+- `SINGLET`: exactly one legacy guide assigned; `legacy_silenced_gene` is usable.
+- `MULTIPLE_GUIDES`: more than one legacy guide detected; keep the full guide
+  list and avoid forcing a single silenced gene.
+- `UNASSIGNED`: the legacy object has the barcode but no detected guide.
+- `LEGACY_MISSING`: the generated matrix barcode is absent from the legacy
+  object.
+
+The summary reports barcode overlap and, when `--existing-assignments` is
+provided, how many cells are rescued from non-singlet current calls to legacy
+singlets under `comparison_legacy_rescues_singlet`.
+
+Direct barcode matching assumes the generated matrix barcode suffixes, such as
+`-1` and `-2`, correspond to the same original library/GEM-group order as the
+legacy preprocessing. Check `matrix_cells_with_legacy_assignment` before using
+the remapped table as a biological assignment source.
 
 ## Inputs
 
@@ -417,6 +456,7 @@ HT29_TReK/
     submit_smoke_test.sh
     assign_crispr_guides.py
     assign_crispr_guides.slurm
+    map_legacy_bc_assignments.py
     validate_feature_reference.py
     check_fastq_integrity.slurm
   results/
@@ -437,4 +477,5 @@ HT29_TReK/
 - For GEX + CRISPR runs, Cell Ranger uses `--libraries`; this repo generates
   those files from `config/samples.tsv` when `libraries_csv=AUTO`.
 - No archived `HT29_*_PreProcess.rda` or `HT29_*_BCassignment.rda` inputs are
-  used by the new workflow.
+  used by the default workflow. Use `scripts/map_legacy_bc_assignments.py` only
+  when intentionally auditing or reusing legacy cell-to-guide assignments.
