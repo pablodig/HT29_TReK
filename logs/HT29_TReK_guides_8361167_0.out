@@ -1,0 +1,6 @@
+[2026-06-17 18:14:59] Counting TREK guide UMIs for HT29_1d_AJ066A
+Wrote /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/trek_guide_assignments/per_sample/HT29_1d_AJ066A_guide_counts.tsv.gz
+Wrote /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/trek_guide_assignments/per_sample/HT29_1d_AJ066A_crispr_guide_assignments.tsv
+Wrote /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/trek_guide_assignments/per_sample/HT29_1d_AJ066A_guide_count_summary.tsv
+Wrote /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/trek_guide_assignments/per_sample/HT29_1d_AJ066A_unknown_guide_sequences.tsv
+[2026-06-17 19:41:44] Done
