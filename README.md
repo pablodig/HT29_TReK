@@ -322,6 +322,16 @@ sequences that matched the expected guide-capture prefix/suffix but did not
 match the feature-reference guide list. They also report whether the reverse
 complement would match a known guide.
 
+To compare those unknown sequences to the nearest known guide in the feature
+reference:
+
+```bash
+python3 scripts/annotate_unknown_guides.py \
+  --feature-ref config/TREK_HT29_Feature_ref_xt.csv \
+  --unknown-guides /path/to/HT29_1d_AJ066A_unknown_guide_sequences.tsv \
+  --output /path/to/HT29_1d_AJ066A_unknown_guide_sequences.annotated.tsv
+```
+
 Assignment status values:
 
 - `SINGLET`: one dominant guide passes thresholds.
