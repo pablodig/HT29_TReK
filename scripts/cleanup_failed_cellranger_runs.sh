@@ -17,8 +17,8 @@ By default this prints the Cell Ranger sample directories that would be removed.
 Pass --yes to remove them.
 
 Use this after failed preflight runs, or after a successful full workflow once
-cellranger aggr and guide-assignment outputs have already been written. Do not
-clean this root between cellranger count and cellranger aggr.
+cellranger aggr and legacy guide-assignment outputs have already been written.
+Do not clean this root between cellranger count and cellranger aggr.
 
 Environment variables:
   PROJECT_DIR            Repo root. Default: current directory.
@@ -64,7 +64,7 @@ done
 if [[ "${DRY_RUN}" == "true" ]]; then
     printf 'Dry run. These existing sample directories would be removed:\n'
 else
-    printf 'WARNING: this should be run only after failed count jobs or after downstream aggr/assignment jobs are complete.\n'
+    printf 'WARNING: this should be run only after failed count jobs or after downstream aggr/legacy-assignment jobs are complete.\n'
     printf 'Removing existing sample directories from %s\n' "${CELLRANGER_RUN_ROOT}"
 fi
 

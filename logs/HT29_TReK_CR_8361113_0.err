@@ -1,4 +1,0 @@
-
-
-Could not get disk stats for /opt/weka/data/agent/tmpfss/cgroup/weka: permission denied
-ERROR: Cell Ranger aggr finished, but matrix.mtx.gz was not found: /groups/ac2248_gp/pd2853/data/HT29_TReK_smoke/HT29_1d/outs/filtered_feature_bc_matrix/matrix.mtx.gz

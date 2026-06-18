@@ -1,54 +1,24 @@
 # One non-comment row equals one Cell Ranger count output folder.
 # Columns are tab-separated.
 #
-# Inventory summary used for this manifest:
-#   FASTQ root: /groups/ac2248_gp/shares/HT29_TReK_fastq
-#   1d samples: AJ066A-H and AJ066FA-FH
-#   4d samples: AJ065A-H and AJ065FA-FH
-#   FASTQs per sample: 9 files, lanes 002-004, reads I1/R1/R2
-#
-# Feature Barcode mode, only when ENABLE_FEATURE_BARCODES=true:
-#   libraries_csv = AUTO tells scripts/run_cellranger_count.slurm to generate a
-#                   per-sample Cell Ranger libraries CSV under config/libraries/.
-#   feature_ref   = Cell Ranger CRISPR Guide Capture feature reference CSV.
-#   crispr_fastq_dir/sample = SAME_AS_GEX uses the same demultiplexed FASTQs for
-#                   guide capture. Replace these values if CRISPR Guide Capture
-#                   FASTQs are available as separate FASTQ sample names. Cell
-#                   Ranger rejects duplicate Gene Expression and CRISPR rows
-#                   with the same FASTQ path and sample name.
-#
-# silenced_gene is sample-level metadata only. Cell-level silenced_gene calls are
-# derived after Cell Ranger from the CRISPR Guide Capture feature counts.
-cellranger_id	timepoint	fastq_dir	gex_fastq_sample	silenced_gene	libraries_csv	feature_ref	crispr_fastq_dir	crispr_fastq_sample
-HT29_1d_AJ066A	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066A	AJ066A	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066B	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066B	AJ066B	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066C	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066C	AJ066C	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066D	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066D	AJ066D	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066E	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066E	AJ066E	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066F	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066F	AJ066F	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066FA	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FA	AJ066FA	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066FB	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FB	AJ066FB	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066FC	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FC	AJ066FC	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066FD	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FD	AJ066FD	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066FE	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FE	AJ066FE	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066FF	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FF	AJ066FF	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066FG	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FG	AJ066FG	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066FH	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066FH	AJ066FH	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066G	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066G	AJ066G	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_1d_AJ066H	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066H	AJ066H	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065A	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065A	AJ065A	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065B	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065B	AJ065B	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065C	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065C	AJ065C	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065D	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065D	AJ065D	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065E	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065E	AJ065E	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065F	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065F	AJ065F	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065FA	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FA	AJ065FA	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065FB	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FB	AJ065FB	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065FC	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FC	AJ065FC	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065FD	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FD	AJ065FD	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065FE	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FE	AJ065FE	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065FF	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FF	AJ065FF	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065FG	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FG	AJ065FG	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065FH	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065FH	AJ065FH	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065G	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065G	AJ065G	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
-HT29_4d_AJ065H	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065H	AJ065H	MIXED_POOL	AUTO	config/TREK_HT29_Feature_ref_xt.csv	SAME_AS_GEX	SAME_AS_GEX
+# This manifest keeps the 8 GEX libraries per timepoint that match the
+# legacy BCassignment.rda barcode suffixes -1 through -8. Do not add the
+# AJ065F*/AJ066F* guide/feature-style folders as independent GEX samples unless
+# matching legacy assignments with additional GEM groups are available.
+cellranger_id	timepoint	fastq_dir	gex_fastq_sample
+HT29_1d_AJ066A	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066A	AJ066A
+HT29_1d_AJ066B	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066B	AJ066B
+HT29_1d_AJ066C	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066C	AJ066C
+HT29_1d_AJ066D	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066D	AJ066D
+HT29_1d_AJ066E	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066E	AJ066E
+HT29_1d_AJ066F	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066F	AJ066F
+HT29_1d_AJ066G	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066G	AJ066G
+HT29_1d_AJ066H	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066H	AJ066H
+HT29_4d_AJ065A	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065A	AJ065A
+HT29_4d_AJ065B	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065B	AJ065B
+HT29_4d_AJ065C	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065C	AJ065C
+HT29_4d_AJ065D	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065D	AJ065D
+HT29_4d_AJ065E	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065E	AJ065E
+HT29_4d_AJ065F	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065F	AJ065F
+HT29_4d_AJ065G	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065G	AJ065G
+HT29_4d_AJ065H	4d	/groups/ac2248_gp/shares/HT29_TReK_fastq/4d/AJ065H	AJ065H

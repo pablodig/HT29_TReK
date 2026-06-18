@@ -25,4 +25,17 @@
 # Python/cache
 __pycache__/
 *.pyc
-r_scripts/HT29_1d_PreProcess.rda
+
+# Runtime outputs and generated helper files
+logs/
+metadata/
+cellranger_out/
+cellranger_aggr/
+config/cellranger_aggr_*.csv
+config/cellranger_aggr_*.csv.tmp
+config/detected_fastq_samples.tsv
+config/libraries/
+results/
+
+# Large legacy matrices not needed for this workflow
+r_scripts/*_PreProcess.rda
