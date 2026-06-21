@@ -27,7 +27,6 @@ __pycache__/
 *.pyc
 
 # Runtime outputs and generated helper files
-logs/
 metadata/
 cellranger_out/
 cellranger_aggr/
