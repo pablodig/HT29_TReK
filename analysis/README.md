@@ -12,15 +12,25 @@ legacy silenced-gene assignment TSVs.
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_legacy_guide_assignments.tsv
 ```
 
-## First Notebook
+## Notebooks
 
 ```bash
 analysis/notebooks/01_ht29_trek_matrix_initial_exploration.ipynb
+analysis/notebooks/02_ht29_trek_metacell_generation_pyviper.ipynb
 ```
 
-The notebook follows the same pattern as the CRC atlas exploration notebook:
-load safely, inspect structure, summarize metadata, join assignment annotations,
-calculate basic QC metrics, and optionally write an analysis-ready AnnData file.
+The first notebook follows the same pattern as the CRC atlas exploration
+notebook: load safely, inspect structure, summarize metadata, join assignment
+annotations, calculate QC metrics, define downstream perturbation working sets,
+and optionally write analysis-ready AnnData files.
+
+The second notebook uses the QC gene-level perturbation AnnData from notebook
+01, runs pyVIPER-style preprocessing, builds representative metacells by
+timepoint by default, and exports ARACNe-ready `genes x metacells` TSVs under:
+
+```bash
+/groups/ac2248_gp/pd2853/data/HT29_TReK/analysis/02_metacell_generation_pyviper/aracne_input/
+```
 
 ## Quick Inventory
 
@@ -35,4 +45,3 @@ By default it reads from `/groups/ac2248_gp/pd2853/data/HT29_TReK` and writes:
 ```bash
 analysis/results/matrix_inventory.tsv
 ```
-

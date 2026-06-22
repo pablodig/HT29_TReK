@@ -56,6 +56,13 @@ For the first matrix exploration workflow, open:
 analysis/notebooks/01_ht29_trek_matrix_initial_exploration.ipynb
 ```
 
+For pyVIPER representative metacell generation and ARACNe-ready network inputs,
+open:
+
+```bash
+analysis/notebooks/02_ht29_trek_metacell_generation_pyviper.ipynb
+```
+
 For a quick non-notebook inventory on the cluster:
 
 ```bash
