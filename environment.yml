@@ -1,0 +1,28 @@
+name: ht29_trek
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - pandas
+  - scipy>=1.10
+  - matplotlib
+  - seaborn
+  - scanpy>=1.10
+  - anndata
+  - h5py
+  - scikit-learn
+  - statsmodels
+  - python-igraph
+  - leidenalg
+  - pyarrow
+  - pyyaml
+  - tqdm
+  - joblib
+  - jupyterlab
+  - ipykernel
+  - nbformat
+  - pip:
+      - session-info

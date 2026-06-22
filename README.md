@@ -62,11 +62,50 @@ For a quick non-notebook inventory on the cluster:
 python3 analysis/scripts/summarize_10x_matrices.py --strict
 ```
 
+## Conda Environment
+
+The project environment is defined in:
+
+```bash
+environment.yml
+```
+
+After uploading or pulling the repo on the cluster, create the environment from
+the repo root:
+
+```bash
+cd /groups/ac2248_gp/pd2853/projects/HT29_TReK
+conda env create -f environment.yml
+conda activate ht29_trek
+python -m ipykernel install --user --name ht29_trek --display-name "Python (ht29_trek)"
+```
+
+If `mamba` is available, it is usually faster:
+
+```bash
+mamba env create -f environment.yml
+conda activate ht29_trek
+python -m ipykernel install --user --name ht29_trek --display-name "Python (ht29_trek)"
+```
+
+To update an existing environment after changing `environment.yml`:
+
+```bash
+conda env update -n ht29_trek -f environment.yml --prune
+```
+
+Quick smoke test:
+
+```bash
+python analysis/scripts/summarize_10x_matrices.py --strict
+```
+
 ## Repository Layout
 
 ```text
 HT29_TReK/
   README.md
+  environment.yml
   preprocessing/
     README.md
     config/
@@ -80,4 +119,3 @@ HT29_TReK/
     results/
   docs/
 ```
-
