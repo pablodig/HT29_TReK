@@ -5,31 +5,35 @@
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=128G
 #SBATCH --time=72:00:00
-#SBATCH --output=logs/%x_%A_%a.out
-#SBATCH --error=logs/%x_%A_%a.err
+#SBATCH --output=preprocessing/logs/%x_%A_%a.out
+#SBATCH --error=preprocessing/logs/%x_%A_%a.err
 #SBATCH --array=0-0
 
 set -euo pipefail
 
 MODE="${1:-run}"
 
-PROJECT_DIR="${PROJECT_DIR:-${SLURM_SUBMIT_DIR:-$(pwd)}}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DEFAULT_PROJECT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+
+PROJECT_DIR="${PROJECT_DIR:-${DEFAULT_PROJECT_DIR}}"
+PREPROCESSING_DIR="${PREPROCESSING_DIR:-${PROJECT_DIR}/preprocessing}"
 FASTQ_ROOT="${FASTQ_ROOT:-${FASTQ_DIR:-/groups/ac2248_gp/shares/HT29_TReK_fastq}}"
-SAMPLE_MANIFEST="${SAMPLE_MANIFEST:-${PROJECT_DIR}/config/samples.tsv}"
+SAMPLE_MANIFEST="${SAMPLE_MANIFEST:-${PREPROCESSING_DIR}/config/samples.tsv}"
 
 CELLRANGER_RUN_ROOT="${CELLRANGER_RUN_ROOT:-/groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp}"
-PROJECT_OUTPUT_DIR="${PROJECT_OUTPUT_DIR:-${PROJECT_DIR}/cellranger_out}"
+PROJECT_OUTPUT_DIR="${PROJECT_OUTPUT_DIR:-${PREPROCESSING_DIR}/cellranger_out}"
 PREPROCESSED_DATA_DIR="${PREPROCESSED_DATA_DIR:-/groups/ac2248_gp/pd2853/data/HT29_TReK}"
 
 AGGR_SET="${AGGR_SET:-1d}"
 AGGR_ID="${AGGR_ID:-HT29_${AGGR_SET}}"
 AGGR_RUN_ROOT="${AGGR_RUN_ROOT:-${PREPROCESSED_DATA_DIR}}"
-AGGR_LINK_DIR="${AGGR_LINK_DIR:-${PROJECT_DIR}/cellranger_aggr}"
-AGGR_CSV_DIR="${AGGR_CSV_DIR:-${PROJECT_DIR}/config}"
+AGGR_LINK_DIR="${AGGR_LINK_DIR:-${PREPROCESSING_DIR}/cellranger_aggr}"
+AGGR_CSV_DIR="${AGGR_CSV_DIR:-${PREPROCESSING_DIR}/config}"
 AGGR_NORMALIZE="${AGGR_NORMALIZE:-none}"
 
-LOG_DIR="${LOG_DIR:-${PROJECT_DIR}/logs}"
-DETECTED_SAMPLES="${DETECTED_SAMPLES:-${PROJECT_DIR}/config/detected_fastq_samples.tsv}"
+LOG_DIR="${LOG_DIR:-${PREPROCESSING_DIR}/logs}"
+DETECTED_SAMPLES="${DETECTED_SAMPLES:-${PREPROCESSING_DIR}/config/detected_fastq_samples.tsv}"
 
 CELLRANGER_MODULE="${CELLRANGER_MODULE:-cellranger/9.0.0}"
 TRANSCRIPTOME="${TRANSCRIPTOME:-/groups/ac2248_gp/shares/sequencing_alignment/genomes/refdata-gex-GRCh38-2024-A}"
@@ -52,10 +56,10 @@ die() {
 usage() {
     cat <<'USAGE'
 Usage:
-  bash scripts/run_cellranger_count.slurm inspect
-  sbatch --array=0-14 scripts/run_cellranger_count.slurm
-  sbatch --export=ALL,AGGR_SET=1d scripts/run_cellranger_count.slurm aggr
-  sbatch --export=ALL,AGGR_SET=4d scripts/run_cellranger_count.slurm aggr
+  bash preprocessing/scripts/run_cellranger_count.slurm inspect
+  sbatch --array=0-14 preprocessing/scripts/run_cellranger_count.slurm
+  sbatch --export=ALL,AGGR_SET=1d preprocessing/scripts/run_cellranger_count.slurm aggr
+  sbatch --export=ALL,AGGR_SET=4d preprocessing/scripts/run_cellranger_count.slurm aggr
 
 Modes:
   inspect  Summarize FASTQ sample directories under FASTQ_ROOT.

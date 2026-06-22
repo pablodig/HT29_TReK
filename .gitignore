@@ -28,13 +28,16 @@ __pycache__/
 
 # Runtime outputs and generated helper files
 metadata/
-cellranger_out/
-cellranger_aggr/
-config/cellranger_aggr_*.csv
-config/cellranger_aggr_*.csv.tmp
-config/detected_fastq_samples.tsv
-config/libraries/
+preprocessing/results/
+preprocessing/cellranger_out/
+preprocessing/cellranger_aggr/
+preprocessing/config/cellranger_aggr_*.csv
+preprocessing/config/cellranger_aggr_*.csv.tmp
+preprocessing/config/detected_fastq_samples.tsv
+preprocessing/config/libraries/
+analysis/results/
+analysis/data/
 results/
 
 # Large legacy matrices not needed for this workflow
-r_scripts/*_PreProcess.rda
+preprocessing/r_scripts/*_PreProcess.rda

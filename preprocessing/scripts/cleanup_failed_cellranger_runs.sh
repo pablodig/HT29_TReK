@@ -2,16 +2,20 @@
 
 set -euo pipefail
 
-PROJECT_DIR="${PROJECT_DIR:-$(pwd)}"
-SAMPLE_MANIFEST="${SAMPLE_MANIFEST:-${PROJECT_DIR}/config/samples.tsv}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DEFAULT_PROJECT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+
+PROJECT_DIR="${PROJECT_DIR:-${DEFAULT_PROJECT_DIR}}"
+PREPROCESSING_DIR="${PREPROCESSING_DIR:-${PROJECT_DIR}/preprocessing}"
+SAMPLE_MANIFEST="${SAMPLE_MANIFEST:-${PREPROCESSING_DIR}/config/samples.tsv}"
 CELLRANGER_RUN_ROOT="${CELLRANGER_RUN_ROOT:-/groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp}"
 DRY_RUN=true
 
 usage() {
     cat <<'USAGE'
 Usage:
-  bash scripts/cleanup_failed_cellranger_runs.sh
-  bash scripts/cleanup_failed_cellranger_runs.sh --yes
+  bash preprocessing/scripts/cleanup_failed_cellranger_runs.sh
+  bash preprocessing/scripts/cleanup_failed_cellranger_runs.sh --yes
 
 By default this prints the Cell Ranger sample directories that would be removed.
 Pass --yes to remove them.
@@ -21,8 +25,8 @@ cellranger aggr and legacy guide-assignment outputs have already been written.
 Do not clean this root between cellranger count and cellranger aggr.
 
 Environment variables:
-  PROJECT_DIR            Repo root. Default: current directory.
-  SAMPLE_MANIFEST        Sample manifest. Default: config/samples.tsv.
+  PROJECT_DIR            Repo root. Default: inferred from this script path.
+  SAMPLE_MANIFEST        Sample manifest. Default: preprocessing/config/samples.tsv.
   CELLRANGER_RUN_ROOT    Cell Ranger run root to clean.
 USAGE
 }

@@ -9,8 +9,9 @@
 # HT29_4d_AJ065G is intentionally excluded because
 # AJ065G_S10_L002_R1_001.fastq.gz is truncated in both the shared FASTQ root and
 # the archive copy found under /ifs/archive/c2b2/ac_lab/jw3409/RNAseq_data/TREK.
-# config/legacy_gem_groups.tsv preserves the original A-H legacy suffix mapping
-# so AJ065H remains mapped to legacy GEM group 8 after AJ065G is omitted.
+# preprocessing/config/legacy_gem_groups.tsv preserves the original A-H legacy
+# suffix mapping so AJ065H remains mapped to legacy GEM group 8 after AJ065G is
+# omitted.
 cellranger_id	timepoint	fastq_dir	gex_fastq_sample
 HT29_1d_AJ066A	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066A	AJ066A
 HT29_1d_AJ066B	1d	/groups/ac2248_gp/shares/HT29_TReK_fastq/1d/AJ066B	AJ066B
