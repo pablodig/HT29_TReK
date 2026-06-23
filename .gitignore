@@ -39,3 +39,7 @@ analysis/data/
 
 # Large legacy matrices not needed for this workflow
 preprocessing/r_scripts/*_PreProcess.rda
+.ARACNe3_cached/Nssamp-253_Nnull-1000000_OLS.txt
+.ARACNe3_cached/Nssamp-253_Nnull-1000000.txt
+.ARACNe3_cached/Nssamp-506_Nnull-1000000_OLS.txt
+.ARACNe3_cached/Nssamp-506_Nnull-1000000.txt
