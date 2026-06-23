@@ -35,10 +35,6 @@ preprocessing/config/cellranger_aggr_*.csv
 preprocessing/config/cellranger_aggr_*.csv.tmp
 preprocessing/config/detected_fastq_samples.tsv
 preprocessing/config/libraries/
-results/
-!analysis/results/
-analysis/results/*
-!analysis/results/README.md
 analysis/data/
 
 # Large legacy matrices not needed for this workflow
