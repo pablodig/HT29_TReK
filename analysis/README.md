@@ -17,6 +17,7 @@ legacy silenced-gene assignment TSVs.
 ```bash
 analysis/notebooks/01_ht29_trek_matrix_initial_exploration.ipynb
 analysis/notebooks/02_ht29_trek_metacell_generation_pyviper.ipynb
+analysis/notebooks/03_ht29_trek_aracne3_network_inputs.ipynb
 ```
 
 The first notebook follows the same pattern as the CRC atlas exploration
@@ -30,6 +31,21 @@ timepoint by default, and exports ARACNe-ready `genes x metacells` TSVs under:
 
 ```bash
 /groups/ac2248_gp/pd2853/data/HT29_TReK/analysis/02_metacell_generation_pyviper/aracne_input/
+```
+
+The third notebook prepares those metacell matrices for ARACNe3 by normalizing
+expression, creating matched pyVIPER regulator files, validating each
+expression/regulator pair, and writing a SLURM run manifest under:
+
+```bash
+/groups/ac2248_gp/pd2853/data/HT29_TReK/analysis/03_aracne3_network_generation/
+```
+
+After running notebook 03, submit the ARACNe3 array from the cluster repo root
+using the array range printed by the notebook:
+
+```bash
+sbatch --array=0-N analysis/scripts/run_aracne3.sh
 ```
 
 ## Quick Inventory

@@ -63,6 +63,13 @@ open:
 analysis/notebooks/02_ht29_trek_metacell_generation_pyviper.ipynb
 ```
 
+For ARACNe3 expression normalization, regulator-list generation, input
+validation, and SLURM run planning, open:
+
+```bash
+analysis/notebooks/03_ht29_trek_aracne3_network_inputs.ipynb
+```
+
 For a quick non-notebook inventory on the cluster:
 
 ```bash
