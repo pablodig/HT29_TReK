@@ -26,6 +26,10 @@
 __pycache__/
 *.pyc
 
+# ARACNe3 cached files
+.ARACNe3_cached/
+**/.ARACNe3_cached/
+
 # Runtime outputs and generated helper files
 metadata/
 preprocessing/results/
@@ -39,7 +43,3 @@ analysis/data/
 
 # Large legacy matrices not needed for this workflow
 preprocessing/r_scripts/*_PreProcess.rda
-.ARACNe3_cached/Nssamp-253_Nnull-1000000_OLS.txt
-.ARACNe3_cached/Nssamp-253_Nnull-1000000.txt
-.ARACNe3_cached/Nssamp-506_Nnull-1000000_OLS.txt
-.ARACNe3_cached/Nssamp-506_Nnull-1000000.txt
