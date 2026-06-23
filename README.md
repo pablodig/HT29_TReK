@@ -70,6 +70,12 @@ validation, and SLURM run planning, open:
 analysis/notebooks/03_ht29_trek_aracne3_network_inputs.ipynb
 ```
 
+After notebook 03 writes its manifest on the cluster, submit ARACNe3 jobs with:
+
+```bash
+bash analysis/scripts/submit_aracne3_array.sh
+```
+
 For a quick non-notebook inventory on the cluster:
 
 ```bash

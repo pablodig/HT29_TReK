@@ -42,11 +42,15 @@ expression/regulator pair, and writing a SLURM run manifest under:
 ```
 
 After running notebook 03, submit the ARACNe3 array from the cluster repo root
-using the array range printed by the notebook:
+with the helper script:
 
 ```bash
-sbatch --array=0-N analysis/scripts/run_aracne3.sh
+bash analysis/scripts/submit_aracne3_array.sh
 ```
+
+For manual submission, replace `N` with the numeric maximum array task printed
+by notebook 03, for example `--array=0-11`; do not submit the literal string
+`0-N`.
 
 ## Quick Inventory
 

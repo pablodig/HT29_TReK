@@ -652,8 +652,11 @@ print("Run manifest saved:", manifest_path)
 
 array_max = manifest_df["array_task_id"].max()
 run_script = PROJECT_ROOT / "analysis" / "scripts" / "run_aracne3.sh"
+submit_script = PROJECT_ROOT / "analysis" / "scripts" / "submit_aracne3_array.sh"
 
-print("\nSubmit ARACNe3 jobs with:")
+print("\nSubmit ARACNe3 jobs with the helper script:")
+print(f"bash {submit_script}")
+print("\nOr submit manually with the numeric array range:")
 print(f"sbatch --array=0-{array_max} {run_script}")
 print("\nOptional quick test of the first array task:")
 print(f"SLURM_ARRAY_TASK_ID=0 bash {run_script}")
