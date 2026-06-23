@@ -76,6 +76,12 @@ After notebook 03 writes its manifest on the cluster, submit ARACNe3 jobs with:
 bash analysis/scripts/submit_aracne3_array.sh
 ```
 
+For conversion of completed ARACNe3 networks into pyVIPER interactomes, open:
+
+```bash
+analysis/notebooks/04_ht29_trek_viper_interactome_generation.ipynb
+```
+
 For a quick non-notebook inventory on the cluster:
 
 ```bash

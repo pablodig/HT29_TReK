@@ -18,6 +18,7 @@ legacy silenced-gene assignment TSVs.
 analysis/notebooks/01_ht29_trek_matrix_initial_exploration.ipynb
 analysis/notebooks/02_ht29_trek_metacell_generation_pyviper.ipynb
 analysis/notebooks/03_ht29_trek_aracne3_network_inputs.ipynb
+analysis/notebooks/04_ht29_trek_viper_interactome_generation.ipynb
 ```
 
 The first notebook follows the same pattern as the CRC atlas exploration
@@ -51,6 +52,19 @@ bash analysis/scripts/submit_aracne3_array.sh
 For manual submission, replace `N` with the numeric maximum array task printed
 by notebook 03, for example `--array=0-11`; do not submit the literal string
 `0-N`.
+
+The fourth notebook converts completed ARACNe3 consolidated networks into
+pyVIPER-compatible interactome tables under:
+
+```bash
+/groups/ac2248_gp/pd2853/data/HT29_TReK/analysis/04_viper_interactome_generation/
+```
+
+Its lightweight network plot PNGs are saved under:
+
+```bash
+analysis/results/04_viper_interactome_generation/
+```
 
 ## Quick Inventory
 
