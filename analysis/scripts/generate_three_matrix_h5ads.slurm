@@ -4,8 +4,8 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16
-#SBATCH --mem=256G
-#SBATCH --time=24:00:00
+#SBATCH --mem=100G
+#SBATCH --time=08:00:00
 #SBATCH --output=/groups/ac2248_gp/pd2853/tmp/HT29_TReK_h5ad_generation/slurm/%x_%j.out
 #SBATCH --error=/groups/ac2248_gp/pd2853/tmp/HT29_TReK_h5ad_generation/slurm/%x_%j.err
 
