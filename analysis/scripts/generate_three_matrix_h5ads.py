@@ -37,11 +37,6 @@ def parse_args() -> argparse.Namespace:
         help="Subdirectory inside each output root for generated H5AD files.",
     )
     parser.add_argument(
-        "--keep-intermediate",
-        action="store_true",
-        help="Keep per-timepoint intermediate H5AD files used for on-disk concatenation.",
-    )
-    parser.add_argument(
         "--datasets",
         default="HT29_TReK,HT29_TReK_AJ065G_salvaged,HT29_TReK_xt2171",
         help="Comma-separated dataset names to generate.",
@@ -187,100 +182,67 @@ def load_timepoint(dataset: str, timepoint: str, aggregate_dir: Path) -> ad.AnnD
     adata_tp.obs_names_make_unique()
     adata_tp.var["gene_symbol"] = adata_tp.var_names.astype(str)
     adata_tp.var_names.name = None
-
-    adata_tp.var["mt"] = adata_tp.var_names.str.upper().str.startswith("MT-")
-    sc.pp.calculate_qc_metrics(
-        adata_tp,
-        qc_vars=["mt"],
-        percent_top=None,
-        log1p=False,
-        inplace=True,
-    )
     return adata_tp
 
 
-def concat_intermediates_on_disk(
-    intermediate_paths: dict[str, Path],
-    out_path: Path,
-) -> None:
-    try:
-        from anndata.experimental import concat_on_disk
-    except ImportError as exc:
-        raise RuntimeError(
-            "This low-memory generator requires anndata.experimental.concat_on_disk. "
-            "Please use the ht29_trek environment with a recent anndata version."
-        ) from exc
-
-    try:
-        concat_on_disk(
-            {key: str(path) for key, path in intermediate_paths.items()},
-            str(out_path),
-            join="outer",
-            label="timepoint_from_concat",
-            index_unique=None,
-        )
-    except TypeError:
-        concat_on_disk(
-            [str(intermediate_paths[timepoint]) for timepoint in TIMEPOINTS],
-            str(out_path),
-            join="outer",
-            label="timepoint_from_concat",
-            keys=list(TIMEPOINTS),
-            index_unique=None,
-        )
-
-
-def generate_dataset_h5ad(
-    config: DatasetConfig,
-    output_subdir: str,
-    compression: str,
-    keep_intermediate: bool,
-) -> Path:
+def generate_dataset_h5ad(config: DatasetConfig, output_subdir: str, compression: str) -> Path:
     for timepoint in TIMEPOINTS:
         aggregate_dir = config.aggregates[timepoint]
         if not aggregate_dir.is_dir():
             raise FileNotFoundError(f"Missing aggregate directory for {config.name} {timepoint}: {aggregate_dir}")
 
+    adatas = {
+        timepoint: load_timepoint(config.name, timepoint, config.aggregates[timepoint])
+        for timepoint in TIMEPOINTS
+    }
+
+    print(f"[{config.name}] Joining 1d and 4d matrices", flush=True)
+    adata = ad.concat(
+        adatas,
+        label="timepoint_from_concat",
+        join="outer",
+        index_unique=None,
+    )
+
+    adata.obs["dataset"] = config.name
+    adata.obs["timepoint"] = adata.obs["timepoint"].astype("category")
+    adata.obs["output_id"] = adata.obs["output_id"].astype("category")
+    adata.obs["legacy_assignment_status"] = adata.obs["legacy_assignment_status"].astype("category")
+
+    print(f"[{config.name}] Calculating QC metrics", flush=True)
+    adata.var["mt"] = adata.var_names.str.upper().str.startswith("MT-")
+    sc.pp.calculate_qc_metrics(
+        adata,
+        qc_vars=["mt"],
+        percent_top=None,
+        log1p=False,
+        inplace=True,
+    )
+
+    adata.uns["dataset"] = config.name
+    adata.uns["output_root"] = str(config.output_root)
+    adata.uns["source_aggregate_dirs"] = {
+        timepoint: str(config.aggregates[timepoint])
+        for timepoint in TIMEPOINTS
+    }
+
+    adata = sanitize_for_h5ad(adata)
+
     out_dir = config.output_root / output_subdir
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{config.name}_joined_matrix_with_legacy_assignments.h5ad"
-    intermediate_dir = out_dir / "_intermediate_timepoints"
-    intermediate_dir.mkdir(parents=True, exist_ok=True)
 
     write_kwargs = {}
     if compression != "none":
         write_kwargs["compression"] = compression
 
-    intermediate_paths: dict[str, Path] = {}
-    for timepoint in TIMEPOINTS:
-        adata_tp = load_timepoint(config.name, timepoint, config.aggregates[timepoint])
-        adata_tp = sanitize_for_h5ad(adata_tp)
-        intermediate_path = intermediate_dir / f"{config.name}_{timepoint}.h5ad"
-        print(f"[{config.name} {timepoint}] Writing intermediate {intermediate_path}", flush=True)
-        adata_tp.write_h5ad(intermediate_path, **write_kwargs)
-        print(
-            f"[{config.name} {timepoint}] Done: {adata_tp.n_obs:,} cells x {adata_tp.n_vars:,} genes",
-            flush=True,
-        )
-        intermediate_paths[timepoint] = intermediate_path
-        del adata_tp
-        gc.collect()
+    print(f"[{config.name}] Writing {out_path}", flush=True)
+    adata.write_h5ad(out_path, **write_kwargs)
+    print(f"[{config.name}] Done: {adata.n_obs:,} cells x {adata.n_vars:,} genes", flush=True)
 
-    if out_path.exists():
-        out_path.unlink()
-
-    print(f"[{config.name}] Concatenating 1d and 4d on disk into {out_path}", flush=True)
-    concat_intermediates_on_disk(intermediate_paths, out_path)
-    print(f"[{config.name}] Done writing joined H5AD: {out_path}", flush=True)
-
-    if not keep_intermediate:
-        for path in intermediate_paths.values():
-            path.unlink(missing_ok=True)
-        try:
-            intermediate_dir.rmdir()
-        except OSError:
-            pass
-
+    del adata
+    del adatas
+    gc.collect()
     return out_path
 
 
@@ -295,12 +257,7 @@ def main() -> None:
     records = []
     for dataset in requested:
         config = configs[dataset]
-        out_path = generate_dataset_h5ad(
-            config,
-            args.output_subdir,
-            args.compression,
-            args.keep_intermediate,
-        )
+        out_path = generate_dataset_h5ad(config, args.output_subdir, args.compression)
         records.append(
             {
                 "dataset": dataset,
