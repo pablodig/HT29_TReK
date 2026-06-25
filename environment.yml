@@ -26,5 +26,6 @@ dependencies:
   - nbformat
   - pip:
       - session-info
+      - scrublet
       - torch
       - viper-in-python
