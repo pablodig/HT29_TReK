@@ -82,6 +82,13 @@ For conversion of completed ARACNe3 networks into pyVIPER interactomes, open:
 analysis/notebooks/04_ht29_trek_viper_interactome_generation.ipynb
 ```
 
+For single-cell VIPER protein activity inference from the selected
+`HT29_TReK_AJ065G_salvaged` matrix and notebook-04 interactomes, open:
+
+```bash
+analysis/notebooks/05_ht29_trek_viper_activity_inference.ipynb
+```
+
 For a quick non-notebook inventory on the cluster:
 
 ```bash

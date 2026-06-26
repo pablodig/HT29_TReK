@@ -9,8 +9,13 @@ tables are written under:
 analysis/results/01_initial_matrix_exploration/
 analysis/results/02_metacell_generation/
 analysis/results/04_viper_interactome_generation/
+analysis/results/05_single_cell_viper_activity_inference/
 ```
 
-Large AnnData, metacell, ARACNe3 expression, regulator, and network outputs are
-written under `/groups/ac2248_gp/pd2853/data/HT29_TReK/analysis/` on the
-cluster.
+Large AnnData, metacell, ARACNe3 expression, regulator, network, interactome,
+and protein-activity outputs are written under the selected downstream data
+root on the cluster:
+
+```text
+/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/
+```
