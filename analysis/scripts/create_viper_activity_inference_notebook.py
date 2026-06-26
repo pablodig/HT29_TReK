@@ -232,8 +232,9 @@ VIPER_METHOD = None
 VIPER_ESET_FILTER = False
 VIPER_MIN_TARGETS = 30
 VIPER_MAX_TARGETS = None
-N_JOBS = 8
-BATCH_SIZE = 10_000
+RESTRICT_GEX_TO_INTERACTOME_TARGETS = True
+N_JOBS = 1
+BATCH_SIZE = 2_000
 VIPER_TRANSFER_OBS = True
 VIPER_STORE_INPUT_DATA = False
 
@@ -288,6 +289,7 @@ settings = pd.Series(
         "VIPER_ESET_FILTER": VIPER_ESET_FILTER,
         "VIPER_MIN_TARGETS": VIPER_MIN_TARGETS,
         "VIPER_MAX_TARGETS": VIPER_MAX_TARGETS,
+        "RESTRICT_GEX_TO_INTERACTOME_TARGETS": RESTRICT_GEX_TO_INTERACTOME_TARGETS,
         "N_JOBS": N_JOBS,
         "BATCH_SIZE": BATCH_SIZE,
         "VIPER_TRANSFER_OBS": VIPER_TRANSFER_OBS,
@@ -845,7 +847,36 @@ display(interactome_load_summary)
 
 if (interactome_load_summary["after_expression_filter_edges"] < interactome_load_summary["after_numeric_edges"]).any():
     print("\nNOTE: Some edges were removed because their targets were not present in adata_gex.var_names.")
-    print("If this number is large, avoid additional gene filtering or regenerate notebook 04 interactomes from the same gene universe.")"""
+    print("If this number is large, avoid additional gene filtering or regenerate notebook 04 interactomes from the same gene universe.")
+
+if RESTRICT_GEX_TO_INTERACTOME_TARGETS:
+    interactome_targets = sorted(
+        set().union(
+            *[
+                set(interactome.net_table["target"].astype(str))
+                for interactome in interactomes
+            ]
+        )
+    )
+    interactome_targets = [gene for gene in interactome_targets if gene in adata_gex.var_names]
+
+    if len(interactome_targets) == 0:
+        raise ValueError("No interactome targets overlap adata_gex.var_names after interactome loading.")
+
+    before_shape = adata_gex.shape
+    adata_gex = adata_gex[:, interactome_targets].copy()
+
+    print("\nRestricted adata_gex to interactome target genes before pyVIPER.")
+    print("Before:", before_shape)
+    print("After:", adata_gex.shape)
+
+    target_signature_summary = summarize_viper_signature(adata_gex)
+    target_signature_summary_path = SUMMARY_DIR / "HT29_TReK_notebook05_viper_target_signature_summary.tsv"
+    target_signature_summary.to_csv(target_signature_summary_path, sep="\t", index=False)
+    print("Saved:", target_signature_summary_path)
+    display(target_signature_summary)
+else:
+    print("\nRESTRICT_GEX_TO_INTERACTOME_TARGETS=False; pyVIPER will receive all genes in adata_gex.")"""
     ),
     markdown(
         """## 6. Run VIPER / metaVIPER protein activity inference
