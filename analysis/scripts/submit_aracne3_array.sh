@@ -6,7 +6,7 @@ set -euo pipefail
 # analysis/notebooks/03_ht29_trek_aracne3_network_inputs.ipynb.
 
 PROJECT_DIR="${PROJECT_DIR:-/groups/ac2248_gp/pd2853/projects/HT29_TReK}"
-DATA_ROOT="${DATA_ROOT:-/groups/ac2248_gp/pd2853/data/HT29_TReK}"
+DATA_ROOT="${DATA_ROOT:-/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged}"
 RUN_DIR="${RUN_DIR:-${DATA_ROOT}/analysis/03_aracne3_network_generation}"
 MANIFEST="${MANIFEST:-${RUN_DIR}/jobs/HT29_TReK_aracne3_run_manifest.tsv}"
 RUN_SCRIPT="${RUN_SCRIPT:-${PROJECT_DIR}/analysis/scripts/run_aracne3.sh}"
