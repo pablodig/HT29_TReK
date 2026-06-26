@@ -95,10 +95,12 @@ if str(SCRIPTS_DIR) not in sys.path:
 from viper_activity_utils import (
     load_interactome_manifest,
     match_interactomes_to_obs_groups,
+    prepare_pyviper_interactome_table,
     require_columns,
     save_current_figure as save_figure_path,
     sanitize_label,
     summarize_obs_group_matching,
+    summarize_viper_signature,
 )
 
 print("Repo root:", REPO_ROOT)
@@ -222,11 +224,22 @@ NORMALIZE_TARGET_SUM = 1e4
 SCALE_MAX_VALUE = 10
 SCALE_ZERO_CENTER = False
 
-# pyVIPER Tutorial 2 uses NaRnEA for multi-interactome metaVIPER.
-VIPER_ENRICHMENT = "narnea"
+# aREA is pyVIPER's default VIPER enrichment method and is more stable for this
+# large sparse HT29 single-cell signature. NaRnEA remains available, but it can
+# fail in viper-in-python 2.1.2 on very sparse non-negative matrices.
+VIPER_ENRICHMENT = "area"
+VIPER_METHOD = None
 VIPER_ESET_FILTER = False
+VIPER_MIN_TARGETS = 30
+VIPER_MAX_TARGETS = None
 N_JOBS = 8
 BATCH_SIZE = 10_000
+VIPER_TRANSFER_OBS = True
+VIPER_STORE_INPUT_DATA = False
+
+RUN_VIPER_SMOKE_TEST = True
+VIPER_SMOKE_TEST_CELLS_PER_GROUP = 25
+VIPER_SMOKE_TEST_NJOBS = 1
 
 RUN_EXPRESSION_UMAP = True
 MAX_CELLS_FOR_EXPRESSION_UMAP = 20_000
@@ -271,9 +284,15 @@ settings = pd.Series(
         "SCALE_MAX_VALUE": SCALE_MAX_VALUE,
         "SCALE_ZERO_CENTER": SCALE_ZERO_CENTER,
         "VIPER_ENRICHMENT": VIPER_ENRICHMENT,
+        "VIPER_METHOD": VIPER_METHOD,
         "VIPER_ESET_FILTER": VIPER_ESET_FILTER,
+        "VIPER_MIN_TARGETS": VIPER_MIN_TARGETS,
+        "VIPER_MAX_TARGETS": VIPER_MAX_TARGETS,
         "N_JOBS": N_JOBS,
         "BATCH_SIZE": BATCH_SIZE,
+        "VIPER_TRANSFER_OBS": VIPER_TRANSFER_OBS,
+        "VIPER_STORE_INPUT_DATA": VIPER_STORE_INPUT_DATA,
+        "RUN_VIPER_SMOKE_TEST": RUN_VIPER_SMOKE_TEST,
         "RUN_LABEL": RUN_LABEL,
     },
     name="value",
@@ -643,7 +662,24 @@ print("Maximum:", max_value)
 print("All finite:", bool(finite_values))
 
 if not finite_values:
-    raise ValueError("Scaled expression matrix contains non-finite values.")"""
+    raise ValueError("Scaled expression matrix contains non-finite values.")
+
+signature_summary = summarize_viper_signature(adata_gex)
+signature_summary_path = SUMMARY_DIR / "HT29_TReK_notebook05_viper_signature_summary.tsv"
+signature_summary.to_csv(signature_summary_path, sep="\t", index=False)
+
+print("\nVIPER signature summary:")
+print("Saved:", signature_summary_path)
+display(signature_summary)
+
+if VIPER_ENRICHMENT.lower() == "narnea":
+    row = signature_summary.iloc[0]
+    if row["zero_fraction"] > 0.5 and row["n_negative"] == 0:
+        print(
+            "\nWARNING: NaRnEA in viper-in-python 2.1.2 can fail on large sparse "
+            "non-negative matrices with many zeros. If the smoke test fails with "
+            "'negative dimensions are not allowed', use VIPER_ENRICHMENT='area'."
+        )"""
     ),
     code(
         r"""if RUN_EXPRESSION_UMAP:
@@ -749,56 +785,52 @@ for row in viper_input_summary.itertuples(index=False):
     if not interactome_path.exists():
         raise FileNotFoundError(f"Interactome file not found: {interactome_path}")
 
+    raw_net_table = pd.read_csv(interactome_path, sep="\t")
+    require_columns(
+        raw_net_table,
+        {"regulator", "target", "mor", "likelihood"},
+        f"raw interactome {row.run_label}",
+    )
+
+    cleaned_net_table, clean_summary = prepare_pyviper_interactome_table(
+        raw_net_table,
+        expression_genes=adata_gex.var_names,
+        min_targets=VIPER_MIN_TARGETS,
+        max_targets=VIPER_MAX_TARGETS,
+    )
+
+    if cleaned_net_table.empty:
+        display(clean_summary)
+        raise ValueError(
+            f"Interactome {row.run_label} has zero usable edges after cleaning, "
+            "expression-gene filtering, and min-target pruning."
+        )
+
     interactome = pyviper.Interactome(
         name=str(row.run_label),
-        net_table=str(interactome_path),
+        net_table=cleaned_net_table,
     )
 
     require_columns(interactome.net_table, {"regulator", "target"}, f"interactome {row.run_label}")
 
-    n_edges_before_filtering = interactome.net_table.shape[0]
-    n_regulators_before_filtering = interactome.net_table["regulator"].nunique()
-    n_targets_before_filtering = interactome.net_table["target"].nunique()
-
-    interactome.filter_targets(adata_gex.var_names)
-
-    n_edges_after_filtering = interactome.net_table.shape[0]
-    n_regulators_after_filtering = interactome.net_table["regulator"].nunique()
-    n_targets_after_filtering = interactome.net_table["target"].nunique()
-
-    removed_edges = n_edges_before_filtering - n_edges_after_filtering
-    removed_targets = n_targets_before_filtering - n_targets_after_filtering
-
-    if n_edges_after_filtering == 0:
-        raise ValueError(
-            f"Interactome {row.run_label} has zero edges after target filtering. "
-            "Check gene identifiers in adata_gex.var_names and the interactome target column."
-        )
-
     interactomes.append(interactome)
 
+    clean_record = clean_summary.iloc[0].to_dict()
     interactome_load_records.append(
         {
             "run_label": row.run_label,
             "network_group": row.network_group,
             "network_group_safe": row.network_group_safe,
             "interactome_path": str(interactome_path),
-            "n_edges_before_filtering": n_edges_before_filtering,
-            "n_regulators_before_filtering": n_regulators_before_filtering,
-            "n_targets_before_filtering": n_targets_before_filtering,
-            "n_edges_after_filtering": n_edges_after_filtering,
-            "n_regulators_after_filtering": n_regulators_after_filtering,
-            "n_targets_after_filtering": n_targets_after_filtering,
-            "removed_edges_after_expression_filter": removed_edges,
-            "removed_targets_after_expression_filter": removed_targets,
+            **clean_record,
         }
     )
 
-    print("Edges before filtering:", f"{n_edges_before_filtering:,}")
-    print("Edges after filtering:", f"{n_edges_after_filtering:,}")
-    print("Removed edges:", f"{removed_edges:,}")
-    print("Regulators after filtering:", f"{n_regulators_after_filtering:,}")
-    print("Targets after filtering:", f"{n_targets_after_filtering:,}")
+    print("Raw edges:", f"{clean_record['initial_edges']:,}")
+    print("Edges after expression filter:", f"{clean_record['after_expression_filter_edges']:,}")
+    print("Final usable edges:", f"{clean_record['final_edges']:,}")
+    print("Final regulators:", f"{clean_record['final_regulators']:,}")
+    print("Final targets:", f"{clean_record['final_targets']:,}")
 
 if len(interactomes) == 0:
     raise ValueError("No interactomes were loaded.")
@@ -811,7 +843,7 @@ print("\nLoaded interactomes:", len(interactomes))
 print("Saved:", interactome_load_summary_path)
 display(interactome_load_summary)
 
-if (interactome_load_summary["removed_edges_after_expression_filter"] > 0).any():
+if (interactome_load_summary["after_expression_filter_edges"] < interactome_load_summary["after_numeric_edges"]).any():
     print("\nNOTE: Some edges were removed because their targets were not present in adata_gex.var_names.")
     print("If this number is large, avoid additional gene filtering or regenerate notebook 04 interactomes from the same gene universe.")"""
     ),
@@ -820,7 +852,53 @@ if (interactome_load_summary["removed_edges_after_expression_filter"] > 0).any()
 """
     ),
     code(
-        r"""print("Expression object used for VIPER:")
+        r"""def viper_negative_dimensions_message(exc: Exception) -> str:
+    return (
+        "pyVIPER NaRnEA failed with 'negative dimensions are not allowed'. "
+        "This is a known failure mode in viper-in-python 2.1.2 when NaRnEA "
+        "processes large sparse non-negative matrices with many zero entries. "
+        "Use VIPER_ENRICHMENT='area' for this HT29 run, or provide a dense "
+        "signed expression signature before using NaRnEA."
+    )
+
+
+def sample_adata_for_viper_smoke_test(
+    adata: ad.AnnData,
+    group_col: str,
+    n_cells_per_group: int,
+) -> ad.AnnData:
+    if group_col in adata.obs.columns:
+        sampled_obs_names = []
+        for _, group_obs in adata.obs.groupby(group_col, observed=True):
+            if group_obs.shape[0] <= n_cells_per_group:
+                sampled_obs_names.extend(group_obs.index.tolist())
+            else:
+                sampled_obs_names.extend(
+                    group_obs.sample(
+                        n=n_cells_per_group,
+                        random_state=RANDOM_SEED,
+                    ).index.tolist()
+                )
+        return adata[sampled_obs_names, :].copy()
+
+    n_cells = min(adata.n_obs, n_cells_per_group)
+    return adata[
+        adata.obs.sample(n=n_cells, random_state=RANDOM_SEED).index,
+        :,
+    ].copy()
+
+
+viper_kwargs = {
+    "interactome": interactomes,
+    "enrichment": VIPER_ENRICHMENT,
+    "eset_filter": VIPER_ESET_FILTER,
+    "method": VIPER_METHOD,
+    "min_targets": VIPER_MIN_TARGETS,
+    "transfer_obs": VIPER_TRANSFER_OBS,
+    "store_input_data": VIPER_STORE_INPUT_DATA,
+}
+
+print("Expression object used for VIPER:")
 print(adata_gex)
 
 print("\nNumber of interactomes passed to pyVIPER:", len(interactomes))
@@ -828,18 +906,54 @@ print("Interactome names:")
 for interactome in interactomes:
     print("-", interactome.name)
 
-print("\nRunning pyVIPER...")
+print("\nVIPER configuration:")
+for key, value in viper_kwargs.items():
+    if key != "interactome":
+        print(f"{key}: {value}")
+print("njobs:", N_JOBS)
+print("batch_size:", BATCH_SIZE)
+
+if RUN_VIPER_SMOKE_TEST:
+    adata_gex_smoke = sample_adata_for_viper_smoke_test(
+        adata=adata_gex,
+        group_col=GROUPING_COL,
+        n_cells_per_group=VIPER_SMOKE_TEST_CELLS_PER_GROUP,
+    )
+
+    print("\nRunning pyVIPER smoke test:")
+    print(adata_gex_smoke)
+
+    try:
+        _adata_pa_smoke = pyviper.viper(
+            gex_data=adata_gex_smoke,
+            njobs=VIPER_SMOKE_TEST_NJOBS,
+            batch_size=None,
+            verbose=False,
+            **viper_kwargs,
+        )
+        print("Smoke test completed:")
+        print(_adata_pa_smoke)
+        del _adata_pa_smoke
+    except ValueError as exc:
+        if VIPER_ENRICHMENT.lower() == "narnea" and "negative dimensions" in str(exc):
+            raise RuntimeError(viper_negative_dimensions_message(exc)) from exc
+        raise
+
+print("\nRunning full pyVIPER...")
 print("This may take a while for large single-cell objects.")
 
-adata_pa = pyviper.viper(
-    gex_data=adata_gex,
-    interactome=interactomes,
-    enrichment=VIPER_ENRICHMENT,
-    eset_filter=VIPER_ESET_FILTER,
-    njobs=N_JOBS,
-    batch_size=BATCH_SIZE,
-    verbose=True,
-)
+try:
+    adata_pa = pyviper.viper(
+        gex_data=adata_gex,
+        njobs=N_JOBS,
+        batch_size=BATCH_SIZE,
+        verbose=True,
+        **viper_kwargs,
+    )
+except ValueError as exc:
+    if VIPER_ENRICHMENT.lower() == "narnea" and "negative dimensions" in str(exc):
+        raise RuntimeError(viper_negative_dimensions_message(exc)) from exc
+    raise
 
 print("\nProtein activity AnnData returned by pyVIPER:")
 print(adata_pa)"""
@@ -899,7 +1013,11 @@ activity_summary = pd.DataFrame(
             "n_interactomes": len(interactomes),
             "interactome_mode": INTERACTOME_MODE,
             "enrichment": VIPER_ENRICHMENT,
+            "method": VIPER_METHOD,
             "eset_filter": VIPER_ESET_FILTER,
+            "min_targets": VIPER_MIN_TARGETS,
+            "transfer_obs": VIPER_TRANSFER_OBS,
+            "store_input_data": VIPER_STORE_INPUT_DATA,
         }
     ]
 )

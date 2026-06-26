@@ -4,10 +4,13 @@ from pathlib import Path
 import re
 from collections.abc import Iterable, Sequence
 
+import numpy as np
 import pandas as pd
+from scipy import sparse
 
 
 DEFAULT_INTERACTOME_REQUIRED_COLUMNS = ("regulator", "target")
+PYVIPER_INTERACTOME_COLUMNS = ("regulator", "target", "mor", "likelihood")
 
 
 def sanitize_label(label: object) -> str:
@@ -324,3 +327,160 @@ def summarize_obs_group_matching(
     summary[f"{group_col}_safe"] = summary[group_col].map(sanitize_label)
     summary["has_matching_interactome"] = summary[f"{group_col}_safe"].isin(matched_safe)
     return summary.sort_values(["has_matching_interactome", "n_cells"], ascending=[False, False])
+
+
+def prepare_pyviper_interactome_table(
+    net_table: pd.DataFrame,
+    expression_genes: Iterable[object] | None = None,
+    min_targets: int = 30,
+    max_targets: int | None = None,
+    keep_duplicate: str = "highest_likelihood",
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Clean and pre-prune a pyVIPER interactome table before constructing an Interactome.
+
+    pyVIPER expects four columns: regulator, target, mor, and likelihood. This
+    helper makes that contract explicit, removes non-finite or zero-weight
+    edges, optionally filters targets to the expression gene universe, removes
+    duplicate regulator-target pairs, and drops regulators below min_targets.
+    It returns the cleaned table and a one-row QC summary.
+    """
+    require_columns(net_table, PYVIPER_INTERACTOME_COLUMNS, "pyVIPER interactome table")
+
+    df = net_table.loc[:, list(PYVIPER_INTERACTOME_COLUMNS)].copy()
+    initial_edges = int(df.shape[0])
+    initial_regulators = int(df["regulator"].nunique())
+    initial_targets = int(df["target"].nunique())
+
+    df["regulator"] = df["regulator"].astype(str)
+    df["target"] = df["target"].astype(str)
+    df["mor"] = pd.to_numeric(df["mor"], errors="coerce")
+    df["likelihood"] = pd.to_numeric(df["likelihood"], errors="coerce")
+
+    df = df.dropna(subset=list(PYVIPER_INTERACTOME_COLUMNS)).copy()
+    df = df.loc[np.isfinite(df["mor"]) & np.isfinite(df["likelihood"])].copy()
+    df = df.loc[df["likelihood"] > 0].copy()
+    df = df.loc[df["mor"] != 0].copy()
+
+    after_numeric_edges = int(df.shape[0])
+
+    if expression_genes is not None:
+        expression_gene_set = {str(gene) for gene in expression_genes}
+        df = df.loc[df["target"].isin(expression_gene_set)].copy()
+
+    after_expression_filter_edges = int(df.shape[0])
+
+    duplicate_edges_before = int(df.duplicated(subset=["regulator", "target"], keep=False).sum())
+    if duplicate_edges_before:
+        if keep_duplicate == "highest_likelihood":
+            df = (
+                df.sort_values(["regulator", "target", "likelihood"], ascending=[True, True, False])
+                .drop_duplicates(subset=["regulator", "target"], keep="first")
+                .reset_index(drop=True)
+            )
+        elif keep_duplicate == "first":
+            df = df.drop_duplicates(subset=["regulator", "target"], keep="first").reset_index(drop=True)
+        else:
+            raise ValueError("keep_duplicate must be one of: 'highest_likelihood', 'first'")
+
+    after_dedup_edges = int(df.shape[0])
+
+    if max_targets is not None and not df.empty:
+        df = (
+            df.sort_values(["regulator", "likelihood"], ascending=[True, False])
+            .groupby("regulator", group_keys=False)
+            .head(max_targets)
+            .reset_index(drop=True)
+        )
+
+    after_max_targets_edges = int(df.shape[0])
+
+    if min_targets is not None and min_targets > 0 and not df.empty:
+        target_counts = df.groupby("regulator")["target"].nunique()
+        regulators_to_keep = target_counts.loc[target_counts >= min_targets].index
+        df = df.loc[df["regulator"].isin(regulators_to_keep)].copy()
+
+    final_edges = int(df.shape[0])
+    final_regulators = int(df["regulator"].nunique()) if final_edges else 0
+    final_targets = int(df["target"].nunique()) if final_edges else 0
+
+    summary = pd.DataFrame(
+        [
+            {
+                "initial_edges": initial_edges,
+                "initial_regulators": initial_regulators,
+                "initial_targets": initial_targets,
+                "after_numeric_edges": after_numeric_edges,
+                "after_expression_filter_edges": after_expression_filter_edges,
+                "duplicate_edges_before_deduplication": duplicate_edges_before,
+                "after_dedup_edges": after_dedup_edges,
+                "after_max_targets_edges": after_max_targets_edges,
+                "final_edges": final_edges,
+                "final_regulators": final_regulators,
+                "final_targets": final_targets,
+                "min_targets": min_targets,
+                "max_targets": max_targets,
+            }
+        ]
+    )
+
+    return df.reset_index(drop=True), summary
+
+
+def summarize_viper_signature(adata, layer: str | None = None) -> pd.DataFrame:
+    """
+    Summarize a VIPER expression signature matrix.
+
+    NaRnEA in viper-in-python 2.1.2 replaces zero entries internally using the
+    positive/negative balance of nonzero entries. Very sparse, non-negative
+    signatures are therefore worth flagging before launching a full run.
+    """
+    X = adata.layers[layer] if layer is not None else adata.X
+
+    n_cells, n_genes = X.shape
+    n_values = int(n_cells * n_genes)
+
+    if sparse.issparse(X):
+        data = X.data
+        n_nonzero = int(X.nnz)
+        n_zero = int(n_values - n_nonzero)
+        n_positive = int((data > 0).sum())
+        n_negative = int((data < 0).sum())
+        finite = bool(np.isfinite(data).all())
+        min_value = float(data.min()) if data.size else 0.0
+        max_value = float(data.max()) if data.size else 0.0
+    else:
+        arr = np.asarray(X)
+        n_zero = int((arr == 0).sum())
+        n_nonzero = int(n_values - n_zero)
+        n_positive = int((arr > 0).sum())
+        n_negative = int((arr < 0).sum())
+        finite = bool(np.isfinite(arr).all())
+        min_value = float(np.nanmin(arr)) if arr.size else 0.0
+        max_value = float(np.nanmax(arr)) if arr.size else 0.0
+
+    positive_fraction_nonzero = (
+        n_positive / n_nonzero
+        if n_nonzero
+        else np.nan
+    )
+
+    return pd.DataFrame(
+        [
+            {
+                "n_cells": int(n_cells),
+                "n_genes": int(n_genes),
+                "n_values": n_values,
+                "n_nonzero": n_nonzero,
+                "n_zero": n_zero,
+                "zero_fraction": n_zero / n_values if n_values else np.nan,
+                "n_positive": n_positive,
+                "n_negative": n_negative,
+                "positive_fraction_nonzero": positive_fraction_nonzero,
+                "all_finite": finite,
+                "min_value": min_value,
+                "max_value": max_value,
+                "layer": "X" if layer is None else layer,
+            }
+        ]
+    )
