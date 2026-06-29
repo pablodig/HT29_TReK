@@ -50,6 +50,18 @@ Notebook-5 activity matrices remain large and are read from the cluster data dir
         """## 1. Setup
 
 This section loads the scientific Python stack and the small helper functions shared with notebook 5. The most important check is that `REPO_ROOT` resolves to the project checkout, because all notebook-6 report outputs are written relative to that project root.
+
+What happens here:
+
+- Import AnnData, Scanpy, pandas, numpy, scipy statistics, statsmodels FDR correction, seaborn, and matplotlib.
+- Configure plotting defaults so all saved figures have consistent resolution and styling.
+- Find the repository root from the current working directory, then add `analysis/scripts/` to `sys.path`.
+- Import small helpers from `viper_activity_utils.py` for column checks, safe labels, and figure saving.
+
+How to interpret this section:
+
+- If `Repo root` prints `/groups/ac2248_gp/pd2853/projects/HT29_TReK`, the notebook is running from the expected cluster project checkout.
+- If the helper import fails, the notebook is probably being run outside the repo or from an environment that cannot see `analysis/scripts/`.
 """
     ),
     code(
@@ -113,6 +125,26 @@ print("Scripts directory:", SCRIPTS_DIR)"""
         """## 2. Paths and analysis settings
 
 Inputs are read from notebook 5 in the dataset data tree, while all notebook-6 reports are saved in the project tree. Adjust the thresholds here before rerunning if you want a stricter or looser exploratory screen: lower `MIN_CELLS_PER_PERTURBATION` recovers more manuscript-focus perturbations but increases noise, and lower `ACTIVITY_EDGE_Z_THRESHOLD` produces denser activity-edge tables.
+
+Main inputs:
+
+- `ACTIVITY_H5AD_PATH`: the single-cell VIPER protein activity AnnData produced by notebook 5.
+- `GROUP_MEAN_ACTIVITY_PATH`: the compact timepoint-by-perturbation mean activity matrix from notebook 5.
+- `GROUP_SIZE_PATH`: the cell counts for each group-mean row.
+
+Main outputs:
+
+- `SUMMARY_DIR`: compact run summaries, counts, manifests, and interpretation-support tables.
+- `TABLE_DIR`: larger downstream result tables such as self-inactivation tests, exploratory activity edges, focus modulators, sign flips, and saturation results.
+- `PLOT_DATA_DIR`: intermediate plot-ready matrices, especially the timepoint-standardized group-mean activity matrix.
+- `FIGURE_OUTDIR`: PNG/PDF figures.
+
+Important settings:
+
+- `BASELINE_MODE` controls whether self-inactivation uses control cells when present or falls back to all other same-timepoint perturbations.
+- `MIN_CELLS_PER_PERTURBATION` controls the minimum single-cell group size for self-inactivation tests.
+- `ACTIVITY_EDGE_Z_THRESHOLD` controls how extreme a perturbation-to-activity z-score must be before it is called an exploratory edge.
+- `FOCUS_GENES` controls which Wnt/TGF/MYC and E2F regulators are highlighted in the manuscript-inspired sections.
 """
     ),
     code(
@@ -252,6 +284,16 @@ The manuscript analyses that are most directly accessible from notebook 5 output
 The full paper also reconstructs integrated GRN/TRN/ARN networks from GLM and ARACNe components. This notebook focuses on the downstream protein-activity layer available from notebook 5.
 
 Use this table as an orientation guide: it links each notebook section to the closest manuscript figure family and records which notebook-5 artifact is being reused. It is not a claim that each panel is reproduced exactly; rather, it documents the nearest analysis analogue available from the current VIPER objects.
+
+How to use this map:
+
+- Treat it as the notebook's table of contents for biological intent.
+- `Figure 2B-D` corresponds to self-inactivation and activity-validation logic.
+- `Figure 3C-E` corresponds to module-level activity behavior and simplified activity-edge views.
+- `Figure 4, S8, S9` corresponds to feedback, delayed response, or mode-inversion hypotheses.
+- `Figure S6` corresponds to sampling-depth stability of protein activity effects.
+
+The saved map is useful when comparing reruns because it records what each notebook-6 section was designed to approximate.
 """
     ),
     code(
@@ -294,6 +336,22 @@ print("Saved:", manuscript_map_path)"""
         """## 4. Load notebook 5 VIPER activity object
 
 This section loads the single-cell VIPER activity AnnData and checks that the expected perturbation metadata are present. The cell-count table is a first QC readout: groups with very low coverage are less stable, while unusually large special groups such as controls or multi-guide cells should be interpreted according to the filtering choices used upstream.
+
+Analysis performed:
+
+1. Load the notebook-5 VIPER activity AnnData from `ACTIVITY_H5AD_PATH`.
+2. Confirm that the activity object contains `timepoint` and `legacy_silenced_gene`.
+3. Print a metadata-presence checklist for useful columns such as barcode, assignment status, guide assignment, QC metrics, and perturbation class.
+4. Count cells per `timepoint` x `legacy_silenced_gene`.
+5. Count cells by perturbation assignment class when that metadata exists.
+6. Convert the activity matrix to a numeric in-memory array and check that all values are finite.
+
+How to interpret the outputs:
+
+- The AnnData shape tells you how many cells and VIPER regulators are available for all downstream analyses.
+- The cell-count table tells you which perturbations are well-covered enough for reliable group-level summaries.
+- Large control or multi-guide groups are expected, but they should not be interpreted as ordinary gene perturbations.
+- A finite-value fraction below 1.0 would indicate a corrupted or numerically unstable activity matrix and should stop downstream analysis.
 """
     ),
     code(
@@ -401,6 +459,28 @@ The manuscript uses VIPER to ask whether a network can detect inactivation of a 
 If non-targeting controls are present, they are used as the background. Otherwise the background is all other perturbations from the same timepoint.
 
 Interpretation: negative self-activity z-scores mean the silenced regulator has lower inferred activity than the selected background. The FDR-adjusted one-sided p-value is the main evidence column. A strong manuscript-like validation signal would show many regulators with negative z-scores and significant adjusted p-values; a flat distribution around zero suggests either weak knockdown/activity coupling, an unsuitable background, insufficient coverage, or that the current interactome/activity object is not capturing self-inactivation well.
+
+Analysis performed:
+
+1. For each perturbation group, keep only groups whose silenced gene is also present as a VIPER regulator.
+2. Require at least `MIN_CELLS_PER_PERTURBATION` cells.
+3. Extract the VIPER activity values for the silenced regulator itself.
+4. Build a same-timepoint background, preferring control cells when available under `BASELINE_MODE`.
+5. Compare the perturbation cells to the background with a one-sided Mann-Whitney U test asking whether self-activity is lower.
+6. Adjust p-values within each timepoint using Benjamini-Hochberg FDR.
+7. Save the full per-regulator test table and a compact timepoint summary.
+
+Plots in this section:
+
+- `self_inactivation_fraction_by_timepoint`: fraction of tested regulators whose self-activity is significantly lower after silencing.
+- `self_activity_zscore_by_coverage`: each point is one tested regulator; x-axis is cell coverage and y-axis is self-activity z-score versus background.
+
+How to read the plots:
+
+- Points below zero suggest lower activity after silencing; points above zero suggest higher activity.
+- Larger points have smaller adjusted p-values.
+- A strong validation result should show many labeled or large points below zero and a nonzero fraction in the bar plot.
+- If the bar plot is zero and points cluster near zero, the self-inactivation validation is not supported under the current baseline and thresholds.
 """
     ),
     code(
@@ -650,6 +730,25 @@ plt.show()"""
 Notebook 5 writes a compact mean activity matrix with rows representing `timepoint` x `legacy_silenced_gene` groups and columns representing VIPER regulators. That is the most convenient starting point for manuscript-style activity-regulating network exploration.
 
 Interpretation: each row is the average activity profile of cells assigned to one silenced gene at one timepoint. Groups below `MIN_CELLS_PER_RANK_GROUP` in notebook 5 may be absent from the saved mean table, so missing rows often reflect coverage rather than biology. The timepoint z-score table centers each regulator within a timepoint, making perturbation effects comparable across regulators but not equivalent to a formal differential-activity test.
+
+Analysis performed:
+
+1. Read the group-mean VIPER activity matrix saved by notebook 5.
+2. Parse row labels such as `timepoint=1d|legacy_silenced_gene=MYC` into metadata columns.
+3. Join group sizes from notebook 5 when available.
+4. If the saved group-mean table is missing, compute group means directly from the single-cell activity object as a fallback.
+5. Standardize each regulator's group-mean activity within each timepoint to produce a z-score matrix.
+
+Why this matters:
+
+- Raw VIPER activity scales differ by regulator, so direct comparisons across regulators can be misleading.
+- Timepoint-standardized z-scores ask: for this target regulator, is this perturbation group high or low relative to other perturbation groups at the same timepoint?
+- This standardization makes heatmaps and exploratory edges easier to read, but it does not replace a cell-level statistical model.
+
+Main saved outputs:
+
+- `HT29_TReK_group_mean_activity_metadata_notebook06.tsv`
+- `HT29_TReK_group_mean_viper_activity_timepoint_zscore.tsv.gz`
 """
     ),
     code(
@@ -795,6 +894,29 @@ display(group_mean_z.iloc[:5, :10])"""
 For a lightweight ARN-like view, treat each perturbation as a source regulator and each VIPER activity column as a target regulator. The edge score is the perturbation group's mean activity, standardized against other perturbation groups from the same timepoint.
 
 Interpretation: positive z-scores are labeled activation-like and negative z-scores repression-like. These are exploratory perturbation-to-activity associations, not finalized ARN edges: high-degree source perturbations may reflect broad cell-state changes, technical effects, or pathway-level shifts. Use the edge-count plot to assess whether one timepoint or mode dominates, and inspect top source perturbations before treating individual edges as mechanistic.
+
+Analysis performed:
+
+1. Convert the timepoint-z-scored group-mean activity matrix into long format.
+2. Treat each row as a candidate source perturbation and each activity column as a target regulator.
+3. Mark effects with z-score >= 0 as activation-like and z-score < 0 as repression-like.
+4. Keep only effects with `abs(activity_zscore) >= ACTIVITY_EDGE_Z_THRESHOLD`.
+5. Save the full thresholded edge table and the top `N_TOP_EDGES_PER_TIMEPOINT` per timepoint.
+6. Summarize edge counts by timepoint and mode.
+
+How to interpret the edge table:
+
+- `source_perturbation`: the silenced gene group.
+- `target_regulator`: the VIPER regulator whose activity is shifted.
+- `activity_zscore`: standardized mean activity shift within the same timepoint.
+- `mean_activity`: the original group-mean VIPER activity before z-scoring.
+- `is_self_edge`: whether the source perturbation and target regulator are the same gene.
+
+How to interpret the edge-count plot:
+
+- Balanced activation and repression counts suggest both directions are represented.
+- A large timepoint imbalance may indicate time-dependent biology or a thresholding artifact.
+- Many edges from a small number of source perturbations should be treated cautiously because they can reflect broad state shifts.
 """
     ),
     code(
@@ -900,6 +1022,28 @@ plt.show()"""
 These heatmaps focus on the manuscript's MYC/Wnt/TGF and E2F examples. Rows are perturbation groups and columns are VIPER activity regulators; colors show the perturbation group's within-timepoint activity z-score for each regulator. Red indicates higher activity than other same-timepoint perturbations and blue indicates lower activity.
 
 Interpretation: coherent rows or columns can suggest module-level regulation, but sparse rows usually mean key perturbations did not pass the cell-count threshold. The small network plot only includes focus-module edges above the global activity-edge threshold, so an empty or sparse network is a thresholded result rather than proof that the module has no weaker structure.
+
+Analysis performed:
+
+1. Define two focus gene sets: Wnt/TGF/MYC regulators and E2F/cell-cycle regulators.
+2. Keep group-mean rows where the silenced gene is in the focus set.
+3. Keep activity columns where the VIPER regulator is in the focus set.
+4. Plot timepoint-standardized mean activity as a heatmap.
+5. Extract thresholded focus-module edges from the global exploratory edge table.
+6. Draw a small directed network for focus-module edges when any pass the threshold.
+
+How to interpret the heatmaps:
+
+- Each row answers: after silencing this gene at this timepoint, which focus regulators have higher or lower inferred activity?
+- Each column answers: which perturbations alter the activity of this focus regulator?
+- Row labels include cell counts; low counts mean noisier estimates.
+- Missing manuscript genes usually mean the perturbation group did not pass the cell-count threshold, not that the gene was absent from the experiment.
+
+How to interpret the network:
+
+- Arrows point from silenced gene to affected VIPER activity regulator.
+- Red/blue edge color follows activation-like/repression-like mode.
+- A sparse network means few focus-pair effects crossed the global threshold; weaker structure may still be visible in the heatmap.
 """
     ),
     code(
@@ -1039,6 +1183,21 @@ except ImportError:
 The manuscript uses MAX/MYC and Wnt/TGF examples to reason about upstream modulators and module behavior. This section ranks perturbations by their effect on selected activity regulators.
 
 Interpretation: for each queried target regulator, the table lists perturbations with the largest absolute activity z-scores. Bars to the right indicate higher target activity and bars to the left indicate lower target activity relative to other perturbations in the same timepoint. Treat these as candidate modulators to triage, especially when the same source perturbation affects many targets or when the mean activity is shifted by a small but low-variance regulator.
+
+Analysis performed:
+
+1. Query selected target regulators such as `MYC`, `MAX`, `CTNNB1`, `TCF7L2`, `E2F7`, and `MYBL2`.
+2. For each target, rank all source perturbations by the absolute value of their activity z-score.
+3. Keep the top modulators per target and timepoint.
+4. Save the combined ranked table.
+5. Plot the strongest focus-target effects as a signed horizontal bar chart.
+
+How to interpret the table and plot:
+
+- A positive score means the target regulator's inferred activity is high in that source-perturbation group.
+- A negative score means the target regulator's inferred activity is low in that source-perturbation group.
+- For a silenced source, positive target activity can indicate that the source normally represses the target, while negative target activity can indicate that the source normally supports the target.
+- This is a ranking analysis. It nominates hypotheses for follow-up; it does not by itself prove direct regulation.
 """
     ),
     code(
@@ -1112,6 +1271,22 @@ display(target_modulators.head(120))"""
 The manuscript highlights cases where perturbation effects can change direction over time, including E2F7-associated behavior. This section screens for source-to-target activity effects that reverse sign between the early and late timepoints.
 
 Interpretation: a sign flip requires the same source-target pair to pass the activity threshold in both timepoints but with opposite signs. These are useful candidates for delayed feedback or mode inversion, but they can also arise when one timepoint is driven by a high-degree source perturbation. The scatter plot shows whether focus pairs sit in the sign-flip quadrants and whether their effects are extreme relative to the full perturbation-to-activity background.
+
+Analysis performed:
+
+1. Pivot the full perturbation-to-activity effect table so each source-target pair has a `1d` and `4d` score.
+2. Keep pairs observed at both timepoints.
+3. Mark pairs whose scores have opposite signs.
+4. Require both timepoints to pass `ACTIVITY_EDGE_Z_THRESHOLD`.
+5. Save the sign-flip table sorted by the weaker of the two absolute z-scores.
+6. Plot early versus late effects for the full background, highlighting focus pairs.
+
+How to interpret the scatter plot:
+
+- Points near the diagonal behave similarly at `1d` and `4d`.
+- Points in opposite-sign quadrants are candidate mode inversions.
+- The farther a point is from zero in both axes, the stronger the evidence for a time-dependent direction change.
+- Label overlap is expected when many focus-pair candidates cluster; the table is the cleaner source for exact values.
 """
     ),
     code(
@@ -1257,6 +1432,22 @@ plt.show()"""
 This mirrors the spirit of Figure S6: for selected perturbations, repeatedly downsample cells and recompute the self-activity effect. The plotted mean z-score is easier to compare across sample sizes than Stouffer's combined z-score, but both are saved.
 
 Interpretation: stable curves that move away from zero as cell count increases suggest a reproducible activity effect. Curves that remain near zero or bounce around indicate that the self-activity signal is weak relative to background variance. Wide ribbons at low cell counts are expected; the behavior at the largest downsampled sizes is the more useful diagnostic.
+
+Analysis performed:
+
+1. Select a small set of perturbations for saturation, prioritizing focus genes when available and otherwise the strongest self-activity decreases.
+2. For each selected perturbation, standardize individual-cell self-activity against the selected background.
+3. Repeatedly sample fixed numbers of cells without replacement.
+4. Record the median, lower quartile, and upper quartile of the mean z-score across replicates.
+5. Also save Stouffer-style combined z-scores for reference.
+
+How to interpret the saturation curve:
+
+- The x-axis is the number of cells sampled from a perturbation group.
+- The y-axis is the median mean self-activity z-score across repeated downsamplings.
+- A stable negative curve supports reproducible self-inactivation.
+- A curve that shrinks toward zero suggests that apparent effects at small sample sizes are unstable.
+- The ribbon shows replicate variability; narrower ribbons indicate more stable estimates.
 """
     ),
     code(
@@ -1396,6 +1587,17 @@ else:
         """## 12. Export a compact run manifest
 
 This final summary records the key inputs, thresholds, and row counts from the run. It is useful for comparing reruns after changing paths, baselines, cell-count thresholds, or activity-edge cutoffs.
+
+Analysis performed:
+
+- Save the exact input paths used by the run.
+- Save key object dimensions and result counts.
+- Save thresholds and baseline settings that affect interpretation.
+
+How to interpret it:
+
+- Use this file as a compact provenance record.
+- If two notebook runs disagree, this manifest is the first place to check for changed paths, thresholds, or baseline choices.
 """
     ),
     code(
@@ -1426,6 +1628,12 @@ display(run_manifest.to_frame())"""
         """## 13. Session info
 
 The session-info output records package versions for reproducibility. It is mostly diagnostic; biological interpretation should rely on the saved summary and table outputs above.
+
+How to use this section:
+
+- Keep it with executed notebook outputs when sharing results.
+- If a rerun changes behavior unexpectedly, compare package versions before assuming a biological difference.
+- Warnings from this cell are usually package deprecation notes unless an import fails.
 """
     ),
     code(
