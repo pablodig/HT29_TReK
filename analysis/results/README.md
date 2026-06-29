@@ -10,6 +10,7 @@ analysis/results/01_initial_matrix_exploration/
 analysis/results/02_metacell_generation/
 analysis/results/04_viper_interactome_generation/
 analysis/results/05_single_cell_viper_activity_inference/
+analysis/results/06_manuscript_viper_activity_playground/
 ```
 
 Large AnnData, metacell, ARACNe3 expression, regulator, network, interactome,

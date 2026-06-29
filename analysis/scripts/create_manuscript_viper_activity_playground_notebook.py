@@ -1,0 +1,1448 @@
+#!/usr/bin/env python3
+"""Create the HT29 TReK manuscript-inspired VIPER activity notebook."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+
+NOTEBOOK_PATH = Path("analysis/notebooks/06_ht29_trek_manuscript_viper_activity_playground.ipynb")
+
+
+def markdown(source: str) -> dict:
+    return {"cell_type": "markdown", "metadata": {}, "source": source.splitlines(keepends=True)}
+
+
+def code(source: str) -> dict:
+    return {
+        "cell_type": "code",
+        "execution_count": None,
+        "metadata": {},
+        "outputs": [],
+        "source": source.splitlines(keepends=True),
+    }
+
+
+cells = [
+    markdown(
+        """# HT29 TReK manuscript-inspired VIPER activity playground
+
+This notebook follows `05_ht29_trek_viper_activity_inference.ipynb` and starts from the single-cell protein activity objects generated there.
+
+The attached bioRxiv manuscript, Tan/Worley et al. 2021 (`10.1101/2021.06.28.449297`), uses the HT-29 TReK perturbation dataset to validate causal gene regulatory networks, infer protein activity after transcriptional-regulator silencing, build activity-regulating network edges, inspect Wnt/TGF/MYC and E2F examples, and run saturation-style checks.
+
+This notebook recreates lightweight, notebook-5-native versions of those analyses and extends them with exploratory summaries:
+
+1. Load the notebook-5 VIPER activity AnnData and perturbation-level mean activity table.
+2. Quantify self-inactivation: does silencing a regulator lower its own inferred VIPER activity?
+3. Summarize manuscript-style activity-regulating edges from perturbation-level activity profiles.
+4. Revisit Wnt/TGF/MYC, MAX/MYC, and E2F7 examples in protein-activity space.
+5. Identify timepoint sign flips as candidate feedback or mode-inversion events.
+6. Run a small saturation analysis to see how stable selected activity effects are as cells are downsampled.
+
+These analyses are intentionally exploratory. Notebook 5 currently uses gene-level perturbation cells, so scrambled controls may not be present. When controls are absent, this notebook uses same-timepoint, all-other perturbations as the background.
+"""
+    ),
+    markdown(
+        """## 1. Setup
+"""
+    ),
+    code(
+        r"""from pathlib import Path
+import sys
+import warnings
+
+import anndata as ad
+import numpy as np
+import pandas as pd
+import scanpy as sc
+import seaborn as sns
+from scipy import sparse, stats
+from statsmodels.stats.multitest import multipletests
+
+import matplotlib.pyplot as plt
+from IPython.display import display
+
+warnings.filterwarnings("default")
+
+sc.settings.verbosity = 2
+sc.settings.set_figure_params(
+    dpi=100,
+    facecolor="white",
+    frameon=False,
+)
+
+sns.set_theme(style="whitegrid", context="notebook")
+
+pd.set_option("display.max_columns", 160)
+pd.set_option("display.max_rows", 160)
+
+RANDOM_SEED = 42
+rng = np.random.default_rng(RANDOM_SEED)
+
+
+def find_repo_root(start: Path | None = None) -> Path:
+    start = Path.cwd() if start is None else start
+    for candidate in [start, *start.parents]:
+        if (candidate / "analysis").is_dir() and (candidate / "preprocessing").is_dir():
+            return candidate
+    return Path.cwd()
+
+
+REPO_ROOT = find_repo_root()
+SCRIPTS_DIR = REPO_ROOT / "analysis" / "scripts"
+
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from viper_activity_utils import (
+    require_columns,
+    sanitize_label,
+    save_current_figure as save_figure_path,
+)
+
+print("Repo root:", REPO_ROOT)
+print("Scripts directory:", SCRIPTS_DIR)"""
+    ),
+    markdown(
+        """## 2. Paths and analysis settings
+"""
+    ),
+    code(
+        r"""PROJECT_ROOT = Path("/groups/ac2248_gp/pd2853/projects/HT29_TReK")
+DATASET_NAME = "HT29_TReK_AJ065G_salvaged"
+DATA_ROOT = Path("/groups/ac2248_gp/pd2853/data") / DATASET_NAME
+
+NOTEBOOK05_OUTDIR = DATA_ROOT / "analysis" / "05_single_cell_viper_activity_inference"
+NOTEBOOK05_SUMMARY_DIR = NOTEBOOK05_OUTDIR / "summary"
+NOTEBOOK05_TABLE_DIR = NOTEBOOK05_OUTDIR / "tables"
+NOTEBOOK05_MATRIX_DIR = NOTEBOOK05_OUTDIR / "matrices"
+
+ACTIVITY_H5AD_PATH = NOTEBOOK05_MATRIX_DIR / "HT29_TReK_single_cell_viper_activity.h5ad"
+GROUP_MEAN_ACTIVITY_PATH = NOTEBOOK05_MATRIX_DIR / "HT29_TReK_group_mean_viper_activity_by_timepoint_target.tsv.gz"
+GROUP_SIZE_PATH = NOTEBOOK05_SUMMARY_DIR / "HT29_TReK_group_mean_viper_activity_group_sizes.tsv"
+
+OUT_DIR = DATA_ROOT / "analysis" / "06_manuscript_viper_activity_playground"
+SUMMARY_DIR = OUT_DIR / "summary"
+TABLE_DIR = OUT_DIR / "tables"
+PLOT_DATA_DIR = OUT_DIR / "plot_data"
+
+FIGURE_OUTDIR = (
+    PROJECT_ROOT
+    / "analysis"
+    / "results"
+    / "06_manuscript_viper_activity_playground"
+)
+
+for directory in [
+    OUT_DIR,
+    SUMMARY_DIR,
+    TABLE_DIR,
+    PLOT_DATA_DIR,
+    FIGURE_OUTDIR,
+]:
+    directory.mkdir(parents=True, exist_ok=True)
+
+
+def save_current_figure(stem: str, dpi: int = 300) -> None:
+    for suffix in ["png", "pdf"]:
+        outfile = FIGURE_OUTDIR / f"{stem}.{suffix}"
+        save_figure_path(outfile, dpi=dpi)
+
+
+TIMEPOINT_COL = "timepoint"
+PERTURBATION_COL = "legacy_silenced_gene"
+ASSIGNMENT_CLASS_COL = "perturbation_assignment_class"
+
+EXCLUDE_PERTURBATION_LABELS = {
+    "NA",
+    "UNASSIGNED",
+    "LEGACY_MISSING",
+    "MULTIPLE_GUIDES",
+    "MULTI_GUIDE_MULTI_GENE",
+    "nan",
+    "None",
+}
+
+CONTROL_LABEL_CANDIDATES = {
+    "sgCtrl",
+    "sgCtrls",
+    "NonTargeting",
+    "NonTargetingControl",
+    "NTC",
+    "SCRAMBLED",
+    "scrambled",
+    "control",
+    "negative_control",
+}
+
+BASELINE_MODE = "controls_if_present_else_all_other"
+MIN_CELLS_PER_PERTURBATION = 30
+MAX_BASELINE_CELLS_FOR_TEST = 5_000
+SELF_INACTIVATION_FDR = 0.05
+
+ACTIVITY_EDGE_Z_THRESHOLD = 2.5
+N_TOP_EDGES_PER_TIMEPOINT = 50
+
+EARLY_TIMEPOINT = "1d"
+LATE_TIMEPOINT = "4d"
+
+WNT_TGF_MYC_GENES = [
+    "MYC",
+    "MAX",
+    "CTNNB1",
+    "TCF7L2",
+    "SMAD2",
+    "SMAD3",
+    "SMAD4",
+    "SOX9",
+    "ID2",
+]
+
+E2F_CELL_CYCLE_GENES = [
+    "E2F1",
+    "E2F2",
+    "E2F3",
+    "E2F4",
+    "E2F5",
+    "E2F6",
+    "E2F7",
+    "E2F8",
+    "MYBL2",
+]
+
+FOCUS_GENES = sorted(set(WNT_TGF_MYC_GENES + E2F_CELL_CYCLE_GENES))
+
+SATURATION_CELL_STEPS = [5, 10, 15, 20, 30, 40, 60, 80, 100]
+SATURATION_REPLICATES = 20
+MAX_SATURATION_PERTURBATIONS = 8
+SATURATION_FOCUS_GENES = ["MYC", "MAX", "E2F7", "CTNNB1", "TCF7L2", "MYBL2"]
+
+path_check = pd.DataFrame(
+    [
+        {"label": "ACTIVITY_H5AD_PATH", "path": ACTIVITY_H5AD_PATH, "exists": ACTIVITY_H5AD_PATH.is_file()},
+        {
+            "label": "GROUP_MEAN_ACTIVITY_PATH",
+            "path": GROUP_MEAN_ACTIVITY_PATH,
+            "exists": GROUP_MEAN_ACTIVITY_PATH.is_file(),
+        },
+        {"label": "GROUP_SIZE_PATH", "path": GROUP_SIZE_PATH, "exists": GROUP_SIZE_PATH.is_file()},
+        {"label": "OUT_DIR", "path": OUT_DIR, "exists": OUT_DIR.exists()},
+        {"label": "FIGURE_OUTDIR", "path": FIGURE_OUTDIR, "exists": FIGURE_OUTDIR.exists()},
+    ]
+)
+
+display(path_check)
+
+print("Notebook 5 output directory:", NOTEBOOK05_OUTDIR)
+print("Notebook 6 output directory:", OUT_DIR)
+print("Notebook 6 figure directory:", FIGURE_OUTDIR)"""
+    ),
+    markdown(
+        """## 3. Manuscript analysis map
+
+The manuscript analyses that are most directly accessible from notebook 5 outputs are:
+
+- Figure 2B-D: VIPER-inferred activity decrease after silencing the same TR, plus associations with effect strength or coverage.
+- Figure 3C-E: Wnt/TGF/MYC module behavior in expression and protein activity space.
+- Figure 4 and Figure S8-S9: dosage and feedback examples, especially MYC, CTNNB1, MYBL2, and E2F7.
+- Figure S6: saturation of VIPER-measured activity as more cells are sampled.
+
+The full paper also reconstructs integrated GRN/TRN/ARN networks from GLM and ARACNe components. This notebook focuses on the downstream protein-activity layer available from notebook 5.
+"""
+    ),
+    code(
+        r"""manuscript_map = pd.DataFrame(
+    [
+        {
+            "manuscript_anchor": "Figure 2B-D",
+            "question": "Do silenced TRs show reduced inferred activity?",
+            "notebook_6_analysis": "Self-inactivation tests from single-cell VIPER activity.",
+            "notebook_5_inputs": "HT29_TReK_single_cell_viper_activity.h5ad",
+        },
+        {
+            "manuscript_anchor": "Figure 3C-E",
+            "question": "Which perturbations alter activity of Wnt/TGF/MYC regulators?",
+            "notebook_6_analysis": "Module heatmaps and focus network from perturbation mean activity.",
+            "notebook_5_inputs": "group mean activity by timepoint and target",
+        },
+        {
+            "manuscript_anchor": "Figure 4, S8, S9",
+            "question": "Which regulators show feedback-like or timepoint-inverted effects?",
+            "notebook_6_analysis": "Timepoint sign-flip screen and focused E2F7/MYC summaries.",
+            "notebook_5_inputs": "group mean activity by timepoint and target",
+        },
+        {
+            "manuscript_anchor": "Figure S6",
+            "question": "How stable are selected activity effects as cell counts vary?",
+            "notebook_6_analysis": "Downsampled self-activity saturation curves.",
+            "notebook_5_inputs": "single-cell VIPER activity AnnData",
+        },
+    ]
+)
+
+display(manuscript_map)
+
+manuscript_map_path = SUMMARY_DIR / "HT29_TReK_notebook06_manuscript_analysis_map.tsv"
+manuscript_map.to_csv(manuscript_map_path, sep="\t", index=False)
+print("Saved:", manuscript_map_path)"""
+    ),
+    markdown(
+        """## 4. Load notebook 5 VIPER activity object
+"""
+    ),
+    code(
+        r"""if not ACTIVITY_H5AD_PATH.is_file():
+    raise FileNotFoundError(
+        f"VIPER activity AnnData not found:\n{ACTIVITY_H5AD_PATH}\n\n"
+        "Run notebook 05 first with SAVE_ACTIVITY_H5AD=True, or update ACTIVITY_H5AD_PATH."
+    )
+
+adata_pa = ad.read_h5ad(ACTIVITY_H5AD_PATH)
+adata_pa.var_names_make_unique()
+
+required_obs = [TIMEPOINT_COL, PERTURBATION_COL]
+require_columns(adata_pa.obs, required_obs, "adata_pa.obs")
+
+adata_pa.obs[TIMEPOINT_COL] = adata_pa.obs[TIMEPOINT_COL].astype(str)
+adata_pa.obs[PERTURBATION_COL] = adata_pa.obs[PERTURBATION_COL].astype(str)
+
+print("Loaded VIPER protein activity AnnData:")
+print(adata_pa)
+
+obs_presence = pd.Series(
+    {
+        column: column in adata_pa.obs.columns
+        for column in [
+            "dataset",
+            "timepoint",
+            "cellranger_id",
+            "barcode",
+            "legacy_assignment_status",
+            "legacy_assigned_feature_name",
+            "legacy_silenced_gene",
+            "perturbation_assignment_class",
+            "total_counts",
+            "n_genes_by_counts",
+            "pct_counts_mt",
+        ]
+    },
+    name="present",
+)
+
+display(obs_presence.to_frame())
+
+cell_counts = (
+    adata_pa.obs
+    .groupby([TIMEPOINT_COL, PERTURBATION_COL], observed=True)
+    .size()
+    .rename("n_cells")
+    .reset_index()
+    .sort_values([TIMEPOINT_COL, "n_cells"], ascending=[True, False])
+)
+
+cell_counts_path = SUMMARY_DIR / "HT29_TReK_notebook06_activity_cell_counts.tsv"
+cell_counts.to_csv(cell_counts_path, sep="\t", index=False)
+
+print("Saved:", cell_counts_path)
+display(cell_counts.head(40))
+
+if ASSIGNMENT_CLASS_COL in adata_pa.obs.columns:
+    assignment_counts = (
+        adata_pa.obs
+        .groupby([TIMEPOINT_COL, ASSIGNMENT_CLASS_COL], observed=True)
+        .size()
+        .rename("n_cells")
+        .reset_index()
+        .sort_values([TIMEPOINT_COL, "n_cells"], ascending=[True, False])
+    )
+    display(assignment_counts)"""
+    ),
+    code(
+        r"""def activity_matrix_as_array(adata_activity: ad.AnnData) -> np.ndarray:
+    X = adata_activity.X
+    if sparse.issparse(X):
+        X = X.toarray()
+    X = np.asarray(X)
+    if not np.issubdtype(X.dtype, np.floating):
+        X = X.astype(float)
+    return X
+
+
+activity_matrix = activity_matrix_as_array(adata_pa)
+if activity_matrix.dtype == np.float64:
+    activity_matrix = activity_matrix.astype(np.float32, copy=False)
+
+regulator_to_idx = {
+    regulator: idx
+    for idx, regulator in enumerate(adata_pa.var_names.astype(str))
+}
+
+print("Activity matrix shape:", activity_matrix.shape)
+print("Activity matrix dtype:", activity_matrix.dtype)
+print("Regulators available:", len(regulator_to_idx))
+
+finite_fraction = float(np.isfinite(activity_matrix).mean())
+print("Finite value fraction:", finite_fraction)
+
+if finite_fraction < 1.0:
+    raise ValueError("Activity matrix contains non-finite values. Inspect notebook 05 outputs before continuing.")"""
+    ),
+    markdown(
+        """## 5. Self-inactivation after silencing
+
+The manuscript uses VIPER to ask whether a network can detect inactivation of a TR in cells where that same TR was silenced. Here we run a notebook-5-native version of that idea.
+
+If non-targeting controls are present, they are used as the background. Otherwise the background is all other perturbations from the same timepoint.
+"""
+    ),
+    code(
+        r"""def sample_background(values: np.ndarray, max_cells: int | None) -> np.ndarray:
+    values = np.asarray(values)
+    if max_cells is None or values.shape[0] <= max_cells:
+        return values
+    selected = rng.choice(values.shape[0], size=max_cells, replace=False)
+    return values[selected]
+
+
+def choose_baseline_mask(
+    obs: pd.DataFrame,
+    timepoint: str,
+    perturbation: str,
+    min_cells: int,
+) -> tuple[pd.Series, str]:
+    same_timepoint = obs[TIMEPOINT_COL].astype(str) == str(timepoint)
+    controls = same_timepoint & obs[PERTURBATION_COL].isin(CONTROL_LABEL_CANDIDATES)
+
+    if BASELINE_MODE == "controls_if_present_else_all_other" and int(controls.sum()) >= min_cells:
+        return controls, "controls"
+
+    all_other = same_timepoint & (obs[PERTURBATION_COL].astype(str) != str(perturbation))
+    return all_other, "same_timepoint_all_other"
+
+
+obs = adata_pa.obs[[TIMEPOINT_COL, PERTURBATION_COL]].copy()
+obs[TIMEPOINT_COL] = obs[TIMEPOINT_COL].astype(str)
+obs[PERTURBATION_COL] = obs[PERTURBATION_COL].astype(str)
+
+valid_perturbation_mask = ~obs[PERTURBATION_COL].isin(EXCLUDE_PERTURBATION_LABELS)
+valid_perturbation_positions = np.flatnonzero(valid_perturbation_mask.to_numpy())
+
+self_records = []
+
+for (timepoint, perturbation), local_group_index in obs.loc[valid_perturbation_mask].groupby(
+    [TIMEPOINT_COL, PERTURBATION_COL],
+    observed=True,
+).indices.items():
+    perturbation = str(perturbation)
+    timepoint = str(timepoint)
+    group_index = valid_perturbation_positions[np.asarray(local_group_index)]
+
+    if perturbation not in regulator_to_idx:
+        continue
+    if len(group_index) < MIN_CELLS_PER_PERTURBATION:
+        continue
+
+    regulator_idx = regulator_to_idx[perturbation]
+    group_values = activity_matrix[group_index, regulator_idx]
+
+    baseline_mask, baseline_label = choose_baseline_mask(
+        obs=obs,
+        timepoint=timepoint,
+        perturbation=perturbation,
+        min_cells=MIN_CELLS_PER_PERTURBATION,
+    )
+    baseline_index = np.flatnonzero(baseline_mask.to_numpy())
+
+    if baseline_index.shape[0] < MIN_CELLS_PER_PERTURBATION:
+        continue
+
+    baseline_values_full = activity_matrix[baseline_index, regulator_idx]
+    baseline_values = sample_background(
+        baseline_values_full,
+        max_cells=MAX_BASELINE_CELLS_FOR_TEST,
+    )
+
+    baseline_mean = float(np.mean(baseline_values_full))
+    baseline_sd = float(np.std(baseline_values_full, ddof=1))
+    mean_activity = float(np.mean(group_values))
+    median_activity = float(np.median(group_values))
+    delta = mean_activity - baseline_mean
+    zscore = delta / baseline_sd if baseline_sd > 0 else np.nan
+
+    try:
+        p_less = stats.mannwhitneyu(
+            group_values,
+            baseline_values,
+            alternative="less",
+        ).pvalue
+        p_two_sided = stats.mannwhitneyu(
+            group_values,
+            baseline_values,
+            alternative="two-sided",
+        ).pvalue
+    except ValueError:
+        p_less = np.nan
+        p_two_sided = np.nan
+
+    self_records.append(
+        {
+            TIMEPOINT_COL: timepoint,
+            PERTURBATION_COL: perturbation,
+            "regulator": perturbation,
+            "n_cells": len(group_index),
+            "n_baseline_cells": int(baseline_index.shape[0]),
+            "baseline": baseline_label,
+            "mean_self_activity": mean_activity,
+            "median_self_activity": median_activity,
+            "baseline_mean_self_activity": baseline_mean,
+            "baseline_sd_self_activity": baseline_sd,
+            "delta_self_activity": delta,
+            "self_activity_zscore": zscore,
+            "p_inactivation": p_less,
+            "p_two_sided": p_two_sided,
+        }
+    )
+
+self_activity = pd.DataFrame(self_records)
+
+if self_activity.empty:
+    raise ValueError(
+        "No perturbation groups could be matched to VIPER regulators with enough cells. "
+        "Consider lowering MIN_CELLS_PER_PERTURBATION or checking perturbation labels."
+    )
+
+self_activity["p_inactivation_adj"] = np.nan
+self_activity["p_two_sided_adj"] = np.nan
+
+for _, row_index in self_activity.groupby(TIMEPOINT_COL, observed=True).groups.items():
+    pvals = self_activity.loc[row_index, "p_inactivation"].fillna(1.0)
+    self_activity.loc[row_index, "p_inactivation_adj"] = multipletests(
+        pvals,
+        method="fdr_bh",
+    )[1]
+
+    pvals_two = self_activity.loc[row_index, "p_two_sided"].fillna(1.0)
+    self_activity.loc[row_index, "p_two_sided_adj"] = multipletests(
+        pvals_two,
+        method="fdr_bh",
+    )[1]
+
+self_activity["significant_self_inactivation"] = (
+    (self_activity["self_activity_zscore"] < 0)
+    & (self_activity["p_inactivation_adj"] <= SELF_INACTIVATION_FDR)
+)
+
+self_activity = self_activity.sort_values(
+    [TIMEPOINT_COL, "self_activity_zscore", "p_inactivation_adj"],
+    ascending=[True, True, True],
+).reset_index(drop=True)
+
+self_activity_path = TABLE_DIR / "HT29_TReK_self_inactivation_viper_activity.tsv"
+self_activity.to_csv(self_activity_path, sep="\t", index=False)
+
+print("Saved:", self_activity_path)
+display(self_activity.head(30))"""
+    ),
+    code(
+        r"""self_summary = (
+    self_activity
+    .groupby(TIMEPOINT_COL, observed=True)
+    .agg(
+        n_regulators_tested=("regulator", "nunique"),
+        n_significant_self_inactivated=("significant_self_inactivation", "sum"),
+        median_self_activity_zscore=("self_activity_zscore", "median"),
+    )
+    .reset_index()
+)
+
+self_summary["fraction_significant_self_inactivated"] = (
+    self_summary["n_significant_self_inactivated"]
+    / self_summary["n_regulators_tested"]
+)
+
+self_summary_path = SUMMARY_DIR / "HT29_TReK_self_inactivation_summary.tsv"
+self_summary.to_csv(self_summary_path, sep="\t", index=False)
+
+print("Saved:", self_summary_path)
+display(self_summary)
+
+fig, ax = plt.subplots(figsize=(6, 4))
+sns.barplot(
+    data=self_summary,
+    x=TIMEPOINT_COL,
+    y="fraction_significant_self_inactivated",
+    color="#4C78A8",
+    ax=ax,
+)
+ax.set_xlabel("Timepoint")
+ax.set_ylabel("Fraction self-inactivated")
+ax.set_ylim(0, max(0.05, min(1.0, self_summary["fraction_significant_self_inactivated"].max() * 1.25)))
+ax.set_title("VIPER self-inactivation after TR silencing")
+
+for patch, (_, row) in zip(ax.patches, self_summary.iterrows(), strict=False):
+    ax.text(
+        patch.get_x() + patch.get_width() / 2,
+        patch.get_height(),
+        f"{int(row['n_significant_self_inactivated'])}/{int(row['n_regulators_tested'])}",
+        ha="center",
+        va="bottom",
+        fontsize=10,
+    )
+
+plt.tight_layout()
+save_current_figure("self_inactivation_fraction_by_timepoint")
+plt.show()"""
+    ),
+    code(
+        r"""fig, ax = plt.subplots(figsize=(8, 5))
+plot_df = self_activity.copy()
+plot_df["neg_log10_fdr"] = -np.log10(plot_df["p_inactivation_adj"].clip(lower=1e-300))
+
+sns.scatterplot(
+    data=plot_df,
+    x="n_cells",
+    y="self_activity_zscore",
+    hue=TIMEPOINT_COL,
+    size="neg_log10_fdr",
+    sizes=(25, 180),
+    alpha=0.8,
+    ax=ax,
+)
+
+ax.axhline(0, color="black", linewidth=1, linestyle="--")
+ax.set_xscale("log")
+ax.set_xlabel("Cells in perturbation group")
+ax.set_ylabel("Self-activity z-score vs background")
+ax.set_title("Self-inactivation strength and perturbation coverage")
+
+label_df = (
+    self_activity
+    .sort_values("self_activity_zscore")
+    .groupby(TIMEPOINT_COL, observed=True)
+    .head(8)
+)
+
+for _, row in label_df.iterrows():
+    ax.text(
+        row["n_cells"],
+        row["self_activity_zscore"],
+        row["regulator"],
+        fontsize=8,
+        ha="left",
+        va="center",
+    )
+
+plt.tight_layout()
+save_current_figure("self_activity_zscore_by_coverage")
+plt.show()"""
+    ),
+    markdown(
+        """## 6. Load or compute perturbation-level mean activity
+
+Notebook 5 writes a compact mean activity matrix with rows representing `timepoint` x `legacy_silenced_gene` groups and columns representing VIPER regulators. That is the most convenient starting point for manuscript-style activity-regulating network exploration.
+"""
+    ),
+    code(
+        r"""def parse_group_label(label: object) -> dict[str, str]:
+    parsed = {}
+    for chunk in str(label).split("|"):
+        if "=" not in chunk:
+            continue
+        key, value = chunk.split("=", 1)
+        parsed[key] = value
+    return parsed
+
+
+def compute_group_mean_activity_from_anndata(
+    adata_activity: ad.AnnData,
+    matrix: np.ndarray,
+    min_cells: int,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    group_obs = adata_activity.obs[[TIMEPOINT_COL, PERTURBATION_COL]].astype(str).copy()
+    valid = ~group_obs[PERTURBATION_COL].isin(EXCLUDE_PERTURBATION_LABELS)
+    group_obs = group_obs.loc[valid].copy()
+    valid_positions = np.flatnonzero(valid.to_numpy())
+
+    records = []
+    mean_rows = []
+
+    grouped = group_obs.groupby([TIMEPOINT_COL, PERTURBATION_COL], observed=True).indices
+    for group_key, local_positions in grouped.items():
+        if not isinstance(group_key, tuple):
+            group_key = (group_key,)
+        timepoint, perturbation = [str(value) for value in group_key]
+        global_positions = valid_positions[np.asarray(local_positions)]
+
+        if global_positions.shape[0] < min_cells:
+            continue
+
+        group_label = f"{TIMEPOINT_COL}={timepoint}|{PERTURBATION_COL}={perturbation}"
+        mean_values = matrix[global_positions, :].mean(axis=0)
+        mean_rows.append(pd.Series(mean_values, index=adata_activity.var_names.astype(str), name=group_label))
+        records.append(
+            {
+                TIMEPOINT_COL: timepoint,
+                PERTURBATION_COL: perturbation,
+                "group_label": group_label,
+                "n_cells": int(global_positions.shape[0]),
+            }
+        )
+
+    if not mean_rows:
+        raise ValueError("No group means could be computed with the current MIN_CELLS_PER_PERTURBATION.")
+
+    return pd.concat(mean_rows, axis=1).T, pd.DataFrame(records)
+
+
+if GROUP_MEAN_ACTIVITY_PATH.is_file():
+    group_mean_activity = pd.read_csv(
+        GROUP_MEAN_ACTIVITY_PATH,
+        sep="\t",
+        index_col=0,
+    )
+    group_mean_metadata = pd.DataFrame(
+        [parse_group_label(label) for label in group_mean_activity.index],
+        index=group_mean_activity.index,
+    )
+    group_mean_metadata.insert(0, "group_label", group_mean_activity.index.astype(str))
+
+    if GROUP_SIZE_PATH.is_file():
+        group_sizes = pd.read_csv(GROUP_SIZE_PATH, sep="\t")
+        if "group_label" in group_sizes.columns:
+            group_mean_metadata = group_mean_metadata.merge(
+                group_sizes,
+                how="left",
+                on="group_label",
+                suffixes=("", "_from_group_size_table"),
+            ).set_index("group_label", drop=False)
+else:
+    print("Notebook 5 group-mean activity table not found. Computing it from the single-cell activity object.")
+    group_mean_activity, group_mean_metadata = compute_group_mean_activity_from_anndata(
+        adata_activity=adata_pa,
+        matrix=activity_matrix,
+        min_cells=MIN_CELLS_PER_PERTURBATION,
+    )
+
+group_mean_metadata = group_mean_metadata.copy()
+group_mean_metadata.index = group_mean_activity.index
+
+for column in [TIMEPOINT_COL, PERTURBATION_COL]:
+    if column not in group_mean_metadata.columns:
+        raise ValueError(
+            f"Could not recover {column!r} from group mean activity row labels. "
+            "Inspect GROUP_MEAN_ACTIVITY_PATH or use the single-cell fallback."
+        )
+    group_mean_metadata[column] = group_mean_metadata[column].astype(str)
+
+if "n_cells" not in group_mean_metadata.columns:
+    group_mean_metadata = group_mean_metadata.merge(
+        cell_counts,
+        how="left",
+        on=[TIMEPOINT_COL, PERTURBATION_COL],
+    ).set_index(group_mean_activity.index)
+
+group_mean_activity = group_mean_activity.astype(float)
+
+group_mean_metadata_path = SUMMARY_DIR / "HT29_TReK_group_mean_activity_metadata_notebook06.tsv"
+group_mean_metadata.to_csv(group_mean_metadata_path, sep="\t", index=False)
+
+print("Group mean activity shape:", group_mean_activity.shape)
+print("Saved:", group_mean_metadata_path)
+display(group_mean_metadata.head(20))
+display(group_mean_activity.iloc[:5, :10])"""
+    ),
+    code(
+        r"""def standardize_group_mean_by_timepoint(
+    mean_activity: pd.DataFrame,
+    metadata: pd.DataFrame,
+) -> pd.DataFrame:
+    z_parts = []
+
+    for timepoint, labels in metadata.groupby(TIMEPOINT_COL, observed=True).groups.items():
+        block = mean_activity.loc[labels].copy()
+        center = block.mean(axis=0)
+        scale = block.std(axis=0, ddof=1).replace(0, np.nan)
+        z_block = (block - center).divide(scale, axis=1).fillna(0.0)
+        z_parts.append(z_block)
+
+    return pd.concat(z_parts, axis=0).loc[mean_activity.index]
+
+
+group_mean_z = standardize_group_mean_by_timepoint(
+    mean_activity=group_mean_activity,
+    metadata=group_mean_metadata,
+)
+
+group_mean_z_path = PLOT_DATA_DIR / "HT29_TReK_group_mean_viper_activity_timepoint_zscore.tsv.gz"
+group_mean_z.to_csv(group_mean_z_path, sep="\t", compression="gzip")
+
+print("Saved:", group_mean_z_path)
+display(group_mean_z.iloc[:5, :10])"""
+    ),
+    markdown(
+        """## 7. Activity-regulating edge table
+
+For a lightweight ARN-like view, treat each perturbation as a source regulator and each VIPER activity column as a target regulator. The edge score is the perturbation group's mean activity, standardized against other perturbation groups from the same timepoint.
+"""
+    ),
+    code(
+        r"""effect_z_long = (
+    group_mean_z
+    .rename_axis("group_label")
+    .stack()
+    .rename("activity_zscore")
+    .reset_index()
+    .rename(columns={"level_1": "target_regulator"})
+)
+
+effect_mean_long = (
+    group_mean_activity
+    .rename_axis("group_label")
+    .stack()
+    .rename("mean_activity")
+    .reset_index()
+    .rename(columns={"level_1": "target_regulator"})
+)
+
+effect_table = effect_z_long.merge(
+    effect_mean_long,
+    on=["group_label", "target_regulator"],
+    how="left",
+)
+
+effect_table = effect_table.merge(
+    group_mean_metadata[[TIMEPOINT_COL, PERTURBATION_COL, "n_cells"]].reset_index(drop=True).assign(
+        group_label=group_mean_metadata.index.astype(str).to_numpy()
+    ),
+    on="group_label",
+    how="left",
+)
+
+effect_table = effect_table.rename(columns={PERTURBATION_COL: "source_perturbation"})
+effect_table["edge_mode"] = np.where(effect_table["activity_zscore"] >= 0, "activation", "repression")
+effect_table["is_self_edge"] = effect_table["source_perturbation"].astype(str) == effect_table["target_regulator"].astype(str)
+effect_table["abs_activity_zscore"] = effect_table["activity_zscore"].abs()
+
+edge_table = (
+    effect_table
+    .loc[effect_table["abs_activity_zscore"] >= ACTIVITY_EDGE_Z_THRESHOLD]
+    .sort_values([TIMEPOINT_COL, "abs_activity_zscore"], ascending=[True, False])
+    .reset_index(drop=True)
+)
+
+edge_table_path = TABLE_DIR / "HT29_TReK_exploratory_activity_regulating_edges.tsv"
+edge_table.to_csv(edge_table_path, sep="\t", index=False)
+
+top_edge_path = TABLE_DIR / f"HT29_TReK_top{N_TOP_EDGES_PER_TIMEPOINT}_activity_edges_by_timepoint.tsv"
+top_edges = (
+    edge_table
+    .groupby(TIMEPOINT_COL, observed=True)
+    .head(N_TOP_EDGES_PER_TIMEPOINT)
+    .reset_index(drop=True)
+)
+top_edges.to_csv(top_edge_path, sep="\t", index=False)
+
+print("All effect table rows:", effect_table.shape[0])
+print("Edges passing threshold:", edge_table.shape[0])
+print("Saved:", edge_table_path)
+print("Saved:", top_edge_path)
+display(top_edges.head(80))"""
+    ),
+    code(
+        r"""edge_summary = (
+    edge_table
+    .groupby([TIMEPOINT_COL, "edge_mode"], observed=True)
+    .agg(
+        n_edges=("target_regulator", "size"),
+        n_source_perturbations=("source_perturbation", "nunique"),
+        n_target_regulators=("target_regulator", "nunique"),
+    )
+    .reset_index()
+)
+
+edge_summary_path = SUMMARY_DIR / "HT29_TReK_activity_edge_summary.tsv"
+edge_summary.to_csv(edge_summary_path, sep="\t", index=False)
+
+print("Saved:", edge_summary_path)
+display(edge_summary)
+
+fig, ax = plt.subplots(figsize=(7, 4))
+sns.barplot(
+    data=edge_summary,
+    x=TIMEPOINT_COL,
+    y="n_edges",
+    hue="edge_mode",
+    palette={"activation": "#D62728", "repression": "#1F77B4"},
+    ax=ax,
+)
+ax.set_xlabel("Timepoint")
+ax.set_ylabel(f"Edges with abs(z) >= {ACTIVITY_EDGE_Z_THRESHOLD}")
+ax.set_title("Exploratory activity-regulating edges")
+plt.tight_layout()
+save_current_figure("activity_edge_counts_by_timepoint")
+plt.show()"""
+    ),
+    markdown(
+        """## 8. Wnt/TGF/MYC and E2F module heatmaps
+"""
+    ),
+    code(
+        r"""def plot_focus_heatmap(
+    focus_name: str,
+    focus_genes: list[str],
+    figure_stem: str,
+) -> pd.DataFrame:
+    available_columns = [gene for gene in focus_genes if gene in group_mean_z.columns]
+    available_rows = group_mean_metadata[PERTURBATION_COL].isin(focus_genes)
+
+    if not available_columns or not bool(available_rows.any()):
+        print(f"Skipping {focus_name}: no matching rows or columns.")
+        return pd.DataFrame()
+
+    plot_data = group_mean_z.loc[available_rows, available_columns].copy()
+    plot_metadata = group_mean_metadata.loc[plot_data.index].copy()
+
+    row_labels = (
+        plot_metadata[TIMEPOINT_COL].astype(str)
+        + " | "
+        + plot_metadata[PERTURBATION_COL].astype(str)
+        + " (n="
+        + plot_metadata["n_cells"].fillna(0).astype(int).astype(str)
+        + ")"
+    )
+    plot_data.index = row_labels
+
+    height = max(4, min(12, 0.35 * plot_data.shape[0] + 1.5))
+    width = max(6, min(14, 0.55 * plot_data.shape[1] + 3))
+
+    fig, ax = plt.subplots(figsize=(width, height))
+    sns.heatmap(
+        plot_data,
+        cmap="vlag",
+        center=0,
+        linewidths=0.25,
+        linecolor="white",
+        cbar_kws={"label": "Mean activity z-score within timepoint"},
+        ax=ax,
+    )
+    ax.set_xlabel("VIPER activity regulator")
+    ax.set_ylabel("Silenced gene group")
+    ax.set_title(f"{focus_name}: perturbation-to-activity effects")
+    plt.tight_layout()
+    save_current_figure(figure_stem)
+    plt.show()
+
+    return plot_data
+
+
+wnt_tgf_myc_heatmap = plot_focus_heatmap(
+    focus_name="Wnt/TGF/MYC module",
+    focus_genes=WNT_TGF_MYC_GENES,
+    figure_stem="wnt_tgf_myc_activity_heatmap",
+)
+
+e2f_heatmap = plot_focus_heatmap(
+    focus_name="E2F and cell-cycle module",
+    focus_genes=E2F_CELL_CYCLE_GENES,
+    figure_stem="e2f_cell_cycle_activity_heatmap",
+)"""
+    ),
+    code(
+        r"""focus_edge_table = edge_table.loc[
+    edge_table["source_perturbation"].isin(FOCUS_GENES)
+    & edge_table["target_regulator"].isin(FOCUS_GENES)
+].copy()
+
+focus_edge_path = TABLE_DIR / "HT29_TReK_focus_module_activity_edges.tsv"
+focus_edge_table.to_csv(focus_edge_path, sep="\t", index=False)
+
+print("Saved:", focus_edge_path)
+display(focus_edge_table.head(100))
+
+try:
+    import networkx as nx
+
+    if focus_edge_table.empty:
+        print("No focus-module edges passed the threshold.")
+    else:
+        for timepoint, timepoint_edges in focus_edge_table.groupby(TIMEPOINT_COL, observed=True):
+            graph = nx.DiGraph()
+            for gene in sorted(set(timepoint_edges["source_perturbation"]) | set(timepoint_edges["target_regulator"])):
+                graph.add_node(gene)
+
+            for _, row in timepoint_edges.iterrows():
+                graph.add_edge(
+                    row["source_perturbation"],
+                    row["target_regulator"],
+                    weight=float(row["abs_activity_zscore"]),
+                    mode=row["edge_mode"],
+                )
+
+            pos = nx.spring_layout(graph, seed=RANDOM_SEED, k=0.9)
+            edge_colors = [
+                "#D62728" if graph.edges[edge]["mode"] == "activation" else "#1F77B4"
+                for edge in graph.edges
+            ]
+            edge_widths = [
+                max(1.0, min(6.0, graph.edges[edge]["weight"]))
+                for edge in graph.edges
+            ]
+
+            fig, ax = plt.subplots(figsize=(8, 6))
+            nx.draw_networkx_nodes(
+                graph,
+                pos,
+                node_color="#F2F2F2",
+                edgecolors="#333333",
+                linewidths=1.0,
+                node_size=900,
+                ax=ax,
+            )
+            nx.draw_networkx_labels(graph, pos, font_size=9, ax=ax)
+            nx.draw_networkx_edges(
+                graph,
+                pos,
+                edge_color=edge_colors,
+                width=edge_widths,
+                arrows=True,
+                arrowsize=14,
+                connectionstyle="arc3,rad=0.08",
+                ax=ax,
+            )
+            ax.set_title(f"Focus-module activity edges, {timepoint}")
+            ax.axis("off")
+            plt.tight_layout()
+            save_current_figure(f"focus_module_activity_network_{sanitize_label(timepoint)}")
+            plt.show()
+except ImportError:
+    print("networkx is not installed; skipping focus network plot.")"""
+    ),
+    markdown(
+        """## 9. MYC, MAX, and upstream activity modulators
+
+The manuscript uses MAX/MYC and Wnt/TGF examples to reason about upstream modulators and module behavior. This section ranks perturbations by their effect on selected activity regulators.
+"""
+    ),
+    code(
+        r"""def top_modulators_for_target(
+    target_regulator: str,
+    n: int = 20,
+) -> pd.DataFrame:
+    target_df = effect_table.loc[
+        effect_table["target_regulator"].astype(str) == target_regulator
+    ].copy()
+
+    if target_df.empty:
+        print(f"Target regulator {target_regulator!r} is not present in effect_table.")
+        return pd.DataFrame()
+
+    target_df = target_df.sort_values(
+        [TIMEPOINT_COL, "abs_activity_zscore"],
+        ascending=[True, False],
+    )
+    return target_df.groupby(TIMEPOINT_COL, observed=True).head(n).reset_index(drop=True)
+
+
+target_modulator_tables = []
+for target in ["MYC", "MAX", "CTNNB1", "TCF7L2", "E2F7", "MYBL2"]:
+    if target in group_mean_z.columns:
+        table = top_modulators_for_target(target, n=20)
+        table.insert(0, "queried_target", target)
+        target_modulator_tables.append(table)
+
+if target_modulator_tables:
+    target_modulators = pd.concat(target_modulator_tables, axis=0, ignore_index=True)
+else:
+    target_modulators = pd.DataFrame()
+
+target_modulator_path = TABLE_DIR / "HT29_TReK_top_activity_modulators_for_focus_targets.tsv"
+target_modulators.to_csv(target_modulator_path, sep="\t", index=False)
+
+print("Saved:", target_modulator_path)
+display(target_modulators.head(120))"""
+    ),
+    code(
+        r"""if not target_modulators.empty:
+    plot_targets = [target for target in ["MYC", "MAX", "CTNNB1", "TCF7L2", "E2F7", "MYBL2"] if target in target_modulators["queried_target"].unique()]
+    plot_data = target_modulators.loc[target_modulators["queried_target"].isin(plot_targets)].copy()
+    plot_data = plot_data.loc[plot_data["source_perturbation"].isin(FOCUS_GENES) | (plot_data["abs_activity_zscore"] >= ACTIVITY_EDGE_Z_THRESHOLD)]
+
+    if not plot_data.empty:
+        fig, ax = plt.subplots(figsize=(10, max(4, 0.25 * plot_data.shape[0])))
+        plot_data["label"] = (
+            plot_data[TIMEPOINT_COL].astype(str)
+            + " | "
+            + plot_data["source_perturbation"].astype(str)
+            + " -> "
+            + plot_data["queried_target"].astype(str)
+        )
+        plot_data = plot_data.sort_values("activity_zscore")
+
+        colors = np.where(plot_data["activity_zscore"] >= 0, "#D62728", "#1F77B4")
+        ax.barh(plot_data["label"], plot_data["activity_zscore"], color=colors)
+        ax.axvline(0, color="black", linewidth=1)
+        ax.set_xlabel("Activity z-score within timepoint")
+        ax.set_ylabel("")
+        ax.set_title("Focus-target activity modulators")
+        plt.tight_layout()
+        save_current_figure("focus_target_activity_modulators")
+        plt.show()"""
+    ),
+    markdown(
+        """## 10. Timepoint sign flips and mode-inversion candidates
+
+The manuscript highlights cases where perturbation effects can change direction over time, including E2F7-associated behavior. This section screens for source-to-target activity effects that reverse sign between the early and late timepoints.
+"""
+    ),
+    code(
+        r"""available_timepoints = sorted(effect_table[TIMEPOINT_COL].dropna().astype(str).unique())
+print("Available timepoints:", available_timepoints)
+
+early_timepoint = EARLY_TIMEPOINT if EARLY_TIMEPOINT in available_timepoints else available_timepoints[0]
+late_timepoint = LATE_TIMEPOINT if LATE_TIMEPOINT in available_timepoints else available_timepoints[-1]
+
+if early_timepoint == late_timepoint:
+    raise ValueError("Need at least two timepoints for sign-flip analysis.")
+
+effect_wide = (
+    effect_table
+    .pivot_table(
+        index=["source_perturbation", "target_regulator"],
+        columns=TIMEPOINT_COL,
+        values="activity_zscore",
+        aggfunc="mean",
+    )
+)
+
+sign_flip_table = effect_wide.dropna(subset=[early_timepoint, late_timepoint]).copy()
+sign_flip_table["early_timepoint"] = early_timepoint
+sign_flip_table["late_timepoint"] = late_timepoint
+sign_flip_table["early_activity_zscore"] = sign_flip_table[early_timepoint]
+sign_flip_table["late_activity_zscore"] = sign_flip_table[late_timepoint]
+sign_flip_table["early_abs_activity_zscore"] = sign_flip_table["early_activity_zscore"].abs()
+sign_flip_table["late_abs_activity_zscore"] = sign_flip_table["late_activity_zscore"].abs()
+sign_flip_table["sign_flip"] = (
+    np.sign(sign_flip_table["early_activity_zscore"])
+    * np.sign(sign_flip_table["late_activity_zscore"])
+    < 0
+)
+sign_flip_table["passes_threshold_both_timepoints"] = (
+    (sign_flip_table["early_abs_activity_zscore"] >= ACTIVITY_EDGE_Z_THRESHOLD)
+    & (sign_flip_table["late_abs_activity_zscore"] >= ACTIVITY_EDGE_Z_THRESHOLD)
+)
+
+sign_flip_table = (
+    sign_flip_table
+    .reset_index()
+    .loc[lambda frame: frame["sign_flip"] & frame["passes_threshold_both_timepoints"]]
+    .assign(
+        minimum_abs_activity_zscore=lambda frame: frame[
+            ["early_abs_activity_zscore", "late_abs_activity_zscore"]
+        ].min(axis=1),
+        is_self_edge=lambda frame: frame["source_perturbation"].astype(str) == frame["target_regulator"].astype(str),
+    )
+    .sort_values("minimum_abs_activity_zscore", ascending=False)
+    .reset_index(drop=True)
+)
+
+sign_flip_path = TABLE_DIR / "HT29_TReK_timepoint_sign_flip_activity_edges.tsv"
+sign_flip_table.to_csv(sign_flip_path, sep="\t", index=False)
+
+print("Early timepoint:", early_timepoint)
+print("Late timepoint:", late_timepoint)
+print("Sign-flip edges passing threshold:", sign_flip_table.shape[0])
+print("Saved:", sign_flip_path)
+display(sign_flip_table.head(80))
+
+focus_flips = sign_flip_table.loc[
+    sign_flip_table["source_perturbation"].isin(FOCUS_GENES)
+    | sign_flip_table["target_regulator"].isin(FOCUS_GENES)
+].copy()
+
+display(focus_flips.head(80))"""
+    ),
+    code(
+        r"""scatter_df = (
+    effect_wide
+    .dropna(subset=[early_timepoint, late_timepoint])
+    .reset_index()
+    .rename(columns={early_timepoint: "early_activity_zscore", late_timepoint: "late_activity_zscore"})
+)
+
+scatter_df["is_focus_pair"] = (
+    scatter_df["source_perturbation"].isin(FOCUS_GENES)
+    | scatter_df["target_regulator"].isin(FOCUS_GENES)
+)
+scatter_df["is_sign_flip"] = (
+    np.sign(scatter_df["early_activity_zscore"])
+    * np.sign(scatter_df["late_activity_zscore"])
+    < 0
+)
+scatter_df["abs_max"] = scatter_df[["early_activity_zscore", "late_activity_zscore"]].abs().max(axis=1)
+
+plot_scatter = pd.concat(
+    [
+        scatter_df.loc[~scatter_df["is_focus_pair"]].sample(
+            n=min(20_000, int((~scatter_df["is_focus_pair"]).sum())),
+            random_state=RANDOM_SEED,
+        ),
+        scatter_df.loc[scatter_df["is_focus_pair"]],
+    ],
+    axis=0,
+)
+
+fig, ax = plt.subplots(figsize=(7, 7))
+sns.scatterplot(
+    data=plot_scatter,
+    x="early_activity_zscore",
+    y="late_activity_zscore",
+    hue="is_focus_pair",
+    style="is_sign_flip",
+    alpha=0.45,
+    s=25,
+    ax=ax,
+)
+limit = float(np.nanmax(np.abs(plot_scatter[["early_activity_zscore", "late_activity_zscore"]].to_numpy())))
+limit = max(3.0, min(limit, 10.0))
+ax.axhline(0, color="black", linewidth=1)
+ax.axvline(0, color="black", linewidth=1)
+ax.plot([-limit, limit], [-limit, limit], color="#555555", linestyle="--", linewidth=1)
+ax.set_xlim(-limit, limit)
+ax.set_ylim(-limit, limit)
+ax.set_xlabel(f"{early_timepoint} activity z-score")
+ax.set_ylabel(f"{late_timepoint} activity z-score")
+ax.set_title("Perturbation-to-activity effects across timepoints")
+
+label_df = (
+    scatter_df
+    .loc[scatter_df["is_focus_pair"] & scatter_df["is_sign_flip"]]
+    .sort_values("abs_max", ascending=False)
+    .head(20)
+)
+for _, row in label_df.iterrows():
+    ax.text(
+        row["early_activity_zscore"],
+        row["late_activity_zscore"],
+        f"{row['source_perturbation']}->{row['target_regulator']}",
+        fontsize=8,
+    )
+
+plt.tight_layout()
+save_current_figure("activity_effect_timepoint_sign_flip_scatter")
+plt.show()"""
+    ),
+    markdown(
+        """## 11. Downsampled saturation of selected self-activity effects
+
+This mirrors the spirit of Figure S6: for selected perturbations, repeatedly downsample cells and recompute the self-activity effect. The plotted mean z-score is easier to compare across sample sizes than Stouffer's combined z-score, but both are saved.
+"""
+    ),
+    code(
+        r"""def select_saturation_candidates(self_activity_table: pd.DataFrame) -> pd.DataFrame:
+    max_requested_cells = max(SATURATION_CELL_STEPS)
+    candidates = self_activity_table.loc[
+        self_activity_table["n_cells"] >= min(max_requested_cells, self_activity_table["n_cells"].max())
+    ].copy()
+
+    focus_candidates = candidates.loc[
+        candidates[PERTURBATION_COL].isin(SATURATION_FOCUS_GENES)
+    ].copy()
+
+    strongest_candidates = (
+        candidates
+        .sort_values("self_activity_zscore")
+        .head(MAX_SATURATION_PERTURBATIONS)
+    )
+
+    selected = pd.concat([focus_candidates, strongest_candidates], axis=0)
+    selected = (
+        selected
+        .drop_duplicates(subset=[TIMEPOINT_COL, PERTURBATION_COL])
+        .sort_values([TIMEPOINT_COL, "self_activity_zscore"])
+        .head(MAX_SATURATION_PERTURBATIONS)
+        .reset_index(drop=True)
+    )
+    return selected
+
+
+saturation_candidates = select_saturation_candidates(self_activity)
+display(saturation_candidates[[TIMEPOINT_COL, PERTURBATION_COL, "n_cells", "self_activity_zscore", "p_inactivation_adj"]])
+
+saturation_records = []
+
+for _, candidate in saturation_candidates.iterrows():
+    timepoint = str(candidate[TIMEPOINT_COL])
+    perturbation = str(candidate[PERTURBATION_COL])
+    if perturbation not in regulator_to_idx:
+        continue
+
+    regulator_idx = regulator_to_idx[perturbation]
+    group_mask = (
+        (obs[TIMEPOINT_COL].astype(str) == timepoint)
+        & (obs[PERTURBATION_COL].astype(str) == perturbation)
+    )
+    group_index = np.flatnonzero(group_mask.to_numpy())
+
+    baseline_mask, baseline_label = choose_baseline_mask(
+        obs=obs,
+        timepoint=timepoint,
+        perturbation=perturbation,
+        min_cells=MIN_CELLS_PER_PERTURBATION,
+    )
+    baseline_index = np.flatnonzero(baseline_mask.to_numpy())
+    baseline_values = activity_matrix[baseline_index, regulator_idx]
+    baseline_mean = float(np.mean(baseline_values))
+    baseline_sd = float(np.std(baseline_values, ddof=1))
+    if baseline_sd <= 0:
+        continue
+
+    group_values = activity_matrix[group_index, regulator_idx]
+    individual_z = (group_values - baseline_mean) / baseline_sd
+
+    for n_cells in SATURATION_CELL_STEPS:
+        if n_cells > individual_z.shape[0]:
+            continue
+        replicate_mean_zscores = []
+        replicate_stouffer_zscores = []
+
+        for replicate in range(SATURATION_REPLICATES):
+            selected_index = rng.choice(individual_z.shape[0], size=n_cells, replace=False)
+            sampled_z = individual_z[selected_index]
+            replicate_mean_zscores.append(float(np.mean(sampled_z)))
+            replicate_stouffer_zscores.append(float(np.sum(sampled_z) / np.sqrt(n_cells)))
+
+        saturation_records.append(
+            {
+                TIMEPOINT_COL: timepoint,
+                PERTURBATION_COL: perturbation,
+                "regulator": perturbation,
+                "baseline": baseline_label,
+                "n_available_cells": int(individual_z.shape[0]),
+                "n_sampled_cells": int(n_cells),
+                "n_replicates": SATURATION_REPLICATES,
+                "median_mean_zscore": float(np.median(replicate_mean_zscores)),
+                "q25_mean_zscore": float(np.quantile(replicate_mean_zscores, 0.25)),
+                "q75_mean_zscore": float(np.quantile(replicate_mean_zscores, 0.75)),
+                "median_stouffer_zscore": float(np.median(replicate_stouffer_zscores)),
+                "q25_stouffer_zscore": float(np.quantile(replicate_stouffer_zscores, 0.25)),
+                "q75_stouffer_zscore": float(np.quantile(replicate_stouffer_zscores, 0.75)),
+            }
+        )
+
+saturation_summary = pd.DataFrame(saturation_records)
+saturation_path = TABLE_DIR / "HT29_TReK_self_activity_saturation_downsampling.tsv"
+saturation_summary.to_csv(saturation_path, sep="\t", index=False)
+
+print("Saved:", saturation_path)
+display(saturation_summary.head(80))"""
+    ),
+    code(
+        r"""if saturation_summary.empty:
+    print("No saturation results to plot. Lower MAX_SATURATION_PERTURBATIONS or cell-step requirements.")
+else:
+    plot_data = saturation_summary.copy()
+    plot_data["label"] = plot_data[TIMEPOINT_COL].astype(str) + " | " + plot_data[PERTURBATION_COL].astype(str)
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+    sns.lineplot(
+        data=plot_data,
+        x="n_sampled_cells",
+        y="median_mean_zscore",
+        hue="label",
+        marker="o",
+        ax=ax,
+    )
+
+    for label, group in plot_data.groupby("label", observed=True):
+        ax.fill_between(
+            group["n_sampled_cells"],
+            group["q25_mean_zscore"],
+            group["q75_mean_zscore"],
+            alpha=0.12,
+        )
+
+    ax.axhline(0, color="black", linewidth=1, linestyle="--")
+    ax.set_xlabel("Downsampled cells")
+    ax.set_ylabel("Median mean self-activity z-score")
+    ax.set_title("Saturation of selected self-activity effects")
+    ax.legend(title="Perturbation", bbox_to_anchor=(1.02, 1), loc="upper left")
+    plt.tight_layout()
+    save_current_figure("self_activity_saturation_downsampling")
+    plt.show()"""
+    ),
+    markdown(
+        """## 12. Export a compact run manifest
+"""
+    ),
+    code(
+        r"""run_manifest = pd.Series(
+    {
+        "activity_h5ad_path": str(ACTIVITY_H5AD_PATH),
+        "group_mean_activity_path": str(GROUP_MEAN_ACTIVITY_PATH),
+        "n_cells": adata_pa.n_obs,
+        "n_regulators": adata_pa.n_vars,
+        "n_self_inactivation_tests": self_activity.shape[0],
+        "n_activity_edges": edge_table.shape[0],
+        "activity_edge_z_threshold": ACTIVITY_EDGE_Z_THRESHOLD,
+        "n_timepoint_sign_flips": sign_flip_table.shape[0],
+        "n_saturation_rows": saturation_summary.shape[0],
+        "baseline_mode": BASELINE_MODE,
+        "min_cells_per_perturbation": MIN_CELLS_PER_PERTURBATION,
+    },
+    name="value",
+)
+
+manifest_path = SUMMARY_DIR / "HT29_TReK_notebook06_run_manifest.tsv"
+run_manifest.to_frame().to_csv(manifest_path, sep="\t")
+
+print("Saved:", manifest_path)
+display(run_manifest.to_frame())"""
+    ),
+    markdown(
+        """## 13. Session info
+"""
+    ),
+    code(
+        r"""try:
+    import session_info
+
+    session_info.show()
+except ImportError:
+    print("session_info is not installed.")"""
+    ),
+]
+
+
+notebook = {
+    "cells": cells,
+    "metadata": {
+        "kernelspec": {
+            "display_name": "Python (ht29_trek)",
+            "language": "python",
+            "name": "ht29_trek",
+        },
+        "language_info": {
+            "codemirror_mode": {"name": "ipython", "version": 3},
+            "file_extension": ".py",
+            "mimetype": "text/x-python",
+            "name": "python",
+            "nbconvert_exporter": "python",
+            "pygments_lexer": "ipython3",
+            "version": "3.11",
+        },
+    },
+    "nbformat": 4,
+    "nbformat_minor": 5,
+}
+
+
+def main() -> None:
+    NOTEBOOK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    NOTEBOOK_PATH.write_text(json.dumps(notebook, indent=1) + "\n")
+    print(f"Wrote {NOTEBOOK_PATH}")
+
+
+if __name__ == "__main__":
+    main()

@@ -89,6 +89,13 @@ For single-cell VIPER protein activity inference from the selected
 analysis/notebooks/05_ht29_trek_viper_activity_inference.ipynb
 ```
 
+For manuscript-inspired downstream exploration of the notebook-05 VIPER
+protein activity objects, open:
+
+```bash
+analysis/notebooks/06_ht29_trek_manuscript_viper_activity_playground.ipynb
+```
+
 For a quick non-notebook inventory on the cluster:
 
 ```bash

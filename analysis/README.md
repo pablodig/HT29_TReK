@@ -20,6 +20,7 @@ analysis/notebooks/02_ht29_trek_metacell_generation_pyviper.ipynb
 analysis/notebooks/03_ht29_trek_aracne3_network_inputs.ipynb
 analysis/notebooks/04_ht29_trek_viper_interactome_generation.ipynb
 analysis/notebooks/05_ht29_trek_viper_activity_inference.ipynb
+analysis/notebooks/06_ht29_trek_manuscript_viper_activity_playground.ipynb
 ```
 
 The first notebook follows the same pattern as the CRC atlas exploration
@@ -80,6 +81,22 @@ Its small notebook figures are saved under:
 
 ```bash
 analysis/results/05_single_cell_viper_activity_inference/
+```
+
+The sixth notebook starts from the notebook-05 VIPER protein activity AnnData
+and group-mean activity table to recreate and extend manuscript-style analyses:
+self-inactivation of silenced regulators, exploratory activity-regulating
+edges, Wnt/TGF/MYC and E2F module heatmaps, timepoint sign flips, and
+downsampled saturation checks. It writes large downstream tables under:
+
+```bash
+/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/06_manuscript_viper_activity_playground/
+```
+
+Its small notebook figures are saved under:
+
+```bash
+analysis/results/06_manuscript_viper_activity_playground/
 ```
 
 ## Quick Inventory
