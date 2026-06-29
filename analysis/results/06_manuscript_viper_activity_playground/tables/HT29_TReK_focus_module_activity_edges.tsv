@@ -1,0 +1,2 @@
+group_label	target_regulator	activity_zscore	mean_activity	timepoint	source_perturbation	n_cells	edge_mode	is_self_edge	abs_activity_zscore
+timepoint=1d|legacy_silenced_gene=SOX9	E2F4	-2.704937226099028	0.8190150990070307	1d	SOX9	80	repression	False	2.704937226099028
