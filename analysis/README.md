@@ -87,13 +87,9 @@ The sixth notebook starts from the notebook-05 VIPER protein activity AnnData
 and group-mean activity table to recreate and extend manuscript-style analyses:
 self-inactivation of silenced regulators, exploratory activity-regulating
 edges, Wnt/TGF/MYC and E2F module heatmaps, timepoint sign flips, and
-downsampled saturation checks. It writes large downstream tables under:
-
-```bash
-/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/06_manuscript_viper_activity_playground/
-```
-
-Its small notebook figures are saved under:
+downsampled saturation checks. It reads notebook-05 matrices from the selected
+downstream data root, but writes its reviewable summaries, tables, plot data,
+and figures under the project repo:
 
 ```bash
 analysis/results/06_manuscript_viper_activity_playground/

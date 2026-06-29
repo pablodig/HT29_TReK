@@ -42,10 +42,14 @@ This notebook recreates lightweight, notebook-5-native versions of those analyse
 6. Run a small saturation analysis to see how stable selected activity effects are as cells are downsampled.
 
 These analyses are intentionally exploratory. Notebook 5 currently uses gene-level perturbation cells, so scrambled controls may not be present. When controls are absent, this notebook uses same-timepoint, all-other perturbations as the background.
+
+Notebook-5 activity matrices remain large and are read from the cluster data directory. Notebook-6 summaries, tables, plot-data extracts, and figures are written into the project repository under `analysis/results/06_manuscript_viper_activity_playground/` so they are easy to sync and review with the rest of the analysis outputs.
 """
     ),
     markdown(
         """## 1. Setup
+
+This section loads the scientific Python stack and the small helper functions shared with notebook 5. The most important check is that `REPO_ROOT` resolves to the project checkout, because all notebook-6 report outputs are written relative to that project root.
 """
     ),
     code(
@@ -107,6 +111,8 @@ print("Scripts directory:", SCRIPTS_DIR)"""
     ),
     markdown(
         """## 2. Paths and analysis settings
+
+Inputs are read from notebook 5 in the dataset data tree, while all notebook-6 reports are saved in the project tree. Adjust the thresholds here before rerunning if you want a stricter or looser exploratory screen: lower `MIN_CELLS_PER_PERTURBATION` recovers more manuscript-focus perturbations but increases noise, and lower `ACTIVITY_EDGE_Z_THRESHOLD` produces denser activity-edge tables.
 """
     ),
     code(
@@ -123,17 +129,11 @@ ACTIVITY_H5AD_PATH = NOTEBOOK05_MATRIX_DIR / "HT29_TReK_single_cell_viper_activi
 GROUP_MEAN_ACTIVITY_PATH = NOTEBOOK05_MATRIX_DIR / "HT29_TReK_group_mean_viper_activity_by_timepoint_target.tsv.gz"
 GROUP_SIZE_PATH = NOTEBOOK05_SUMMARY_DIR / "HT29_TReK_group_mean_viper_activity_group_sizes.tsv"
 
-OUT_DIR = DATA_ROOT / "analysis" / "06_manuscript_viper_activity_playground"
+OUT_DIR = PROJECT_ROOT / "analysis" / "results" / "06_manuscript_viper_activity_playground"
 SUMMARY_DIR = OUT_DIR / "summary"
 TABLE_DIR = OUT_DIR / "tables"
 PLOT_DATA_DIR = OUT_DIR / "plot_data"
-
-FIGURE_OUTDIR = (
-    PROJECT_ROOT
-    / "analysis"
-    / "results"
-    / "06_manuscript_viper_activity_playground"
-)
+FIGURE_OUTDIR = OUT_DIR
 
 for directory in [
     OUT_DIR,
@@ -250,6 +250,8 @@ The manuscript analyses that are most directly accessible from notebook 5 output
 - Figure S6: saturation of VIPER-measured activity as more cells are sampled.
 
 The full paper also reconstructs integrated GRN/TRN/ARN networks from GLM and ARACNe components. This notebook focuses on the downstream protein-activity layer available from notebook 5.
+
+Use this table as an orientation guide: it links each notebook section to the closest manuscript figure family and records which notebook-5 artifact is being reused. It is not a claim that each panel is reproduced exactly; rather, it documents the nearest analysis analogue available from the current VIPER objects.
 """
     ),
     code(
@@ -290,6 +292,8 @@ print("Saved:", manuscript_map_path)"""
     ),
     markdown(
         """## 4. Load notebook 5 VIPER activity object
+
+This section loads the single-cell VIPER activity AnnData and checks that the expected perturbation metadata are present. The cell-count table is a first QC readout: groups with very low coverage are less stable, while unusually large special groups such as controls or multi-guide cells should be interpreted according to the filtering choices used upstream.
 """
     ),
     code(
@@ -395,6 +399,8 @@ if finite_fraction < 1.0:
 The manuscript uses VIPER to ask whether a network can detect inactivation of a TR in cells where that same TR was silenced. Here we run a notebook-5-native version of that idea.
 
 If non-targeting controls are present, they are used as the background. Otherwise the background is all other perturbations from the same timepoint.
+
+Interpretation: negative self-activity z-scores mean the silenced regulator has lower inferred activity than the selected background. The FDR-adjusted one-sided p-value is the main evidence column. A strong manuscript-like validation signal would show many regulators with negative z-scores and significant adjusted p-values; a flat distribution around zero suggests either weak knockdown/activity coupling, an unsuitable background, insufficient coverage, or that the current interactome/activity object is not capturing self-inactivation well.
 """
     ),
     code(
@@ -642,6 +648,8 @@ plt.show()"""
         """## 6. Load or compute perturbation-level mean activity
 
 Notebook 5 writes a compact mean activity matrix with rows representing `timepoint` x `legacy_silenced_gene` groups and columns representing VIPER regulators. That is the most convenient starting point for manuscript-style activity-regulating network exploration.
+
+Interpretation: each row is the average activity profile of cells assigned to one silenced gene at one timepoint. Groups below `MIN_CELLS_PER_RANK_GROUP` in notebook 5 may be absent from the saved mean table, so missing rows often reflect coverage rather than biology. The timepoint z-score table centers each regulator within a timepoint, making perturbation effects comparable across regulators but not equivalent to a formal differential-activity test.
 """
     ),
     code(
@@ -785,6 +793,8 @@ display(group_mean_z.iloc[:5, :10])"""
         """## 7. Activity-regulating edge table
 
 For a lightweight ARN-like view, treat each perturbation as a source regulator and each VIPER activity column as a target regulator. The edge score is the perturbation group's mean activity, standardized against other perturbation groups from the same timepoint.
+
+Interpretation: positive z-scores are labeled activation-like and negative z-scores repression-like. These are exploratory perturbation-to-activity associations, not finalized ARN edges: high-degree source perturbations may reflect broad cell-state changes, technical effects, or pathway-level shifts. Use the edge-count plot to assess whether one timepoint or mode dominates, and inspect top source perturbations before treating individual edges as mechanistic.
 """
     ),
     code(
@@ -886,6 +896,10 @@ plt.show()"""
     ),
     markdown(
         """## 8. Wnt/TGF/MYC and E2F module heatmaps
+
+These heatmaps focus on the manuscript's MYC/Wnt/TGF and E2F examples. Rows are perturbation groups and columns are VIPER activity regulators; colors show the perturbation group's within-timepoint activity z-score for each regulator. Red indicates higher activity than other same-timepoint perturbations and blue indicates lower activity.
+
+Interpretation: coherent rows or columns can suggest module-level regulation, but sparse rows usually mean key perturbations did not pass the cell-count threshold. The small network plot only includes focus-module edges above the global activity-edge threshold, so an empty or sparse network is a thresholded result rather than proof that the module has no weaker structure.
 """
     ),
     code(
@@ -1023,6 +1037,8 @@ except ImportError:
         """## 9. MYC, MAX, and upstream activity modulators
 
 The manuscript uses MAX/MYC and Wnt/TGF examples to reason about upstream modulators and module behavior. This section ranks perturbations by their effect on selected activity regulators.
+
+Interpretation: for each queried target regulator, the table lists perturbations with the largest absolute activity z-scores. Bars to the right indicate higher target activity and bars to the left indicate lower target activity relative to other perturbations in the same timepoint. Treat these as candidate modulators to triage, especially when the same source perturbation affects many targets or when the mean activity is shifted by a small but low-variance regulator.
 """
     ),
     code(
@@ -1094,6 +1110,8 @@ display(target_modulators.head(120))"""
         """## 10. Timepoint sign flips and mode-inversion candidates
 
 The manuscript highlights cases where perturbation effects can change direction over time, including E2F7-associated behavior. This section screens for source-to-target activity effects that reverse sign between the early and late timepoints.
+
+Interpretation: a sign flip requires the same source-target pair to pass the activity threshold in both timepoints but with opposite signs. These are useful candidates for delayed feedback or mode inversion, but they can also arise when one timepoint is driven by a high-degree source perturbation. The scatter plot shows whether focus pairs sit in the sign-flip quadrants and whether their effects are extreme relative to the full perturbation-to-activity background.
 """
     ),
     code(
@@ -1237,6 +1255,8 @@ plt.show()"""
         """## 11. Downsampled saturation of selected self-activity effects
 
 This mirrors the spirit of Figure S6: for selected perturbations, repeatedly downsample cells and recompute the self-activity effect. The plotted mean z-score is easier to compare across sample sizes than Stouffer's combined z-score, but both are saved.
+
+Interpretation: stable curves that move away from zero as cell count increases suggest a reproducible activity effect. Curves that remain near zero or bounce around indicate that the self-activity signal is weak relative to background variance. Wide ribbons at low cell counts are expected; the behavior at the largest downsampled sizes is the more useful diagnostic.
 """
     ),
     code(
@@ -1374,6 +1394,8 @@ else:
     ),
     markdown(
         """## 12. Export a compact run manifest
+
+This final summary records the key inputs, thresholds, and row counts from the run. It is useful for comparing reruns after changing paths, baselines, cell-count thresholds, or activity-edge cutoffs.
 """
     ),
     code(
@@ -1402,6 +1424,8 @@ display(run_manifest.to_frame())"""
     ),
     markdown(
         """## 13. Session info
+
+The session-info output records package versions for reproducibility. It is mostly diagnostic; biological interpretation should rely on the saved summary and table outputs above.
 """
     ),
     code(

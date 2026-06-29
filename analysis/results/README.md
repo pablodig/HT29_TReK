@@ -13,6 +13,10 @@ analysis/results/05_single_cell_viper_activity_inference/
 analysis/results/06_manuscript_viper_activity_playground/
 ```
 
+Notebook 06 also writes its compact `summary/`, `tables/`, and `plot_data/`
+subdirectories under its project-local results folder so downstream review files
+sync with the repo.
+
 Large AnnData, metacell, ARACNe3 expression, regulator, network, interactome,
 and protein-activity outputs are written under the selected downstream data
 root on the cluster:
