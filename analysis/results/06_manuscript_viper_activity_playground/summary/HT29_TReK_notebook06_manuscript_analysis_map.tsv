@@ -1,5 +1,7 @@
 manuscript_anchor	question	notebook_6_analysis	notebook_5_inputs
 Figure 2B-D	Do silenced TRs show reduced inferred activity?	Self-inactivation tests from single-cell VIPER activity.	HT29_TReK_single_cell_viper_activity.h5ad
+Figure 2B-D extension	Are targeted transcripts actually reduced in the expression matrix?	Expression-only gene silencing identity diagonal and top/bottom identity matrices.	notebook-1 gene-expression AnnData
+Figure 2B-D extension	Does observed transcript silencing track matched VIPER activity inactivation?	Gene silencing versus VIPER activity identity-diagonal analysis.	HT29_TReK_single_cell_viper_activity.h5ad plus notebook-1 gene-expression AnnData
 Figure 3C-E	Which perturbations alter activity of Wnt/TGF/MYC regulators?	Module heatmaps and focus network from perturbation mean activity.	group mean activity by timepoint and target
 Figure 4, S8, S9	Which regulators show feedback-like or timepoint-inverted effects?	Timepoint sign-flip screen and focused E2F7/MYC summaries.	group mean activity by timepoint and target
 Figure S6	How stable are selected activity effects as cell counts vary?	Downsampled self-activity saturation curves.	single-cell VIPER activity AnnData

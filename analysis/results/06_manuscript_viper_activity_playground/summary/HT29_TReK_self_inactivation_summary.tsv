@@ -1,3 +1,3 @@
 timepoint	n_regulators_tested	n_significant_self_inactivated	median_self_activity_zscore	fraction_significant_self_inactivated
-1d	899	0	0.0010689310396127557	0.0
-4d	870	0	0.0037379765232321803	0.0
+1d	899	0	-0.005163189603948786	0.0
+4d	870	0	0.005646413490105194	0.0
