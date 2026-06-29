@@ -1,0 +1,3 @@
+timepoint	raw_cells	qc_cells	pct_cells_retained	median_umi_qc	median_genes_qc	median_pct_mt_qc
+1d	86596	82347	95.09330685020093	40459.0	7089.0	7.282522
+4d	68469	65973	96.35455461595758	50974.0	7545.0	7.6983175
