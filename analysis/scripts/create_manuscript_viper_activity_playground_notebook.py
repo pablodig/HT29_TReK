@@ -36,11 +36,12 @@ This notebook recreates lightweight, notebook-5-native versions of those analyse
 
 1. Load the notebook-5 VIPER activity AnnData and perturbation-level mean activity table.
 2. Quantify self-inactivation: does silencing a regulator lower its own inferred VIPER activity?
-3. Compare targeted transcript silencing with matched VIPER activity inactivation along the gene identity diagonal.
-4. Summarize manuscript-style activity-regulating edges from perturbation-level activity profiles.
-5. Revisit Wnt/TGF/MYC, MAX/MYC, and E2F7 examples in protein-activity space.
-6. Identify timepoint sign flips as candidate feedback or mode-inversion events.
-7. Run a small saturation analysis to see how stable selected activity effects are as cells are downsampled.
+3. Check expression-only silencing identity matrices for the strongest and weakest targeted transcript knockdowns.
+4. Compare targeted transcript silencing with matched VIPER activity inactivation along the gene identity diagonal.
+5. Summarize manuscript-style activity-regulating edges from perturbation-level activity profiles.
+6. Revisit Wnt/TGF/MYC, MAX/MYC, and E2F7 examples in protein-activity space.
+7. Identify timepoint sign flips as candidate feedback or mode-inversion events.
+8. Run a small saturation analysis to see how stable selected activity effects are as cells are downsampled.
 
 These analyses are intentionally exploratory. When same-timepoint control cells are present, this notebook uses them as the background. When controls are absent or below the minimum cell threshold, it falls back to same-timepoint, all-other perturbations.
 
@@ -145,6 +146,7 @@ Important settings:
 
 - `BASELINE_MODE` controls whether self-inactivation uses control cells when present or falls back to all other same-timepoint perturbations.
 - `MIN_CELLS_PER_PERTURBATION` controls the minimum single-cell group size for self-inactivation tests.
+- `GENE_EXPRESSION_IDENTITY_TOP_N` controls how many strongest and weakest expression knockdowns per timepoint are plotted in the expression-only identity matrices.
 - `GENE_ACTIVITY_IDENTITY_MIN_CELLS` controls the minimum group size for the paired gene-expression versus VIPER-activity identity analysis.
 - `ACTIVITY_EDGE_Z_THRESHOLD` controls how extreme a perturbation-to-activity z-score must be before it is called an exploratory edge.
 - `FOCUS_GENES` controls which Wnt/TGF/MYC and E2F regulators are highlighted in the manuscript-inspired sections.
@@ -220,6 +222,9 @@ BASELINE_MODE = "controls_if_present_else_all_other"
 MIN_CELLS_PER_PERTURBATION = 30
 MAX_BASELINE_CELLS_FOR_TEST = 5_000
 SELF_INACTIVATION_FDR = 0.05
+GENE_EXPRESSION_IDENTITY_MIN_CELLS = 30
+GENE_EXPRESSION_IDENTITY_TOP_N = 100
+GENE_EXPRESSION_IDENTITY_FDR = 0.05
 GENE_ACTIVITY_IDENTITY_MIN_CELLS = 30
 GENE_ACTIVITY_IDENTITY_TOP_N = 50
 EXPRESSION_NORMALIZE_TARGET_SUM = 10_000
@@ -315,6 +320,12 @@ The saved map is useful when comparing reruns because it records what each noteb
             "question": "Do silenced TRs show reduced inferred activity?",
             "notebook_6_analysis": "Self-inactivation tests from single-cell VIPER activity.",
             "notebook_5_inputs": "HT29_TReK_single_cell_viper_activity.h5ad",
+        },
+        {
+            "manuscript_anchor": "Figure 2B-D extension",
+            "question": "Are targeted transcripts actually reduced in the expression matrix?",
+            "notebook_6_analysis": "Expression-only gene silencing identity diagonal and top/bottom identity matrices.",
+            "notebook_5_inputs": "notebook-1 gene-expression AnnData",
         },
         {
             "manuscript_anchor": "Figure 2B-D extension",
@@ -743,9 +754,13 @@ save_current_figure("self_activity_zscore_by_coverage")
 plt.show()"""
     ),
     markdown(
-        """## 6. Gene silencing versus VIPER activity identity matrix
+        """## 6. Gene expression and VIPER activity identity matrices
 
-The self-inactivation section asks whether the inferred VIPER activity of the targeted regulator is lower after that regulator is silenced. This section adds the paired transcript-level check you proposed: for each perturbation gene that is also present as a VIPER regulator, it measures both the targeted gene expression and the matched VIPER activity in the same single cells.
+The self-inactivation section asks whether the inferred VIPER activity of the targeted regulator is lower after that regulator is silenced. This section adds two identity-matrix checks.
+
+First, it checks gene expression alone: for each perturbation gene found in the expression matrix, it measures whether the targeted transcript itself is reduced. This is the direct knockdown QC. The full diagonal table is saved for all testable genes, and the plotted expression matrices focus on the top `GENE_EXPRESSION_IDENTITY_TOP_N` strongest and bottom `GENE_EXPRESSION_IDENTITY_TOP_N` weakest knockdowns per timepoint so the figure remains readable.
+
+Second, it runs the paired transcript-versus-VIPER check: for each perturbation gene that is also present as a VIPER regulator, it measures both targeted gene expression and matched VIPER activity in the same single cells.
 
 The two measurements are on different scales, so both are normalized in the same way before comparison. Within each timepoint, the perturbation group is compared to the selected background from `choose_baseline_mask`: controls when enough same-timepoint controls exist, otherwise all other same-timepoint perturbations. The expression effect and the VIPER activity effect are each converted to a baseline-relative z-score:
 
@@ -756,19 +771,24 @@ The signs are then flipped for easier interpretation:
 - `expression_silencing_zscore` is positive when the targeted transcript is lower in the silenced group.
 - `viper_activity_inactivation_zscore` is positive when the matched VIPER activity is lower in the silenced group.
 
-This creates the diagonal of a gene-silencing-by-VIPER-activity identity matrix: row gene = silenced gene, column gene = measured VIPER regulator, and the retained diagonal entry is where those two genes are identical.
+For expression-only matrices, rows are silenced genes and columns are measured genes. Values are sign-flipped expression z-scores, so positive values mean the measured gene is lower after the row perturbation. The diagonal is the direct targeted transcript knockdown check. For the paired VIPER table, the retained diagonal entry is where the silenced gene and the measured VIPER regulator are identical.
 
 Analysis performed:
 
 1. Load the notebook-1 gene-expression AnnData and align it to the notebook-5 VIPER activity cells.
-2. For each perturbation whose silenced gene exists in both the expression matrix and the VIPER regulator set, extract the targeted transcript and the matched VIPER activity.
-3. Normalize expression with per-cell library-size scaling to `EXPRESSION_NORMALIZE_TARGET_SUM` followed by `log1p`.
-4. Convert the expression and VIPER effects to same-timepoint, baseline-relative z-scores.
-5. Flip both signs so that positive values mean stronger transcript silencing and stronger VIPER activity inactivation.
-6. Save the diagonal pair table, a correlation summary, and sparse diagonal identity matrices for expression and VIPER activity.
+2. Normalize expression with per-cell library-size scaling to `EXPRESSION_NORMALIZE_TARGET_SUM` followed by `log1p`.
+3. Build an expression-only diagonal table for every testable silenced gene found in the expression matrix.
+4. Select the top and bottom knockdowns per timepoint and build expression-response identity matrices across those selected genes.
+5. For each perturbation whose silenced gene exists in both the expression matrix and the VIPER regulator set, extract the targeted transcript and the matched VIPER activity.
+6. Convert the expression and VIPER effects to same-timepoint, baseline-relative z-scores.
+7. Flip both signs so that positive values mean stronger transcript silencing and stronger VIPER activity inactivation.
+8. Save the expression-only outputs, the paired VIPER diagonal table, a correlation summary, and sparse diagonal identity matrices for expression and VIPER activity.
 
 How to interpret the outputs:
 
+- In the expression-only identity matrix, a strong positive diagonal means the targeted transcript is reduced as expected.
+- A weak, zero, or negative diagonal means the target transcript is not clearly knocked down under the current baseline.
+- Off-diagonal values show broader expression consequences among the selected genes; they are useful context but are not direct knockdown validation.
 - Upper-right points in the scatter are the cleanest identity signal: the transcript is reduced and the inferred protein activity is also reduced.
 - Lower-right points suggest successful transcript knockdown without matched VIPER activity inactivation.
 - Upper-left points suggest apparent VIPER activity inactivation without strong observed transcript silencing; these may reflect indirect regulation, timing, noisy transcript measurement, or guide/assignment issues.
@@ -872,6 +892,290 @@ def effect_zscore(group_values: np.ndarray, baseline_values: np.ndarray) -> tupl
     delta = group_mean - baseline_mean
     zscore = delta / baseline_sd if baseline_sd > 0 else np.nan
     return group_mean, baseline_mean, baseline_sd, zscore
+
+
+def expression_effect_for_group(
+    group_index: np.ndarray,
+    baseline_index: np.ndarray,
+    measured_gene: str,
+    expression_cache: dict[str, np.ndarray] | None = None,
+    compute_p_value: bool = True,
+) -> dict[str, float]:
+    if expression_cache is not None:
+        if measured_gene not in expression_cache:
+            expression_cache[measured_gene] = lognormalized_expression_vector(measured_gene)
+        expression_values = expression_cache[measured_gene]
+    else:
+        expression_values = lognormalized_expression_vector(measured_gene)
+
+    group_expression = expression_values[group_index]
+    baseline_expression_full = expression_values[baseline_index]
+
+    expression_mean, expression_baseline_mean, expression_baseline_sd, expression_effect_zscore = effect_zscore(
+        group_expression,
+        baseline_expression_full,
+    )
+
+    expression_p_lower = np.nan
+    if compute_p_value:
+        baseline_expression = sample_background(
+            baseline_expression_full,
+            max_cells=MAX_BASELINE_CELLS_FOR_TEST,
+        )
+        try:
+            expression_p_lower = stats.mannwhitneyu(
+                group_expression,
+                baseline_expression,
+                alternative="less",
+            ).pvalue
+        except ValueError:
+            expression_p_lower = np.nan
+
+    return {
+        "mean_target_expression_lognorm": expression_mean,
+        "baseline_mean_target_expression_lognorm": expression_baseline_mean,
+        "baseline_sd_target_expression_lognorm": expression_baseline_sd,
+        "expression_effect_zscore": expression_effect_zscore,
+        "expression_silencing_zscore": -expression_effect_zscore,
+        "expression_p_lower": expression_p_lower,
+    }
+
+
+expression_gene_set = set(adata_expr_identity.var_names.astype(str))
+identity_valid_mask = ~identity_obs[PERTURBATION_COL].isin(EXCLUDE_PERTURBATION_LABELS)
+identity_valid_positions = np.flatnonzero(identity_valid_mask.to_numpy())
+
+expression_identity_group_indices: dict[tuple[str, str], np.ndarray] = {}
+expression_identity_baseline_indices: dict[tuple[str, str], np.ndarray] = {}
+expression_identity_records = []
+
+for (timepoint, perturbation), local_group_index in identity_obs.loc[identity_valid_mask].groupby(
+    [TIMEPOINT_COL, PERTURBATION_COL],
+    observed=True,
+).indices.items():
+    timepoint = str(timepoint)
+    perturbation = str(perturbation)
+    group_index = identity_valid_positions[np.asarray(local_group_index)]
+
+    if len(group_index) < GENE_EXPRESSION_IDENTITY_MIN_CELLS:
+        continue
+    if perturbation not in expression_gene_set:
+        continue
+
+    baseline_mask, baseline_label = choose_baseline_mask(
+        obs=identity_obs,
+        timepoint=timepoint,
+        perturbation=perturbation,
+        min_cells=GENE_EXPRESSION_IDENTITY_MIN_CELLS,
+    )
+    baseline_index = np.flatnonzero(baseline_mask.to_numpy())
+
+    if baseline_index.shape[0] < GENE_EXPRESSION_IDENTITY_MIN_CELLS:
+        continue
+
+    expression_effect = expression_effect_for_group(
+        group_index=group_index,
+        baseline_index=baseline_index,
+        measured_gene=perturbation,
+        expression_cache=None,
+        compute_p_value=True,
+    )
+
+    key = (timepoint, perturbation)
+    expression_identity_group_indices[key] = group_index
+    expression_identity_baseline_indices[key] = baseline_index
+
+    expression_identity_records.append(
+        {
+            TIMEPOINT_COL: timepoint,
+            PERTURBATION_COL: perturbation,
+            "target_gene": perturbation,
+            "n_cells": len(group_index),
+            "n_baseline_cells": int(baseline_index.shape[0]),
+            "baseline": baseline_label,
+            "expression_matrix_source": expression_matrix_source,
+            **expression_effect,
+        }
+    )
+
+expression_identity = pd.DataFrame(expression_identity_records)
+
+if expression_identity.empty:
+    raise ValueError(
+        "No perturbation groups had enough cells and matching target genes for the expression identity analysis."
+    )
+
+expression_identity["expression_p_lower_adj"] = np.nan
+
+for _, row_index in expression_identity.groupby(TIMEPOINT_COL, observed=True).groups.items():
+    expression_pvals = expression_identity.loc[row_index, "expression_p_lower"].fillna(1.0)
+    expression_identity.loc[row_index, "expression_p_lower_adj"] = multipletests(
+        expression_pvals,
+        method="fdr_bh",
+    )[1]
+
+expression_identity["significant_expression_silencing"] = (
+    (expression_identity["expression_silencing_zscore"] > 0)
+    & (expression_identity["expression_p_lower_adj"] <= GENE_EXPRESSION_IDENTITY_FDR)
+)
+
+expression_identity["identity_label"] = (
+    expression_identity[TIMEPOINT_COL].astype(str)
+    + " | "
+    + expression_identity["target_gene"].astype(str)
+)
+
+expression_identity = expression_identity.sort_values(
+    [TIMEPOINT_COL, "expression_silencing_zscore"],
+    ascending=[True, False],
+).reset_index(drop=True)
+
+expression_identity_path = TABLE_DIR / "HT29_TReK_gene_expression_silencing_identity_diagonal.tsv"
+expression_identity.to_csv(expression_identity_path, sep="\t", index=False)
+
+expression_identity_summary = (
+    expression_identity
+    .groupby(TIMEPOINT_COL, observed=True)
+    .agg(
+        n_targets_tested=("target_gene", "nunique"),
+        n_significant_expression_silenced=("significant_expression_silencing", "sum"),
+        median_expression_silencing_zscore=("expression_silencing_zscore", "median"),
+    )
+    .reset_index()
+)
+expression_identity_summary["fraction_significant_expression_silenced"] = (
+    expression_identity_summary["n_significant_expression_silenced"]
+    / expression_identity_summary["n_targets_tested"]
+)
+
+expression_identity_summary_path = SUMMARY_DIR / "HT29_TReK_gene_expression_silencing_identity_summary.tsv"
+expression_identity_summary.to_csv(expression_identity_summary_path, sep="\t", index=False)
+
+print("Saved:", expression_identity_path)
+print("Saved:", expression_identity_summary_path)
+display(expression_identity_summary)
+display(expression_identity.head(40))
+
+selected_expression_identity_parts = []
+for timepoint, group in expression_identity.groupby(TIMEPOINT_COL, observed=True):
+    top_group = group.nlargest(
+        GENE_EXPRESSION_IDENTITY_TOP_N,
+        "expression_silencing_zscore",
+    ).assign(selection_group="top_silenced")
+    bottom_group = group.nsmallest(
+        GENE_EXPRESSION_IDENTITY_TOP_N,
+        "expression_silencing_zscore",
+    ).assign(selection_group="bottom_silenced")
+    selected_expression_identity_parts.append(pd.concat([top_group, bottom_group], ignore_index=True))
+
+selected_expression_identity = (
+    pd.concat(selected_expression_identity_parts, ignore_index=True)
+    .drop_duplicates(subset=[TIMEPOINT_COL, "target_gene"], keep="first")
+    .sort_values([TIMEPOINT_COL, "selection_group", "expression_silencing_zscore"], ascending=[True, False, False])
+    .reset_index(drop=True)
+)
+
+selected_expression_identity_path = TABLE_DIR / "HT29_TReK_gene_expression_silencing_identity_top_bottom_targets.tsv"
+selected_expression_identity.to_csv(selected_expression_identity_path, sep="\t", index=False)
+
+expression_diagonal_heatmap = selected_expression_identity.set_index("identity_label")[
+    ["expression_silencing_zscore"]
+].rename(columns={"expression_silencing_zscore": "Target transcript silencing z-score"})
+
+expression_diagonal_heatmap_path = PLOT_DATA_DIR / "HT29_TReK_gene_expression_silencing_identity_top_bottom_diagonal.tsv"
+expression_diagonal_heatmap.to_csv(expression_diagonal_heatmap_path, sep="\t")
+
+fig_height = max(5, min(24, 0.08 * expression_diagonal_heatmap.shape[0] + 2))
+fig, ax = plt.subplots(figsize=(6, fig_height))
+sns.heatmap(
+    expression_diagonal_heatmap,
+    cmap="vlag",
+    center=0,
+    linewidths=0.1,
+    linecolor="white",
+    yticklabels=expression_diagonal_heatmap.shape[0] <= 120,
+    cbar_kws={"label": "Baseline-relative silencing z-score"},
+    ax=ax,
+)
+ax.set_xlabel("")
+ax.set_ylabel("Timepoint | silenced gene")
+ax.set_title("Expression identity diagonal: top and bottom targeted transcript knockdowns")
+plt.tight_layout()
+save_current_figure("gene_expression_silencing_identity_diagonal_top_bottom")
+plt.show()
+
+selected_expression_matrix_cache: dict[str, np.ndarray] = {}
+expression_identity_matrix_paths = []
+
+for timepoint, selected_group in selected_expression_identity.groupby(TIMEPOINT_COL, observed=True):
+    timepoint_label = sanitize_label(str(timepoint))
+    selected_group = selected_group.sort_values(
+        ["selection_group", "expression_silencing_zscore"],
+        ascending=[False, False],
+    )
+    selected_genes = selected_group["target_gene"].astype(str).drop_duplicates().tolist()
+    row_labels = selected_group["identity_label"].astype(str).tolist()
+    expression_identity_matrix_selected = pd.DataFrame(
+        np.nan,
+        index=row_labels,
+        columns=selected_genes,
+    )
+
+    for _, source_row in selected_group.iterrows():
+        source_gene = str(source_row["target_gene"])
+        key = (str(source_row[TIMEPOINT_COL]), source_gene)
+        group_index = expression_identity_group_indices[key]
+        baseline_index = expression_identity_baseline_indices[key]
+
+        for measured_gene in selected_genes:
+            expression_effect = expression_effect_for_group(
+                group_index=group_index,
+                baseline_index=baseline_index,
+                measured_gene=measured_gene,
+                expression_cache=selected_expression_matrix_cache,
+                compute_p_value=False,
+            )
+            expression_identity_matrix_selected.loc[
+                source_row["identity_label"],
+                measured_gene,
+            ] = expression_effect["expression_silencing_zscore"]
+
+    expression_identity_matrix_path = (
+        PLOT_DATA_DIR
+        / f"HT29_TReK_gene_expression_silencing_identity_matrix_{timepoint_label}_top_bottom.tsv"
+    )
+    expression_identity_matrix_selected.to_csv(expression_identity_matrix_path, sep="\t")
+    expression_identity_matrix_paths.append(expression_identity_matrix_path)
+
+    fig_width = max(8, min(24, 0.08 * expression_identity_matrix_selected.shape[1] + 5))
+    fig_height = max(6, min(24, 0.06 * expression_identity_matrix_selected.shape[0] + 4))
+    fig, ax = plt.subplots(figsize=(fig_width, fig_height))
+    sns.heatmap(
+        expression_identity_matrix_selected.astype(float),
+        cmap="vlag",
+        center=0,
+        xticklabels=expression_identity_matrix_selected.shape[1] <= 60,
+        yticklabels=expression_identity_matrix_selected.shape[0] <= 80,
+        cbar_kws={"label": "Measured gene silencing z-score"},
+        ax=ax,
+    )
+    ax.set_xlabel("Measured expression gene")
+    ax.set_ylabel("Silenced gene")
+    ax.set_title(
+        f"Expression identity matrix, {timepoint}: "
+        f"top/bottom {GENE_EXPRESSION_IDENTITY_TOP_N} target knockdowns"
+    )
+    plt.tight_layout()
+    save_current_figure(f"gene_expression_silencing_identity_matrix_{timepoint_label}_top_bottom")
+    plt.show()
+
+print("Saved:", selected_expression_identity_path)
+print("Saved:", expression_diagonal_heatmap_path)
+print("Saved expression identity matrices:")
+for path in expression_identity_matrix_paths:
+    print(" -", path)
+
+selected_expression_matrix_cache.clear()
 
 
 expression_gene_set = set(adata_expr_identity.var_names.astype(str))
@@ -2101,6 +2405,11 @@ How to interpret it:
         "n_cells": adata_pa.n_obs,
         "n_regulators": adata_pa.n_vars,
         "n_self_inactivation_tests": self_activity.shape[0],
+        "n_gene_expression_identity_targets": expression_identity.shape[0],
+        "n_gene_expression_identity_targets_significant": int(
+            expression_identity["significant_expression_silencing"].sum()
+        ),
+        "gene_expression_identity_top_n": GENE_EXPRESSION_IDENTITY_TOP_N,
         "n_gene_silencing_viper_identity_pairs": identity_diagonal.shape[0],
         "n_gene_silencing_viper_identity_pairs_both_positive": int(
             (
@@ -2114,6 +2423,7 @@ How to interpret it:
         "n_saturation_rows": saturation_summary.shape[0],
         "baseline_mode": BASELINE_MODE,
         "min_cells_per_perturbation": MIN_CELLS_PER_PERTURBATION,
+        "gene_expression_identity_min_cells": GENE_EXPRESSION_IDENTITY_MIN_CELLS,
         "gene_activity_identity_min_cells": GENE_ACTIVITY_IDENTITY_MIN_CELLS,
         "expression_normalize_target_sum": EXPRESSION_NORMALIZE_TARGET_SUM,
     },
