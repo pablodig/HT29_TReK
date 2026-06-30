@@ -38,7 +38,7 @@ Goal:
 2. Build expression identity matrices for those genes.
 3. Build VIPER protein-activity identity matrices using the exact same genes.
 
-Matrix values are baseline-relative z-scores with the sign flipped so positive values mean lower expression or lower VIPER activity after silencing.
+Matrix values are baseline-relative z-scores, so negative values mean lower expression or lower VIPER activity after silencing.
 """
     ),
     code(
@@ -89,6 +89,7 @@ PERTURBATION_COL = "legacy_silenced_gene"
 TOP_N = 100
 MIN_CELLS = 30
 NORMALIZE_TARGET_SUM = 10_000
+HEATMAP_LABEL_EVERY_N = 4
 
 CONTROL_LABELS = {
     "CONTROL",
@@ -211,12 +212,12 @@ def baseline_indices(timepoint, perturbation):
     return np.flatnonzero(background.to_numpy())
 
 
-def silencing_zscore(values, group_idx, background_idx):
-    # Positive values mean the group is lower than its baseline
+def change_zscore(values, group_idx, background_idx):
+    # Negative values mean the group is lower than its baseline
     group_mean = float(np.mean(values[group_idx]))
     background_mean = float(np.mean(values[background_idx]))
     background_sd = float(np.std(values[background_idx], ddof=1))
-    return -(group_mean - background_mean) / background_sd if background_sd > 0 else np.nan
+    return (group_mean - background_mean) / background_sd if background_sd > 0 else np.nan
 """
     ),
     code(
@@ -229,7 +230,7 @@ valid_obs = obs.loc[
 ]
 
 
-# Score each targeted gene by its own expression knockdown
+# Score each targeted gene by its own expression decrease
 for (timepoint, gene), cell_labels in valid_obs.groupby([TIMEPOINT_COL, PERTURBATION_COL], observed=True).groups.items():
     group_idx = obs.index.get_indexer(cell_labels)
     background_idx = baseline_indices(timepoint, gene)
@@ -237,7 +238,7 @@ for (timepoint, gene), cell_labels in valid_obs.groupby([TIMEPOINT_COL, PERTURBA
     if len(group_idx) < MIN_CELLS or len(background_idx) < MIN_CELLS:
         continue
 
-    diagonal_score = silencing_zscore(expression_vector(gene), group_idx, background_idx)
+    diagonal_score = change_zscore(expression_vector(gene), group_idx, background_idx)
 
     records.append(
         {
@@ -253,7 +254,7 @@ for (timepoint, gene), cell_labels in valid_obs.groupby([TIMEPOINT_COL, PERTURBA
 # Keep the top 100 expression-silenced genes per timepoint
 silencing_diagonal = pd.DataFrame(records).sort_values(
     ["timepoint", "expression_silencing_zscore"],
-    ascending=[True, False],
+    ascending=[True, True],
 )
 
 top_silenced = (
@@ -278,12 +279,12 @@ display(top_silenced)
         background_idx = baseline_indices(timepoint, source_gene)
 
         for measured_gene in genes:
-            expression_matrix.loc[source_gene, measured_gene] = silencing_zscore(
+            expression_matrix.loc[source_gene, measured_gene] = change_zscore(
                 expression_vector(measured_gene),
                 group_idx,
                 background_idx,
             )
-            activity_matrix.loc[source_gene, measured_gene] = silencing_zscore(
+            activity_matrix.loc[source_gene, measured_gene] = change_zscore(
                 activity_vector(measured_gene),
                 group_idx,
                 background_idx,
@@ -301,7 +302,7 @@ def plot_identity_pair(timepoint, expression_matrix, activity_matrix):
     color_limit = np.nanpercentile(np.abs(values), 98)
     color_limit = max(1.0, float(color_limit))
 
-    fig, axes = plt.subplots(1, 2, figsize=(18, 8), constrained_layout=True)
+    fig, axes = plt.subplots(1, 2, figsize=(22, 10), constrained_layout=True)
 
     sns.heatmap(
         expression_matrix,
@@ -309,9 +310,9 @@ def plot_identity_pair(timepoint, expression_matrix, activity_matrix):
         center=0,
         vmin=-color_limit,
         vmax=color_limit,
-        xticklabels=False,
-        yticklabels=False,
-        cbar_kws={"label": "Expression silencing z-score"},
+        xticklabels=HEATMAP_LABEL_EVERY_N,
+        yticklabels=HEATMAP_LABEL_EVERY_N,
+        cbar_kws={"label": "Expression z-score vs baseline"},
         ax=axes[0],
     )
     axes[0].set_title(f"{timepoint} expression identity matrix")
@@ -324,14 +325,18 @@ def plot_identity_pair(timepoint, expression_matrix, activity_matrix):
         center=0,
         vmin=-color_limit,
         vmax=color_limit,
-        xticklabels=False,
-        yticklabels=False,
-        cbar_kws={"label": "VIPER inactivation z-score"},
+        xticklabels=HEATMAP_LABEL_EVERY_N,
+        yticklabels=HEATMAP_LABEL_EVERY_N,
+        cbar_kws={"label": "VIPER activity z-score vs baseline"},
         ax=axes[1],
     )
     axes[1].set_title(f"{timepoint} VIPER activity identity matrix")
     axes[1].set_xlabel("Measured regulator")
     axes[1].set_ylabel("Silenced gene")
+
+    for ax in axes:
+        ax.tick_params(axis="x", labelrotation=90, labelsize=6)
+        ax.tick_params(axis="y", labelrotation=0, labelsize=6)
 
     if SAVE_FIGURES:
         FIGURE_DIR.mkdir(parents=True, exist_ok=True)
@@ -364,7 +369,7 @@ for timepoint, matrices in identity_matrices.items():
                 "timepoint": timepoint,
                 "gene": gene,
                 "expression_silencing_zscore": matrices["expression"].loc[gene, gene],
-                "viper_activity_inactivation_zscore": matrices["viper_activity"].loc[gene, gene],
+                "viper_activity_zscore": matrices["viper_activity"].loc[gene, gene],
             }
         )
 

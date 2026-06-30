@@ -1,11 +1,133 @@
-# HT29 TReK Coding Agenda
+# AGENTS.md
 
-For future analysis code in this repository:
+# HT29 TReK Coding Instructions
 
-- Keep notebooks short, focused, and easy to rerun.
-- Prefer direct, readable AnnData, pandas, numpy, and plotting code.
-- Add clear comments throughout code cells using `# comment` style.
-- Avoid saving extra `.tsv`, `.txt`, or intermediate output files unless they are explicitly requested or genuinely needed.
-- Reuse the same gene set when comparing expression and VIPER protein-activity matrices.
-- Avoid broad error-catching loops, defensive boilerplate, and extra validation unless a real bug or ambiguity requires it.
-- Favor adaptable constants near the top of the notebook over hidden assumptions later in the code.
+This repository supports analysis of the HT29 TReK project: a pooled CRISPRi/CROP-seq perturbational single-cell dataset used to analyze transcriptional-regulator knockdown, gene-expression signatures, VIPER protein activity, and regulatory network structure.
+
+These instructions apply to all future code, notebooks, scripts, and documentation in this repository.
+
+## General coding principles
+
+- Prefer simple, readable code over clever abstractions.
+- Use direct AnnData, pandas, numpy, scipy, scanpy, matplotlib, and seaborn-style logic only when it improves clarity.
+- Keep code modular enough to rerun, but avoid over-engineering.
+- Avoid broad `try/except` blocks, defensive boilerplate, and unnecessary validation unless there is a real ambiguity, known bug, or fragile input.
+- Prefer explicit constants near the top of notebooks or scripts instead of hidden assumptions later in the code.
+- Do not silently change biological thresholds, gene universes, filtering rules, or normalization assumptions.
+
+## Notebook style
+
+- Keep notebooks short, focused, and easy to rerun from top to bottom.
+- Each notebook should answer one main analysis question.
+- Add a markdown section before each major analysis block with:
+  - The purpose of the section.
+  - The expected output.
+  - How to interpret the result.
+- Use clear code comments with `# comment` style, especially where the biological or computational rationale may not be obvious.
+- Avoid long exploratory cells. Split long cells into readable steps.
+- Do not leave unused imports, old exploratory code, or duplicate plotting blocks.
+- When modifying an existing notebook, preserve its overall structure unless the user explicitly requests a refactor.
+
+## Data handling
+
+- Do not commit or generate large raw/intermediate files unless explicitly requested.
+- Avoid saving extra `.tsv`, `.txt`, `.csv`, `.h5ad`, `.rds`, `.pkl`, or intermediate outputs unless they are required for reproducibility or requested by the user.
+- When outputs are saved, use clear names that include the analysis step, timepoint, matrix type, or figure purpose.
+- Never overwrite important processed files without making the change explicit.
+- Prefer reading from existing processed objects when available instead of regenerating expensive upstream outputs.
+
+## AnnData and matrix conventions
+
+- Preserve cell barcodes, gene names, sgRNA assignments, perturbation labels, timepoint labels, and metadata columns.
+- Be explicit about whether a matrix represents:
+  - raw counts
+  - normalized expression
+  - log-normalized expression
+  - pseudobulk expression
+  - VIPER protein activity
+  - regulon/network-derived activity
+- When comparing expression matrices and VIPER protein-activity matrices, reuse the same gene or regulator universe unless the user explicitly requests otherwise.
+- Before intersecting genes/regulators across matrices, report how many features are retained and how many are dropped.
+- Do not mix gene symbols, Ensembl IDs, guide IDs, and regulator names without explicit mapping.
+
+## TReK-specific analysis rules
+
+- Preserve the distinction between the 1d/24h and 4d/96h timepoints.
+- Preserve the distinction between sgRNA-level and target-gene/TR-level analyses.
+- Keep non-targeting/scrambled sgRNAs clearly labeled as controls.
+- When analyzing knockdown efficacy, make clear whether the analysis uses:
+  - individual sgRNAs
+  - the best sgRNA per target
+  - all sgRNAs grouped by target
+  - cells passing unique-sgRNA filters
+- When analyzing perturbation signatures, make clear whether results are single-cell, pseudobulk, or aggregated by sgRNA/TR.
+- For VIPER or regulon-based analyses, make clear which regulon/network is used and whether the output represents inferred protein activity rather than mRNA expression.
+- Do not reinterpret VIPER activity as gene expression.
+
+## Figures and plots
+
+- Save figures only when they are useful deliverables or requested.
+- Use clear filenames such as:
+  - `qc_umi_distribution_by_timepoint.png`
+  - `knockdown_efficiency_by_sgrna.png`
+  - `viper_activity_heatmap_1d_vs_4d.png`
+- Every plot should have informative axis labels, titles, and legends.
+- Avoid overly decorative plots. Prioritize interpretability.
+- When plotting subsets, include the filtering criteria in the markdown text or figure caption.
+
+## Reproducibility
+
+- Set random seeds where sampling, permutation, downsampling, or stochastic embeddings are used.
+- Keep important parameters visible near the top of the notebook or script.
+- Add small sanity checks when they clarify the result, such as matrix dimensions, number of cells, number of genes, number of sgRNAs, and number of targets.
+- Do not add heavy validation frameworks unless requested.
+- Prefer concise printed summaries over writing extra output files.
+
+## Script style
+
+- Scripts should have a clear purpose and minimal command-line arguments.
+- Use descriptive function names.
+- Keep functions short and focused.
+- Add docstrings for non-trivial functions.
+- Avoid changing file paths, environment assumptions, SLURM settings, or resource requests unless explicitly requested.
+- For HPC/SLURM scripts, preserve existing logging, job naming, resource settings, and dependency structure unless the user asks to modify them.
+
+## Package and environment assumptions
+
+- Do not introduce new dependencies unless there is a clear benefit.
+- Prefer standard scientific Python packages already used in the repository.
+- If a new dependency is necessary, document why it is needed and where it should be added.
+- Do not assume internet access on compute nodes.
+- Do not hard-code local absolute paths unless the repository already uses them or the user provides them.
+
+## Git and repository hygiene
+
+- Make minimal, targeted diffs.
+- Do not reformat entire notebooks or scripts unnecessarily.
+- Do not rename files, move folders, or reorganize the repository unless requested.
+- Do not modify raw data, archived data, or external reference files.
+- Do not commit generated large files.
+- Keep README or documentation updates concise and directly tied to code changes.
+
+## When to ask before proceeding
+
+Ask the user before making changes that would:
+
+- Alter biological filtering thresholds.
+- Change the gene/regulator universe used for comparisons.
+- Replace an existing normalization, pseudobulk, or VIPER workflow.
+- Regenerate large processed objects.
+- Add new dependencies.
+- Reorganize directories.
+- Delete or overwrite existing outputs.
+- Modify SLURM resource requests for large jobs.
+
+## Preferred response from Codex
+
+When proposing or making changes, summarize:
+
+1. What was changed.
+2. Why it was changed.
+3. Which files were modified.
+4. How to rerun or test the updated code.
+5. Any assumptions that were preserved or changed.
