@@ -41,6 +41,16 @@ Goal:
 Matrix values are baseline-relative z-scores, so negative values mean lower expression or lower VIPER activity after silencing.
 """
     ),
+    markdown(
+        """## 1. Setup and settings
+
+Purpose: load the Python packages, define input paths, and keep the main analysis parameters visible in one place.
+
+Expected output: this section only defines paths, constants, and focus gene sets used later in the notebook.
+
+How to interpret: changing `TOP_N`, `MIN_CELLS`, or the focus gene lists changes which perturbation groups are shown, but it does not change the sign convention. Negative values always mean lower expression or lower inferred VIPER protein activity after perturbation.
+"""
+    ),
     code(
         r"""# Imports
 from pathlib import Path
@@ -89,7 +99,21 @@ PERTURBATION_COL = "legacy_silenced_gene"
 TOP_N = 100
 MIN_CELLS = 30
 NORMALIZE_TARGET_SUM = 10_000
-HEATMAP_LABEL_EVERY_N = 4
+TOP_MODULATORS_PER_TARGET = 15
+
+WNT_TGF_MYC_GENES = [
+    "MYC",
+    "MAX",
+    "CTNNB1",
+    "TCF7L2",
+    "SMAD2",
+    "SMAD3",
+    "SMAD4",
+    "SOX9",
+    "ID2",
+]
+
+MYC_MAX_TARGETS = ["MYC", "MAX"]
 
 CONTROL_LABELS = {
     "CONTROL",
@@ -121,6 +145,16 @@ SAVE_FIGURES = False
 FIGURE_DIR = PROJECT_ROOT / "analysis" / "results" / "07_viper_protein_activity_gene_silencing_validation"
 """
     ),
+    markdown(
+        """## 2. Load and align expression and VIPER activity
+
+Purpose: load the gene-expression AnnData and VIPER protein-activity AnnData, then restrict both objects to shared cells.
+
+Expected output: printed dimensions for the expression object, activity object, shared cells, and retained gene/regulator universe.
+
+How to interpret: downstream expression and VIPER matrices only use genes present in both feature spaces. This preserves a matched gene/regulator universe for direct visual comparison.
+"""
+    ),
     code(
         r"""# Load expression and VIPER protein activity objects
 adata_expr = ad.read_h5ad(EXPRESSION_H5AD_PATH)
@@ -148,12 +182,26 @@ obs[PERTURBATION_COL] = obs[PERTURBATION_COL].astype(str)
 
 
 # Genes must be present in expression and VIPER activity to compare both matrices
-common_genes = sorted(set(adata_expr.var_names.astype(str)) & set(adata_activity.var_names.astype(str)))
+expression_genes = set(adata_expr.var_names.astype(str))
+activity_genes = set(adata_activity.var_names.astype(str))
+common_genes = sorted(expression_genes & activity_genes)
 
 print("Expression object:", adata_expr)
 print("VIPER activity object:", adata_activity)
 print("Shared cells:", len(shared_cells))
 print("Genes shared between expression and VIPER activity:", len(common_genes))
+print("Expression-only genes not used:", len(expression_genes - set(common_genes)))
+print("Activity-only regulators not used:", len(activity_genes - set(common_genes)))
+"""
+    ),
+    markdown(
+        """## 3. Matrix helpers and baseline convention
+
+Purpose: define compact helper functions for extracting expression/activity vectors, choosing same-timepoint baselines, and calculating perturbation z-scores.
+
+Expected output: no table or plot is produced here; the section prepares reusable functions for the following analyses.
+
+How to interpret: `change_zscore` returns `(perturbation mean - baseline mean) / baseline SD`. Negative values therefore mean reduced expression or reduced VIPER protein activity relative to the selected same-timepoint baseline.
 """
     ),
     code(
@@ -220,6 +268,16 @@ def change_zscore(values, group_idx, background_idx):
     return (group_mean - background_mean) / background_sd if background_sd > 0 else np.nan
 """
     ),
+    markdown(
+        """## 4. Select the top expression-silenced genes
+
+Purpose: find perturbation groups where the targeted transcript itself shows the strongest expression decrease.
+
+Expected output: `top_silenced`, a displayed table containing up to the top 100 expression-decreased genes for each timepoint.
+
+How to interpret: more negative `expression_silencing_zscore` values indicate stronger targeted transcript reduction. These selected genes define the row and column universe for the main identity matrices.
+"""
+    ),
     code(
         r"""# Identify perturbation groups with enough cells and matching expression/activity genes
 records = []
@@ -267,6 +325,16 @@ top_silenced = (
 display(top_silenced)
 """
     ),
+    markdown(
+        """## 5. Top-gene expression and VIPER identity matrices
+
+Purpose: build matched expression and VIPER protein-activity identity matrices for the same top 100 genes at each timepoint.
+
+Expected output: paired heatmaps for `1d` and `4d`, plus a compact diagonal summary. Rows are silenced genes and columns are measured genes/regulators.
+
+How to interpret: the expression heatmap shows mRNA changes, while the VIPER heatmap shows inferred protein-activity changes. Blue means lower than baseline and red means higher than baseline. The diagonal is the direct self-effect for each silenced gene.
+"""
+    ),
     code(
         r"""def identity_matrices_for_timepoint(timepoint, genes):
     # Build expression and VIPER identity matrices with the exact same rows and columns
@@ -301,8 +369,10 @@ def plot_identity_pair(timepoint, expression_matrix, activity_matrix):
     ])
     color_limit = np.nanpercentile(np.abs(values), 98)
     color_limit = max(1.0, float(color_limit))
+    figure_width = max(14, min(40, 0.32 * expression_matrix.shape[1] + 10))
+    figure_height = max(8, min(30, 0.18 * expression_matrix.shape[0] + 5))
 
-    fig, axes = plt.subplots(1, 2, figsize=(22, 10), constrained_layout=True)
+    fig, axes = plt.subplots(1, 2, figsize=(figure_width, figure_height), constrained_layout=True)
 
     sns.heatmap(
         expression_matrix,
@@ -310,8 +380,8 @@ def plot_identity_pair(timepoint, expression_matrix, activity_matrix):
         center=0,
         vmin=-color_limit,
         vmax=color_limit,
-        xticklabels=HEATMAP_LABEL_EVERY_N,
-        yticklabels=HEATMAP_LABEL_EVERY_N,
+        xticklabels=True,
+        yticklabels=True,
         cbar_kws={"label": "Expression z-score vs baseline"},
         ax=axes[0],
     )
@@ -325,8 +395,8 @@ def plot_identity_pair(timepoint, expression_matrix, activity_matrix):
         center=0,
         vmin=-color_limit,
         vmax=color_limit,
-        xticklabels=HEATMAP_LABEL_EVERY_N,
-        yticklabels=HEATMAP_LABEL_EVERY_N,
+        xticklabels=True,
+        yticklabels=True,
         cbar_kws={"label": "VIPER activity z-score vs baseline"},
         ax=axes[1],
     )
@@ -335,12 +405,13 @@ def plot_identity_pair(timepoint, expression_matrix, activity_matrix):
     axes[1].set_ylabel("Silenced gene")
 
     for ax in axes:
-        ax.tick_params(axis="x", labelrotation=90, labelsize=6)
-        ax.tick_params(axis="y", labelrotation=0, labelsize=6)
+        ax.tick_params(axis="x", labelrotation=90, labelsize=5)
+        ax.tick_params(axis="y", labelrotation=0, labelsize=5)
 
     if SAVE_FIGURES:
         FIGURE_DIR.mkdir(parents=True, exist_ok=True)
-        fig.savefig(FIGURE_DIR / f"identity_matrices_{timepoint}.png", dpi=300)
+        safe_timepoint = str(timepoint).replace("/", "_").replace(" ", "_")
+        fig.savefig(FIGURE_DIR / f"identity_matrices_{safe_timepoint}.png", dpi=300)
 
     plt.show()
 
@@ -375,6 +446,151 @@ for timepoint, matrices in identity_matrices.items():
 
 diagonal_summary = pd.DataFrame(diagonal_summary)
 display(diagonal_summary)
+"""
+    ),
+    markdown(
+        """## 6. Wnt/TGF/MYC focused matrices
+
+Purpose: inspect the manuscript-style Wnt/TGF/MYC module in the same expression-versus-VIPER format used above.
+
+Expected output: paired expression and VIPER heatmaps for focus genes such as `MYC`, `MAX`, `CTNNB1`, `TCF7L2`, `SMAD2`, `SMAD3`, `SMAD4`, `SOX9`, and `ID2`, whenever they are present and have enough cells at the timepoint.
+
+How to interpret: rows and columns are the same focus genes. Blue values indicate reduced expression or reduced inferred protein activity after silencing the row gene. Missing focus genes usually reflect feature absence or insufficient perturbation-cell coverage under the current `MIN_CELLS` setting.
+"""
+    ),
+    code(
+        r"""# Build focused Wnt/TGF/MYC matrices using the same rows and columns
+pathway_matrices = {}
+pathway_gene_summary = []
+
+for timepoint in TIMEPOINTS:
+    focus_genes = []
+
+    for gene in WNT_TGF_MYC_GENES:
+        if gene not in common_genes:
+            continue
+
+        group_mask = obs[TIMEPOINT_COL].eq(timepoint) & obs[PERTURBATION_COL].eq(gene)
+        background_idx = baseline_indices(timepoint, gene)
+
+        if int(group_mask.sum()) >= MIN_CELLS and len(background_idx) >= MIN_CELLS:
+            focus_genes.append(gene)
+
+    pathway_gene_summary.append(
+        {
+            "timepoint": timepoint,
+            "n_focus_genes_plotted": len(focus_genes),
+            "focus_genes_plotted": ", ".join(focus_genes),
+        }
+    )
+
+    if not focus_genes:
+        print(f"No Wnt/TGF/MYC focus genes passed filters for {timepoint}.")
+        continue
+
+    expression_matrix, activity_matrix = identity_matrices_for_timepoint(timepoint, focus_genes)
+    pathway_matrices[timepoint] = {
+        "genes": focus_genes,
+        "expression": expression_matrix,
+        "viper_activity": activity_matrix,
+    }
+
+    plot_identity_pair(
+        f"{timepoint} Wnt/TGF/MYC",
+        expression_matrix,
+        activity_matrix,
+    )
+
+display(pd.DataFrame(pathway_gene_summary))
+"""
+    ),
+    markdown(
+        """## 7. MYC and MAX activity modulators
+
+Purpose: rank perturbation groups by their VIPER protein-activity effect on `MYC` and `MAX`, similar to the focused modulator view in notebook 06.
+
+Expected output: a displayed table of the strongest MYC/MAX activity shifts per timepoint and horizontal bar plots for each timepoint.
+
+How to interpret: negative bars indicate lower inferred MYC or MAX activity after silencing the source gene; positive bars indicate higher inferred activity. These are ranking-style hypotheses from VIPER activity, not proof of direct regulation.
+"""
+    ),
+    code(
+        r"""# Rank all testable perturbations by their effect on MYC and MAX VIPER activity
+modulator_records = []
+
+for target_gene in MYC_MAX_TARGETS:
+    if target_gene not in common_genes:
+        print(f"Skipping {target_gene}: not present in both expression and VIPER activity.")
+        continue
+
+    for (timepoint, source_gene), cell_labels in valid_obs.groupby([TIMEPOINT_COL, PERTURBATION_COL], observed=True).groups.items():
+        group_idx = obs.index.get_indexer(cell_labels)
+        background_idx = baseline_indices(timepoint, source_gene)
+
+        if len(group_idx) < MIN_CELLS or len(background_idx) < MIN_CELLS:
+            continue
+
+        activity_zscore = change_zscore(
+            activity_vector(target_gene),
+            group_idx,
+            background_idx,
+        )
+
+        modulator_records.append(
+            {
+                "timepoint": timepoint,
+                "source_perturbation": source_gene,
+                "target_regulator": target_gene,
+                "n_cells": len(group_idx),
+                "activity_zscore": activity_zscore,
+            }
+        )
+
+target_modulators = pd.DataFrame(modulator_records)
+
+if not target_modulators.empty:
+    target_modulators["abs_activity_zscore"] = target_modulators["activity_zscore"].abs()
+    target_modulators = (
+        target_modulators
+        .sort_values(
+            ["timepoint", "target_regulator", "abs_activity_zscore"],
+            ascending=[True, True, False],
+        )
+        .groupby(["timepoint", "target_regulator"], observed=True)
+        .head(TOP_MODULATORS_PER_TARGET)
+        .reset_index(drop=True)
+    )
+
+display(target_modulators)
+
+
+# Plot MYC and MAX modulators by timepoint
+if target_modulators.empty:
+    print("No MYC/MAX target modulators passed the current filters.")
+else:
+    for timepoint, plot_data in target_modulators.groupby("timepoint", observed=True):
+        plot_data = plot_data.sort_values(["target_regulator", "activity_zscore"]).copy()
+        plot_data["label"] = (
+            plot_data["source_perturbation"].astype(str)
+            + " -> "
+            + plot_data["target_regulator"].astype(str)
+        )
+
+        colors = np.where(plot_data["activity_zscore"] < 0, "#1F77B4", "#D62728")
+
+        fig, ax = plt.subplots(figsize=(10, max(4, 0.28 * plot_data.shape[0])))
+        ax.barh(plot_data["label"], plot_data["activity_zscore"], color=colors)
+        ax.axvline(0, color="black", linewidth=1)
+        ax.set_xlabel("VIPER activity z-score vs baseline")
+        ax.set_ylabel("Silenced gene -> target regulator")
+        ax.set_title(f"{timepoint} MYC/MAX activity modulators")
+        plt.tight_layout()
+
+        if SAVE_FIGURES:
+            FIGURE_DIR.mkdir(parents=True, exist_ok=True)
+            fig.savefig(FIGURE_DIR / f"myc_max_activity_modulators_{timepoint}.png", dpi=300)
+
+        plt.show()
 """
     ),
 ]

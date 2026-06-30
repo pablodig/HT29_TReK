@@ -14,11 +14,14 @@ These instructions apply to all future code, notebooks, scripts, and documentati
 - Avoid broad `try/except` blocks, defensive boilerplate, and unnecessary validation unless there is a real ambiguity, known bug, or fragile input.
 - Prefer explicit constants near the top of notebooks or scripts instead of hidden assumptions later in the code.
 - Do not silently change biological thresholds, gene universes, filtering rules, or normalization assumptions.
+- For gene-expression and protein-activity contrasts, always orient values so that reduced expression or reduced inferred activity is represented by a lower or more negative value, and increased expression or activity is represented by a higher or more positive value. This keeps numerical values, colors, and biological interpretation aligned.
+- For perturbation effect sizes, knockdown signatures, and VIPER activity changes, preserve a consistent sign convention: negative values should indicate reduction after perturbation, and positive values should indicate increase after perturbation.
 
 ## Notebook style
 
 - Keep notebooks short, focused, and easy to rerun from top to bottom.
 - Each notebook should answer one main analysis question.
+- Add a markdown section at the beginning of the notebook with a brief description of the notebook.
 - Add a markdown section before each major analysis block with:
   - The purpose of the section.
   - The expected output.
@@ -30,6 +33,9 @@ These instructions apply to all future code, notebooks, scripts, and documentati
 
 ## Data handling
 
+- Define `PROJECT_ROOT` and `DATA_ROOT` explicitly near the top of notebooks or scripts when file paths are needed.
+- Save large data files larger than 100 MB under `DATA_ROOT`.
+- Save smaller analysis outputs, figures, and lightweight result tables under the appropriate `PROJECT_ROOT/analysis/results/` subfolder.
 - Do not commit or generate large raw/intermediate files unless explicitly requested.
 - Avoid saving extra `.tsv`, `.txt`, `.csv`, `.h5ad`, `.rds`, `.pkl`, or intermediate outputs unless they are required for reproducibility or requested by the user.
 - When outputs are saved, use clear names that include the analysis step, timepoint, matrix type, or figure purpose.
