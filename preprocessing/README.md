@@ -1,83 +1,82 @@
 # HT29 TReK Raw Data Preprocessing
 
-This section preprocesses the HT29 TReK single-cell RNA-seq FASTQs into
-aggregated gene x cell UMI matrices and attaches per-cell silenced-gene
+This directory preprocesses HT29 TReK single-cell RNA-seq FASTQs into
+timepoint-level gene x cell UMI matrices and attaches per-cell silenced-gene
 assignments from the original legacy barcode-assignment objects.
 
-The current workflow is intentionally narrow:
+The workflow is intentionally narrow:
 
-1. Run `cellranger count` in Gene Expression mode for all HT29 1d and 4d FASTQ
-   GEX libraries listed in `preprocessing/config/samples.tsv`.
+1. Run `cellranger count` in Gene Expression mode for the HT29 1d and 4d GEX
+   libraries listed in `preprocessing/config/samples.tsv`.
 2. Run `cellranger aggr` separately for `HT29_1d` and `HT29_4d`.
 3. Map legacy `HT29_*_BCassignment.rda` cell-to-guide calls onto the aggregated
    Cell Ranger barcodes.
 
-The repo no longer tries to infer guide assignments from the GEX FASTQs. The
-available GEX FASTQs produced very low known-guide signal, while the legacy
-`BCassignment.rda` files contain the missing cell-to-guide observation layer.
+The repo does not infer guide assignments from the GEX FASTQs. The available
+GEX FASTQs produced very low known-guide signal, while the legacy
+`BCassignment.rda` files contain the needed cell-to-guide observation layer.
 
 ## Key Inputs
 
-FASTQs:
+FASTQ root:
 
-```bash
+```text
 /groups/ac2248_gp/shares/HT29_TReK_fastq
 ```
 
 Cell Ranger transcriptome reference:
 
-```bash
+```text
 /groups/ac2248_gp/shares/sequencing_alignment/genomes/refdata-gex-GRCh38-2024-A
 ```
 
 Sample manifest:
 
-```bash
+```text
 preprocessing/config/samples.tsv
 ```
 
-The manifest currently includes 8 GEX libraries for `1d` and 7 GEX libraries
-for `4d`. `HT29_4d_AJ065G` is excluded because
-`AJ065G_S10_L002_R1_001.fastq.gz` is truncated in both the shared FASTQ root and
-the archive copy checked during troubleshooting.
-
-The legacy assignment files contain original barcode suffixes `-1` through `-8`.
-Because `AJ065G` is excluded, the generated `4d` aggregate has only seven GEM
-groups. `preprocessing/config/legacy_gem_groups.tsv` preserves the original A-H suffix mapping
-so `AJ065H` still maps to legacy suffix `-8`, not the newly generated aggregate
-suffix `-7`.
+The manifest includes 8 GEX libraries for `1d` and 7 GEX libraries for `4d`.
+`HT29_4d_AJ065G` is excluded because `AJ065G_S10_L002_R1_001.fastq.gz` is
+truncated in both the shared FASTQ root and the archive copy checked during
+troubleshooting.
 
 Guide feature reference:
 
-```bash
+```text
 preprocessing/config/TREK_HT29_Feature_ref_xt.csv
 ```
 
 Legacy per-cell guide assignments:
 
-```bash
+```text
 preprocessing/r_scripts/HT29_1d_BCassignment.rda
 preprocessing/r_scripts/HT29_4d_BCassignment.rda
 ```
 
 Legacy GEM-group map:
 
-```bash
+```text
 preprocessing/config/legacy_gem_groups.tsv
 ```
 
-`TREK_HT29_Feature_ref_xt.csv` defines the guide library: guide IDs, guide
-names, feature type, expected read pattern, and 20 bp guide sequence. It does
-not say which cell received which guide.
+The legacy assignment files use original barcode suffixes `-1` through `-8`.
+Because `AJ065G` is excluded, the generated 4d aggregate has only seven GEM
+groups. `legacy_gem_groups.tsv` preserves the original A-H suffix mapping so
+`AJ065H` still maps to legacy suffix `-8`, not the newly generated aggregate
+suffix `-7`.
 
-`HT29_*_BCassignment.rda` adds the missing per-cell layer:
+`TREK_HT29_Feature_ref_xt.csv` defines the guide library: guide IDs, guide
+names, feature type, expected read pattern, and guide sequence. It does not say
+which cell received which guide. The `HT29_*_BCassignment.rda` files add that
+missing layer:
 
 ```text
 cell barcode -> detected guide(s)
 ```
 
-The mapper uses the CSV to convert legacy guide names such as `MED1-1` into
-feature IDs such as `TREK_HT29_*` and silenced genes such as `MED1`.
+The mapper uses the feature-reference CSV to convert legacy guide names such as
+`MED1-1` into feature IDs and silenced-gene labels such as `MED1`.
 
 ## Validate Inputs
 
@@ -130,25 +129,31 @@ ACCOUNT=<slurm_account> bash preprocessing/scripts/submit_full_preprocessing.sh
 QOS=<slurm_qos> bash preprocessing/scripts/submit_full_preprocessing.sh
 ```
 
-By default, `CREATE_BAM=false` and `CLEAN_LOGS=true`.
+Defaults:
+
+```text
+CREATE_BAM=false
+CLEAN_LOGS=true
+Cell Ranger module=cellranger/9.0.0
+```
 
 ## Outputs
 
 Per-sample Cell Ranger count outputs:
 
-```bash
+```text
 /groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp/<cellranger_id>/outs/
 ```
 
 Project-side symlinks:
 
-```bash
+```text
 preprocessing/cellranger_out/<cellranger_id>
 ```
 
 Aggregated gene x cell UMI matrices:
 
-```bash
+```text
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/outs/count/filtered_feature_bc_matrix/
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/outs/count/filtered_feature_bc_matrix/
 ```
@@ -158,14 +163,14 @@ The mapper also accepts the older `outs/filtered_feature_bc_matrix` layout.
 
 Legacy guide assignment tables:
 
-```bash
+```text
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_legacy_guide_assignments.tsv
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_legacy_guide_assignments.tsv
 ```
 
 Legacy guide assignment summaries:
 
-```bash
+```text
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_legacy_guide_assignment_summary.tsv
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_legacy_guide_assignment_summary.tsv
 ```
@@ -214,7 +219,7 @@ sbatch \
 
 The mapping wrapper defaults to:
 
-```bash
+```text
 preprocessing/r_scripts/HT29_1d_BCassignment.rda
 preprocessing/r_scripts/HT29_4d_BCassignment.rda
 ```
@@ -224,13 +229,13 @@ Pass `BC_RDA=/path/to/file.rda` to override.
 ## BAM Files
 
 BAM stands for Binary Alignment/Map. It is the compressed binary form of a SAM
-alignment file and stores read-level alignment records: where each read mapped,
+alignment file and stores read-level alignment records: mapped positions,
 alignment quality, flags, and tags such as cell barcodes and UMIs.
 
 BAM files are not required for the gene x cell UMI matrices, `cellranger aggr`,
 or legacy guide assignment mapping. The default workflow sets:
 
-```bash
+```text
 CREATE_BAM=false
 ```
 
@@ -242,12 +247,12 @@ are truly needed.
 
 The per-sample Cell Ranger directories under:
 
-```bash
+```text
 /groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp
 ```
 
-are still required between `cellranger count` and `cellranger aggr`, because
-aggr needs each sample's `outs/molecule_info.h5`.
+are required between `cellranger count` and `cellranger aggr`, because aggr
+needs each sample's `outs/molecule_info.h5`.
 
 After failed count jobs, or after the aggregate matrices and legacy assignment
 tables have been written, preview cleanup:
@@ -264,34 +269,30 @@ bash preprocessing/scripts/cleanup_failed_cellranger_runs.sh --yes
 
 ## Repository Layout
 
-```bash
-HT29_TReK/
+```text
+preprocessing/
   README.md
-  preprocessing/
-    README.md
-    config/
-      samples.tsv
-      TREK_HT29_Feature_ref_xt.csv
-      legacy_gem_groups.tsv
-    r_scripts/
-      HT29_1d_BCassignment.rda
-      HT29_4d_BCassignment.rda
-    scripts/
-      run_cellranger_count.slurm
-      submit_full_preprocessing.sh
-      map_legacy_bc_assignments.py
-      map_legacy_bc_assignments.slurm
-      validate_feature_reference.py
-      check_fastq_integrity.slurm
-      cleanup_failed_cellranger_runs.sh
+  config/
+    samples.tsv
+    TREK_HT29_Feature_ref_xt.csv
+    legacy_gem_groups.tsv
+  r_scripts/
+    HT29_1d_BCassignment.rda
+    HT29_4d_BCassignment.rda
+  scripts/
+    run_cellranger_count.slurm
+    submit_full_preprocessing.sh
+    map_legacy_bc_assignments.py
+    map_legacy_bc_assignments.slurm
+    validate_feature_reference.py
+    check_fastq_integrity.slurm
+    cleanup_failed_cellranger_runs.sh
 ```
 
 ## Notes
 
-- `run_cellranger_count.slurm` defaults to Cell Ranger module
-  `cellranger/9.0.0`.
 - The Cell Ranger count path is Gene Expression only.
-- Guide assignments come from `HT29_*_BCassignment.rda`, not from FASTQ-derived
-  guide matching.
+- Guide assignments come from `HT29_*_BCassignment.rda`, not FASTQ-derived guide
+  matching.
 - Generated Cell Ranger symlinks, aggr CSVs, metadata, and integrity-check
   outputs are ignored by git.

@@ -1,39 +1,56 @@
-# HT29_TReK
+# HT29 TReK
 
-This repo now has two working sections:
+This repository supports the HT29 TReK project: a pooled CRISPRi/CROP-seq
+perturbational single-cell dataset used to study transcriptional-regulator
+knockdown, gene-expression responses, VIPER-inferred protein activity, and
+regulatory network structure in HT-29 cells.
 
-1. `preprocessing/`: raw FASTQ processing with Cell Ranger, aggregation by
-   timepoint, and legacy barcode-assignment mapping.
-2. `analysis/`: exploration of the generated gene x cell UMI matrices and the
-   joined silenced-gene assignments.
+The current workflow has two major parts:
+
+1. `preprocessing/`: Cell Ranger processing, timepoint aggregation, and legacy
+   guide-assignment mapping.
+2. `analysis/`: QC, perturbation-set construction, metacell generation, ARACNe3
+   network inference inputs, pyVIPER interactome generation, single-cell VIPER
+   activity inference, and manuscript-inspired validation.
+
+## Project Objective
+
+The practical objective is to rebuild and interpret a usable HT29 TReK analysis
+stack from raw or reprocessed matrices:
+
+- Align GEX FASTQs with Cell Ranger.
+- Recover per-cell perturbation labels from legacy barcode-assignment objects.
+- QC cells and genes while preserving 1d/24h and 4d/96h timepoints.
+- Build representative metacells for regulatory-network inference.
+- Generate ARACNe3 networks and convert them into pyVIPER interactomes.
+- Infer single-cell protein activity with pyVIPER.
+- Inspect whether perturbations produce expected expression and protein-activity
+  effects, especially in Wnt/TGF/MYC, MAX/MYC, and E2F/cell-cycle examples.
+
+The downstream VIPER analyses are inspired by the Tan/Worley et al. HT29 TReK
+manuscript. They should be treated as a current re-analysis using this repo's
+preprocessing and network-generation choices, not as exact reproductions of all
+reported manuscript panels.
 
 ## Current Matrix Inputs
 
-The final aggregated Cell Ranger matrices are on the cluster:
+Aggregated Cell Ranger matrices:
 
-```bash
+```text
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/outs/count/filtered_feature_bc_matrix/
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/outs/count/filtered_feature_bc_matrix/
 ```
 
-Each matrix directory should contain:
+Legacy guide assignments joined by barcode:
 
 ```text
-barcodes.tsv.gz
-features.tsv.gz
-matrix.mtx.gz
-```
-
-Legacy silenced-gene assignment tables are joined to the matrices by barcode:
-
-```bash
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_legacy_guide_assignments.tsv
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_legacy_guide_assignments.tsv
 ```
 
-Summary files:
+Legacy guide assignment summaries:
 
-```bash
+```text
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_legacy_guide_assignment_summary.tsv
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_legacy_guide_assignment_summary.tsv
 ```
@@ -42,76 +59,61 @@ Summary files:
 4d aggregate has seven GEX libraries, while the legacy GEM mapping keeps
 `AJ065H` aligned to original legacy GEM group 8.
 
+The current downstream analysis root is:
+
+```text
+/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/
+```
+
 ## Start Here
 
-For the completed raw-data workflow, see:
+For raw preprocessing:
 
-```bash
+```text
 preprocessing/README.md
 ```
 
-For the first matrix exploration workflow, open:
+For the analysis workflow:
 
-```bash
+```text
+analysis/README.md
+```
+
+For result interpretation and selected figures:
+
+```text
+analysis/results/README.md
+```
+
+The main notebook sequence is:
+
+```text
+analysis/notebooks/00_ht29_trek_three_matrix_paper_benchmark.ipynb
 analysis/notebooks/01_ht29_trek_matrix_initial_exploration.ipynb
-```
-
-For pyVIPER representative metacell generation and ARACNe-ready network inputs,
-open:
-
-```bash
 analysis/notebooks/02_ht29_trek_metacell_generation_pyviper.ipynb
-```
-
-For ARACNe3 expression normalization, regulator-list generation, input
-validation, and SLURM run planning, open:
-
-```bash
 analysis/notebooks/03_ht29_trek_aracne3_network_inputs.ipynb
+analysis/notebooks/04_ht29_trek_viper_interactome_generation.ipynb
+analysis/notebooks/05_ht29_trek_viper_activity_inference.ipynb
+analysis/notebooks/06_ht29_trek_manuscript_viper_activity_playground.ipynb
+analysis/notebooks/07_ht29_trek_viper_protein_activity_gene_silencing_validation.ipynb
 ```
 
-After notebook 03 writes its manifest on the cluster, submit ARACNe3 jobs with:
+After notebook 03 writes its ARACNe3 manifest on the cluster, submit network
+jobs with:
 
 ```bash
 bash analysis/scripts/submit_aracne3_array.sh
-```
-
-For conversion of completed ARACNe3 networks into pyVIPER interactomes, open:
-
-```bash
-analysis/notebooks/04_ht29_trek_viper_interactome_generation.ipynb
-```
-
-For single-cell VIPER protein activity inference from the selected
-`HT29_TReK_AJ065G_salvaged` matrix and notebook-04 interactomes, open:
-
-```bash
-analysis/notebooks/05_ht29_trek_viper_activity_inference.ipynb
-```
-
-For manuscript-inspired downstream exploration of the notebook-05 VIPER
-protein activity objects, open:
-
-```bash
-analysis/notebooks/06_ht29_trek_manuscript_viper_activity_playground.ipynb
-```
-
-For a quick non-notebook inventory on the cluster:
-
-```bash
-python3 analysis/scripts/summarize_10x_matrices.py --strict
 ```
 
 ## Conda Environment
 
 The project environment is defined in:
 
-```bash
+```text
 environment.yml
 ```
 
-After uploading or pulling the repo on the cluster, create the environment from
-the repo root:
+Create the environment from the repo root on the cluster:
 
 ```bash
 cd /groups/ac2248_gp/pd2853/projects/HT29_TReK
@@ -120,7 +122,7 @@ conda activate ht29_trek
 python -m ipykernel install --user --name ht29_trek --display-name "Python (ht29_trek)"
 ```
 
-If `mamba` is available, it is usually faster:
+If `mamba` is available:
 
 ```bash
 mamba env create -f environment.yml
@@ -128,7 +130,7 @@ conda activate ht29_trek
 python -m ipykernel install --user --name ht29_trek --display-name "Python (ht29_trek)"
 ```
 
-To update an existing environment after changing `environment.yml`:
+Update an existing environment:
 
 ```bash
 conda env update -n ht29_trek -f environment.yml --prune
@@ -151,7 +153,6 @@ HT29_TReK/
     config/
     r_scripts/
     scripts/
-    logs/
   analysis/
     README.md
     notebooks/
@@ -159,3 +160,14 @@ HT29_TReK/
     results/
   docs/
 ```
+
+## Interpretation Notes
+
+- Keep the distinction between 1d/24h and 4d/96h throughout the analysis.
+- For gene-level perturbation analyses, `SINGLE_GUIDE` and
+  `MULTI_GUIDE_SAME_GENE` are usable; `MULTI_GUIDE_MULTI_GENE` and `OTHER` are
+  not interpreted as clean gene-level perturbations.
+- Negative expression, perturbation, and VIPER activity effects indicate
+  reduction after perturbation; positive values indicate increase.
+- VIPER outputs represent inferred regulator/protein activity, not gene
+  expression.

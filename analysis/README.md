@@ -1,99 +1,107 @@
-# HT29 TReK Matrix Analysis
+# HT29 TReK Analysis
 
-This section starts from the completed Cell Ranger aggregate matrices and the
-legacy silenced-gene assignment TSVs.
+The `analysis/` directory starts after raw Cell Ranger preprocessing and legacy
+guide-assignment mapping. It contains notebooks and helper scripts for QC,
+metacell generation, ARACNe3 network preparation, pyVIPER interactome creation,
+single-cell protein-activity inference, and manuscript-inspired validation.
 
-## Inputs
+Large intermediate and final matrix outputs are written to the cluster data
+tree. Small figures, tables, summaries, and plot-ready extracts are written to
+`analysis/results/`.
 
-```bash
+## Main Inputs
+
+Aggregated Cell Ranger matrices:
+
+```text
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/outs/count/filtered_feature_bc_matrix/
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/outs/count/filtered_feature_bc_matrix/
+```
+
+Legacy guide assignment tables:
+
+```text
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_1d/HT29_1d_legacy_guide_assignments.tsv
 /groups/ac2248_gp/pd2853/data/HT29_TReK/HT29_4d/HT29_4d_legacy_guide_assignments.tsv
 ```
 
-## Notebooks
+Downstream dataset root used by the current notebooks:
 
-```bash
-analysis/notebooks/01_ht29_trek_matrix_initial_exploration.ipynb
-analysis/notebooks/02_ht29_trek_metacell_generation_pyviper.ipynb
-analysis/notebooks/03_ht29_trek_aracne3_network_inputs.ipynb
-analysis/notebooks/04_ht29_trek_viper_interactome_generation.ipynb
-analysis/notebooks/05_ht29_trek_viper_activity_inference.ipynb
-analysis/notebooks/06_ht29_trek_manuscript_viper_activity_playground.ipynb
+```text
+/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/
 ```
 
-The first notebook follows the same pattern as the CRC atlas exploration
-notebook: load safely, inspect structure, summarize metadata, join assignment
-annotations, calculate QC metrics, define downstream perturbation working sets,
-and optionally write analysis-ready AnnData files.
+## Notebook Workflow
 
-The second notebook uses the selected `HT29_TReK_AJ065G_salvaged` QC
-gene-level perturbation AnnData from notebook 01, runs pyVIPER-style
-preprocessing, builds representative metacells by timepoint by default, and
-exports ARACNe-ready `genes x metacells` TSVs under:
+Run or inspect notebooks in order unless you are starting from an already saved
+intermediate object.
 
-```bash
-/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/02_metacell_generation_pyviper/aracne_input/
-```
+| Notebook | Purpose | Main outputs |
+|---|---|---|
+| `00_ht29_trek_three_matrix_paper_benchmark.ipynb` | Compare available matrices with paper-level summary metrics. | Benchmark summaries for orientation. |
+| `01_ht29_trek_matrix_initial_exploration.ipynb` | Join expression and legacy assignments, compute QC, classify perturbation assignment status, run Scrublet, and save QC AnnData objects. | QC figures/tables in `analysis/results/01_initial_matrix_exploration/`; large `.h5ad` files under the data root. |
+| `02_ht29_trek_metacell_generation_pyviper.ipynb` | Build representative metacells by timepoint for ARACNe network inference. | Metacell figures in `analysis/results/02_metacell_generation/`; ARACNe-ready matrices under the data root. |
+| `03_ht29_trek_aracne3_network_inputs.ipynb` | Normalize metacell expression, build regulator files, validate expression/regulator pairs, and write ARACNe3 run manifests. | ARACNe3 input TSVs and manifests under the data root. |
+| `04_ht29_trek_viper_interactome_generation.ipynb` | Convert completed ARACNe3 networks into pyVIPER interactomes. | Interactome summaries under the data root; network preview figures in `analysis/results/04_viper_interactome_generation/`. |
+| `05_ht29_trek_viper_activity_inference.ipynb` | Infer single-cell VIPER protein activity using the selected `1d` and `4d` interactomes. | Activity figures in `analysis/results/05_single_cell_viper_activity_inference/`; full activity `.h5ad` under the data root. |
+| `06_ht29_trek_manuscript_viper_activity_playground.ipynb` | Recreate lightweight manuscript-inspired VIPER analyses and exploratory activity-edge summaries. | Figures, summaries, tables, and plot data in `analysis/results/06_manuscript_viper_activity_playground/`. |
+| `07_ht29_trek_viper_protein_activity_gene_silencing_validation.ipynb` | Build compact expression/VIPER identity matrices and MYC/MAX activity-modulator plots. | Focused figures in `analysis/results/07_viper_protein_activity_gene_silencing_validation/`. |
 
-The third notebook prepares those metacell matrices for ARACNe3 by normalizing
-expression, creating matched pyVIPER regulator files, validating each
-expression/regulator pair, and writing a SLURM run manifest under:
+## Core Parameters And Conventions
 
-```bash
-/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/03_aracne3_network_generation/
-```
+- Preserve the distinction between `1d`/24h and `4d`/96h.
+- Preserve sgRNA-level versus target-gene-level interpretation.
+- Treat non-targeting/scrambled guides as controls.
+- `SINGLE_GUIDE` and `MULTI_GUIDE_SAME_GENE` cells form the gene-level
+  perturbation set used for most downstream analyses.
+- `MULTI_GUIDE_MULTI_GENE` and `OTHER` are excluded from gene-level
+  perturbation analyses.
+- Negative expression or VIPER activity effects indicate reduction after
+  perturbation; positive effects indicate increase.
+- VIPER activity is inferred regulator/protein activity, not mRNA expression.
 
-After running notebook 03, submit the ARACNe3 array from the cluster repo root
-with the helper script:
+## ARACNe3 Submission
+
+After notebook 03 writes the ARACNe3 manifest on the cluster, submit the array
+from the repo root:
 
 ```bash
 bash analysis/scripts/submit_aracne3_array.sh
 ```
 
-For manual submission, replace `N` with the numeric maximum array task printed
-by notebook 03, for example `--array=0-11`; do not submit the literal string
-`0-N`.
-
-The fourth notebook converts completed ARACNe3 consolidated networks into
-pyVIPER-compatible interactome tables under:
+For manual submission, replace `11` with the numeric maximum array task printed
+by notebook 03.
 
 ```bash
-/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/04_viper_interactome_generation/
+sbatch --array=0-11 analysis/scripts/run_aracne3.sh
 ```
 
-Its lightweight network plot PNGs are saved under:
+## Helper Scripts
 
-```bash
-analysis/results/04_viper_interactome_generation/
+```text
+analysis/scripts/summarize_10x_matrices.py
+analysis/scripts/aracne3_utils.py
+analysis/scripts/viper_interactome_utils.py
+analysis/scripts/viper_activity_utils.py
+analysis/scripts/submit_aracne3_array.sh
+analysis/scripts/run_aracne3.sh
 ```
 
-The fifth notebook runs single-cell VIPER/metaVIPER protein activity inference
-from the selected `HT29_TReK_AJ065G_salvaged` AnnData and notebook-04
-interactomes. It writes large activity outputs under:
+Notebook-creation scripts are also kept in `analysis/scripts/` so the notebooks
+can be regenerated in a controlled way after structural edits.
 
-```bash
-/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/05_single_cell_viper_activity_inference/
+## Results Guide
+
+The results README is the best entry point for interpreting saved figures and
+tables:
+
+```text
+analysis/results/README.md
 ```
 
-Its small notebook figures are saved under:
-
-```bash
-analysis/results/05_single_cell_viper_activity_inference/
-```
-
-The sixth notebook starts from the notebook-05 VIPER protein activity AnnData
-and group-mean activity table to recreate and extend manuscript-style analyses:
-self-inactivation of silenced regulators, exploratory activity-regulating
-edges, Wnt/TGF/MYC and E2F module heatmaps, timepoint sign flips, and
-downsampled saturation checks. It reads notebook-05 matrices from the selected
-downstream data root, but writes its reviewable summaries, tables, plot data,
-and figures under the project repo:
-
-```bash
-analysis/results/06_manuscript_viper_activity_playground/
-```
+It includes selected figures and notes on how expression z-scores, VIPER
+activity scores, identity matrices, Wnt/TGF/MYC plots, and MYC/MAX modulator
+plots should be interpreted.
 
 ## Quick Inventory
 
@@ -103,8 +111,4 @@ Run this on the cluster from the repo root:
 python3 analysis/scripts/summarize_10x_matrices.py --strict
 ```
 
-By default it reads from `/groups/ac2248_gp/pd2853/data/HT29_TReK` and writes:
-
-```bash
-analysis/results/matrix_inventory.tsv
-```
+By default it reads from `/groups/ac2248_gp/pd2853/data/HT29_TReK`.

@@ -1,26 +1,301 @@
-# Analysis Results
+# HT29 TReK Analysis Results
 
-Notebook-generated tables and figures are written here.
-
-Generated outputs are ignored by git by default. Small notebook figures and
-tables are written under:
-
-```text
-analysis/results/01_initial_matrix_exploration/
-analysis/results/02_metacell_generation/
-analysis/results/04_viper_interactome_generation/
-analysis/results/05_single_cell_viper_activity_inference/
-analysis/results/06_manuscript_viper_activity_playground/
-```
-
-Notebook 06 also writes its compact `summary/`, `tables/`, and `plot_data/`
-subdirectories under its project-local results folder so downstream review files
-sync with the repo.
-
-Large AnnData, metacell, ARACNe3 expression, regulator, network, interactome,
-and protein-activity outputs are written under the selected downstream data
-root on the cluster:
+This directory contains the small, reviewable outputs from the HT29 TReK
+analysis notebooks: figures, compact summary tables, and plot-ready extracts.
+Large matrices, AnnData objects, ARACNe inputs, ARACNe networks, pyVIPER
+interactomes, and full protein-activity matrices are written to the cluster
+data tree instead:
 
 ```text
 /groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/
 ```
+
+The overall analysis goal is to reprocess the HT29 TReK pooled CRISPRi/CROP-seq
+dataset, validate cell and perturbation quality, build ARACNe-derived regulatory
+networks, infer single-cell VIPER protein activity, and use those activity
+profiles to inspect manuscript-inspired regulatory modules such as
+Wnt/TGF/MYC, MAX/MYC, and E2F/cell-cycle programs.
+
+## Reading The Results
+
+Across the downstream analyses, sign is interpreted consistently:
+
+- Negative values mean lower expression or lower inferred activity after
+  perturbation.
+- Positive values mean higher expression or higher inferred activity after
+  perturbation.
+- VIPER values are inferred regulator/protein activity scores, not mRNA
+  expression and not measured protein abundance.
+
+For identity matrices and focused validation plots, values are same-timepoint
+baseline-relative z-scores:
+
+```text
+z-score = (perturbation mean - baseline mean) / baseline SD
+```
+
+The baseline is same-timepoint control cells when enough controls are available.
+Expression values are computed from log-normalized counts per 10,000 before
+z-scoring. VIPER activity values come from the notebook-05 activity matrix and
+are then z-scored against the same baseline.
+
+## Result Directories
+
+```text
+01_initial_matrix_exploration/
+02_metacell_generation/
+04_viper_interactome_generation/
+05_single_cell_viper_activity_inference/
+06_manuscript_viper_activity_playground/
+07_viper_protein_activity_gene_silencing_validation/
+```
+
+Notebook 03 prepares ARACNe3 inputs and run manifests on the cluster, but it
+does not currently write small project-local figures into this directory.
+
+## 01 Initial Matrix Exploration
+
+Notebook:
+
+```text
+analysis/notebooks/01_ht29_trek_matrix_initial_exploration.ipynb
+```
+
+This notebook joins Cell Ranger expression matrices with legacy guide
+assignments, computes cell QC metrics, runs Scrublet by timepoint/library, and
+creates downstream perturbation working sets.
+
+Key choices and outputs:
+
+- Perturbation classes are `SINGLE_GUIDE`, `MULTI_GUIDE_SAME_GENE`,
+  `MULTI_GUIDE_MULTI_GENE`, and `OTHER`.
+- `OTHER` means the cell did not have a clean usable gene-level guide
+  assignment, for example unassigned, missing, blank, or unmappable legacy
+  assignment information.
+- Scrublet was run separately by `timepoint` and `cellranger_id` with expected
+  doublet rate 0.06 and automatic per-library thresholds. The saved threshold
+  summary is in
+  `01_initial_matrix_exploration/tables/scrublet_doublet_summary.tsv`.
+- Downstream QC keeps cells with at least 1,000 detected genes, mitochondrial
+  fraction below 20%, and no Scrublet doublet call.
+- Genes are retained in the QC object if observed in at least 10 post-QC cells.
+- The gene-level perturbation set retains `SINGLE_GUIDE` and
+  `MULTI_GUIDE_SAME_GENE` cells.
+
+Selected figures:
+
+![QC-filtered UMAP](01_initial_matrix_exploration/figures/qc_filtered_umap_overview.png)
+
+![QC metric distributions](01_initial_matrix_exploration/figures/qc_filtered_metric_distributions.png)
+
+Important tables:
+
+```text
+01_initial_matrix_exploration/tables/qc_filtered_dataset_summary.tsv
+01_initial_matrix_exploration/tables/qc_filtered_assignment_class_counts.tsv
+01_initial_matrix_exploration/tables/qc_filtered_gene_level_target_coverage.tsv
+01_initial_matrix_exploration/tables/scrublet_doublet_summary.tsv
+01_initial_matrix_exploration/tables/scrublet_doublet_timepoint_summary.tsv
+```
+
+## 02 Metacell Generation
+
+Notebook:
+
+```text
+analysis/notebooks/02_ht29_trek_metacell_generation_pyviper.ipynb
+```
+
+This notebook creates representative metacells for network inference. It starts
+from the QC gene-level perturbation AnnData, caps each timepoint at 5,000 cells
+for memory, applies pyVIPER-style preprocessing, computes correlation distance,
+and generates representative metacells by timepoint.
+
+Key parameters:
+
+- Minimum 200 genes per cell for the metacell input safeguard.
+- Genes with at least 10 total counts are retained.
+- Counts are normalized to 10,000 per cell and log transformed.
+- 3,000 highly variable genes are used for PCA.
+- 400 representative metacells are generated per timepoint.
+
+Selected figures:
+
+![Metacell UMAP by timepoint](02_metacell_generation/metacell_umap_by_group_timepoint.png)
+
+![Single-cell versus metacell UMAP](02_metacell_generation/single_cell_vs_metacell_umap.png)
+
+Large ARACNe-ready metacell matrices are written on the cluster under:
+
+```text
+/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/02_metacell_generation_pyviper/aracne_input/
+```
+
+## 04 VIPER Interactome Generation
+
+Notebook:
+
+```text
+analysis/notebooks/04_ht29_trek_viper_interactome_generation.ipynb
+```
+
+Notebook 04 converts completed ARACNe3 networks into pyVIPER-compatible
+interactomes. The ARACNe networks were generated from the notebook-03 inputs
+using 100 subnetworks, seed 42, 8 threads, and alpha 0.25.
+
+The final pyVIPER interactomes are available for:
+
+- `HT29_TReK_1d`
+- `HT29_TReK_4d`
+- `HT29_TReK_all_exported`
+
+Selected figures:
+
+![1d network preview](04_viper_interactome_generation/network_plot_HT29_TReK_1d_top50regulators_top10edges_per_regulator.png)
+
+![4d network preview](04_viper_interactome_generation/network_plot_HT29_TReK_4d_top50regulators_top10edges_per_regulator.png)
+
+## 05 Single-Cell VIPER Activity Inference
+
+Notebook:
+
+```text
+analysis/notebooks/05_ht29_trek_viper_activity_inference.ipynb
+```
+
+This notebook selects the `1d` and `4d` pyVIPER interactomes because they match
+the observed timepoint groups, then uses them for single-cell activity
+inference. The pooled `all_exported` interactome is available from notebook 04
+but is not used in the default notebook-05 run.
+
+Main run summary:
+
+- Input: 98,197 gene-level perturbation cells.
+- Expression input after target restriction: 98,197 cells x 21,245 genes.
+- Output: 98,197 cells x 5,590 inferred regulators.
+- pyVIPER enrichment: `area`.
+- Minimum targets per regulator: 30.
+- Activity AnnData output is written on the cluster as
+  `HT29_TReK_single_cell_viper_activity.h5ad`.
+
+The protein-activity UMAP is built from inferred regulator activities, not gene
+expression. The strongest visual pattern is a timepoint-associated activity
+state shift between 1d and 4d.
+
+Selected figures:
+
+![Protein activity UMAP metadata](05_single_cell_viper_activity_inference/protein_activity_umap_metadata.png)
+
+![Top variable VIPER regulators](05_single_cell_viper_activity_inference/protein_activity_umap_top_variable_regulators.png)
+
+![Timepoint-ranked VIPER regulators](05_single_cell_viper_activity_inference/ranked_viper_regulators_dotplot_by_timepoint.png)
+
+The top-variable activity overlays are variance-selected regulators:
+
+```text
+XPO6, XRN2, KMT2B, NCOR1, SMC1A, SAP30, CENPF, STAM, ATAD2, PRC1, USP33, TRIP13
+```
+
+These are not necessarily the most causal regulators. They mark regulators
+whose inferred activity varies strongly across the plotted single-cell activity
+landscape. Many are associated with chromatin regulation, RNA processing,
+proliferation, or mitotic/cell-cycle state.
+
+## 06 Manuscript-Inspired VIPER Activity Playground
+
+Notebook:
+
+```text
+analysis/notebooks/06_ht29_trek_manuscript_viper_activity_playground.ipynb
+```
+
+This notebook starts from the notebook-05 activity outputs and recreates
+lightweight, notebook-native analogues of analyses from the Tan/Worley et al.
+HT29 TReK manuscript. It should be interpreted as a re-analysis inspired by the
+paper, not as an exact reproduction of every manuscript panel or value.
+
+Analyses include:
+
+- Self-inactivation of silenced regulators.
+- Expression silencing identity matrices.
+- Matched expression versus VIPER self-activity comparisons.
+- Exploratory activity-regulating edges.
+- Wnt/TGF/MYC and E2F/cell-cycle module heatmaps.
+- MYC/MAX and other focus-target modulator rankings.
+- Timepoint sign-flip screens.
+- Downsampling/saturation checks.
+
+Selected figures:
+
+![Expression versus VIPER identity scatter](06_manuscript_viper_activity_playground/gene_silencing_vs_viper_activity_identity_scatter.png)
+
+![Wnt/TGF/MYC activity heatmap](06_manuscript_viper_activity_playground/wnt_tgf_myc_activity_heatmap.png)
+
+![Focus target activity modulators](06_manuscript_viper_activity_playground/focus_target_activity_modulators.png)
+
+![Self-activity saturation](06_manuscript_viper_activity_playground/self_activity_saturation_downsampling.png)
+
+Important tables:
+
+```text
+06_manuscript_viper_activity_playground/tables/HT29_TReK_self_inactivation_viper_activity.tsv
+06_manuscript_viper_activity_playground/tables/HT29_TReK_exploratory_activity_regulating_edges.tsv
+06_manuscript_viper_activity_playground/tables/HT29_TReK_focus_module_activity_edges.tsv
+06_manuscript_viper_activity_playground/tables/HT29_TReK_top_activity_modulators_for_focus_targets.tsv
+06_manuscript_viper_activity_playground/tables/HT29_TReK_timepoint_sign_flip_activity_edges.tsv
+```
+
+## 07 Gene-Silencing And VIPER Validation
+
+Notebook:
+
+```text
+analysis/notebooks/07_ht29_trek_viper_protein_activity_gene_silencing_validation.ipynb
+```
+
+Notebook 07 is a compact validation notebook focused on identity matrices and
+MYC/MAX examples. It uses the same sign convention as the rest of the project:
+negative means lower expression or lower inferred activity after perturbation.
+
+Section 5 builds top-gene expression and VIPER identity matrices. Rows are
+silenced genes; columns are measured expression genes or VIPER regulators. The
+genes are selected from the strongest expression-level knockdowns.
+
+Section 6 focuses on Wnt/TGF/MYC genes:
+
+```text
+MYC, MAX, CTNNB1, TCF7L2, SMAD2, SMAD3, SOX9, ID2
+```
+
+`SMAD4` is part of the intended focus set but did not pass the common
+gene/regulator and cell-count filters in the plotted run.
+
+Section 7 ranks perturbations by their effect on MYC and MAX VIPER activity.
+The clearest pathway-consistent result is that `MAX` silencing lowers inferred
+`MYC` activity, especially at 4d, consistent with the MYC/MAX partnership. The
+strongest 4d MYC activity decreases also include perturbations of transcription
+elongation and RNA polymerase II machinery, such as `SUPT5H`, `SUPT6H`,
+`POLR2A`, and `POLR2K`. These should be treated as hypotheses from the current
+re-analysis, not as exact values reported in the paper.
+
+Selected figures:
+
+![1d Wnt/TGF/MYC identity matrices](07_viper_protein_activity_gene_silencing_validation/identity_matrices_1d_Wnt_TGF_MYC.png)
+
+![4d Wnt/TGF/MYC identity matrices](07_viper_protein_activity_gene_silencing_validation/identity_matrices_4d_Wnt_TGF_MYC.png)
+
+![1d MYC/MAX modulators](07_viper_protein_activity_gene_silencing_validation/myc_max_activity_modulators_1d.png)
+
+![4d MYC/MAX modulators](07_viper_protein_activity_gene_silencing_validation/myc_max_activity_modulators_4d.png)
+
+## Manuscript Context
+
+The attached bioRxiv manuscript uses the HT29 TReK perturbation dataset to
+validate causal gene-regulatory networks, infer protein activity after
+transcriptional-regulator silencing, build activity-regulating network edges,
+and inspect Wnt/TGF/MYC, MAX/MYC, and E2F examples.
+
+The analyses in notebooks 06 and 07 are manuscript-inspired re-analyses using
+the current preprocessing, ARACNe, and pyVIPER workflow. Use language such as
+"consistent with the manuscript framework" or "inspired by the manuscript
+figures" unless a panel has been explicitly reproduced from the original paper.
