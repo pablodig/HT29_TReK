@@ -358,11 +358,12 @@ notebook-02b signed `log2FC` metacell signature AnnData and the notebook-05b
 metacell VIPER activity AnnData, aligns rows by shared signature IDs, and then
 summarizes guide/construct signatures to target-gene rows.
 
-Unlike notebook 07, these matrices are not recomputed as cell-level baseline
-z-scores. Expression values are metacell `log2FC` against same-timepoint
-control metacells, and VIPER values are inferred activity scores from notebook
-05b. Negative values keep the same biological interpretation: reduced
-expression or reduced inferred activity after perturbation.
+The identity matrices are plotted as z-scores against the same-timepoint
+target-level perturbation background, because the metacell objects do not carry
+explicit control rows. Raw expression `log2FC` and raw VIPER activity are kept
+in displayed summaries for auditability. Negative z-scores keep the same
+biological interpretation: reduced expression or reduced inferred activity
+after perturbation.
 
 Small figures are written under:
 

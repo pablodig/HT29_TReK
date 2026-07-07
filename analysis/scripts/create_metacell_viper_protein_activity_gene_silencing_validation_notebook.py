@@ -37,7 +37,7 @@ Inputs:
 1. `02b_ht29_trek_pyviper_metacell_signature_generation.ipynb`, which saves perturbation-level metacell expression signatures with `.X = log2FC`.
 2. `05b_ht29_trek_metacell_viper_activity_inference.ipynb`, which saves VIPER protein activity inferred from those signed metacell signatures.
 
-Rows in both inputs are `timepoint x legacy_assigned_feature_name` signatures, not cells. This notebook aligns those signature IDs, aggregates guide/construct signatures to target-gene summaries, and then builds matched expression and VIPER identity matrices.
+Rows in both inputs are `timepoint x legacy_assigned_feature_name` signatures, not cells. This notebook aligns those signature IDs, aggregates guide/construct signatures to target-gene summaries, and then builds matched expression and VIPER identity matrices as z-scores.
 
 Negative expression values indicate reduced expression after perturbation. Negative VIPER values indicate reduced inferred regulator activity after perturbation.
 """
@@ -49,7 +49,7 @@ Purpose: load packages, define input paths, and keep the main analysis settings 
 
 Expected output: path checks and a compact settings table.
 
-How to interpret: `AGGREGATION_METHOD` controls how guide/construct-level signatures are summarized to target-gene rows. The default median keeps the target-level identity matrices robust to individual-guide outliers while preserving the upstream sign convention.
+How to interpret: `AGGREGATION_METHOD` controls how guide/construct-level signatures are summarized to target-gene rows. Identity matrices are plotted as z-scores against the same-timepoint target-level background, which keeps the plot scale comparable to the original notebook 07 while preserving the upstream sign convention.
 """
     ),
     code(
@@ -99,6 +99,7 @@ ASSIGNMENT_CLASS_COL = "perturbation_assignment_class"
 TOP_N = 100
 MIN_SIGNATURES_PER_TARGET = 1
 AGGREGATION_METHOD = "median"
+ZSCORE_BACKGROUND = "same_timepoint_targets"
 TOP_MODULATORS_PER_TARGET = 15
 
 WNT_TGF_MYC_GENES = [
@@ -161,6 +162,7 @@ settings = pd.Series(
         "TOP_N": TOP_N,
         "MIN_SIGNATURES_PER_TARGET": MIN_SIGNATURES_PER_TARGET,
         "AGGREGATION_METHOD": AGGREGATION_METHOD,
+        "ZSCORE_BACKGROUND": ZSCORE_BACKGROUND,
         "TOP_MODULATORS_PER_TARGET": TOP_MODULATORS_PER_TARGET,
         "SAVE_FIGURES": SAVE_FIGURES,
     },
@@ -273,11 +275,11 @@ display(signature_group_summary)
     markdown(
         """## 3. Matrix helpers and metacell convention
 
-Purpose: define helpers for extracting feature matrices and aggregating guide/construct signatures to target-gene summaries.
+Purpose: define helpers for extracting feature matrices, aggregating guide/construct signatures to target-gene summaries, and converting target-level values to z-scores.
 
 Expected output: no plot is produced here; the section prepares reusable functions for the following analyses.
 
-How to interpret: values are not recalculated against a new cell-level baseline. Expression values are notebook-02b `log2FC` signatures; VIPER values are notebook-05b inferred activity values from those signatures.
+How to interpret: raw expression values are notebook-02b `log2FC` signatures, and raw VIPER values are notebook-05b inferred activity values. For identity matrices, both are converted to z-scores relative to the same-timepoint target-level background because explicit control rows are not present in the notebook-02b/05b metacell objects.
 """
     ),
     code(
@@ -325,7 +327,12 @@ def target_level_matrix(
     row_genes: list[str],
     timepoint: str,
 ) -> pd.DataFrame:
-    row_genes = [gene for gene in row_genes if gene in features]
+    row_genes = list(dict.fromkeys([str(gene) for gene in row_genes]))
+    features = [feature for feature in features if feature in adata_obj.var_names]
+
+    if not row_genes or not features:
+        return pd.DataFrame(index=row_genes, columns=features, dtype=float)
+
     signature_mask = obs[TIMEPOINT_COL].eq(timepoint) & obs[TARGET_COL].isin(row_genes)
     signature_ids = obs.index[signature_mask].tolist()
 
@@ -340,6 +347,63 @@ def target_level_matrix(
 
     timepoint_matrix = aggregated.xs(timepoint, level=TIMEPOINT_COL)
     return timepoint_matrix.reindex(index=row_genes, columns=features)
+
+
+def timepoint_background_targets(timepoint: str) -> list[str]:
+    # Use the same target-level perturbation universe as the fallback baseline in notebook 07.
+    timepoint_values = target_metadata.index.get_level_values(TIMEPOINT_COL).astype(str)
+    target_values = target_metadata.index.get_level_values(TARGET_COL).astype(str)
+    return target_values[timepoint_values == str(timepoint)].tolist()
+
+
+def zscore_against_timepoint_background(
+    raw_matrix: pd.DataFrame,
+    background_matrix: pd.DataFrame,
+) -> pd.DataFrame:
+    background_matrix = background_matrix.reindex(columns=raw_matrix.columns)
+    zscore_matrix = pd.DataFrame(np.nan, index=raw_matrix.index, columns=raw_matrix.columns)
+
+    for source_gene in raw_matrix.index:
+        background = background_matrix.drop(index=source_gene, errors="ignore")
+
+        if background.shape[0] < 2:
+            continue
+
+        background_mean = background.mean(axis=0)
+        background_sd = background.std(axis=0, ddof=1).replace(0, np.nan)
+        zscore_matrix.loc[source_gene] = (
+            raw_matrix.loc[source_gene] - background_mean
+        ) / background_sd
+
+    return zscore_matrix
+
+
+def target_level_zscore_matrix(
+    adata_obj: ad.AnnData,
+    features: list[str],
+    row_genes: list[str],
+    timepoint: str,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    raw_matrix = target_level_matrix(
+        adata_obj=adata_obj,
+        features=features,
+        row_genes=row_genes,
+        timepoint=timepoint,
+    )
+
+    background_matrix = target_level_matrix(
+        adata_obj=adata_obj,
+        features=features,
+        row_genes=timepoint_background_targets(timepoint),
+        timepoint=timepoint,
+    )
+
+    zscore_matrix = zscore_against_timepoint_background(
+        raw_matrix=raw_matrix,
+        background_matrix=background_matrix,
+    )
+
+    return raw_matrix, zscore_matrix
 
 
 def matrix_color_limit(matrix: pd.DataFrame, percentile: float = 98, minimum: float = 1.0) -> float:
@@ -364,11 +428,11 @@ def save_current_figure(stem: str, dpi: int = 300) -> None:
     markdown(
         """## 4. Select the top expression-silenced genes
 
-Purpose: find target-gene perturbations where the targeted transcript itself has the strongest negative metacell `log2FC`.
+Purpose: find target-gene perturbations where the targeted transcript itself has the strongest negative metacell expression z-score.
 
 Expected output: `top_silenced`, a table containing up to the top 100 expression-decreased target genes for each timepoint.
 
-How to interpret: more negative `expression_log2fc` values indicate stronger targeted transcript reduction in the metacell signature. These selected genes define the row and column universe for the main identity matrices.
+How to interpret: more negative `expression_zscore` values indicate stronger targeted transcript reduction relative to other target-level metacell signatures from the same timepoint. The raw `expression_log2fc` is retained for auditability, but the z-score is used for ranking and plotting.
 """
     ),
     code(
@@ -404,38 +468,48 @@ target_metadata = target_metadata.loc[
 
 candidate_targets = sorted(set(valid_obs[TARGET_COL].astype(str)) & set(common_genes))
 
-expression_diagonal_values = feature_frame(
-    adata_signature,
-    candidate_targets,
-    valid_obs.index,
-)
-
-expression_by_target = aggregate_by_timepoint_target(
-    expression_diagonal_values,
-    valid_obs,
-)
-
 diagonal_records = []
-for (timepoint, target_gene), values in expression_by_target.iterrows():
-    if (timepoint, target_gene) not in target_metadata.index:
-        continue
-    if target_gene not in expression_by_target.columns:
+
+for timepoint in TIMEPOINTS:
+    timepoint_targets = [
+        gene
+        for gene in timepoint_background_targets(timepoint)
+        if gene in candidate_targets
+    ]
+
+    if not timepoint_targets:
         continue
 
-    diagonal_records.append(
-        {
-            "timepoint": timepoint,
-            "gene": target_gene,
-            "expression_log2fc": float(values[target_gene]),
-            "n_signatures": int(target_metadata.loc[(timepoint, target_gene), "n_signatures"]),
-            "total_target_cells": target_metadata.loc[(timepoint, target_gene), "total_target_cells"],
-            "median_target_cells": target_metadata.loc[(timepoint, target_gene), "median_target_cells"],
-        }
+    expression_raw, expression_zscore = target_level_zscore_matrix(
+        adata_obj=adata_signature,
+        features=timepoint_targets,
+        row_genes=timepoint_targets,
+        timepoint=timepoint,
     )
 
-silencing_diagonal = pd.DataFrame(diagonal_records).sort_values(
-    ["timepoint", "expression_log2fc"],
-    ascending=[True, True],
+    for target_gene in timepoint_targets:
+        if target_gene not in expression_zscore.index or target_gene not in expression_zscore.columns:
+            continue
+
+        diagonal_records.append(
+            {
+                "timepoint": timepoint,
+                "gene": target_gene,
+                "expression_zscore": float(expression_zscore.loc[target_gene, target_gene]),
+                "expression_log2fc": float(expression_raw.loc[target_gene, target_gene]),
+                "n_signatures": int(target_metadata.loc[(timepoint, target_gene), "n_signatures"]),
+                "total_target_cells": target_metadata.loc[(timepoint, target_gene), "total_target_cells"],
+                "median_target_cells": target_metadata.loc[(timepoint, target_gene), "median_target_cells"],
+            }
+        )
+
+silencing_diagonal = (
+    pd.DataFrame(diagonal_records)
+    .dropna(subset=["expression_zscore"])
+    .sort_values(
+        ["timepoint", "expression_zscore"],
+        ascending=[True, True],
+    )
 )
 
 top_silenced = (
@@ -457,25 +531,31 @@ Purpose: build matched expression and VIPER protein-activity identity matrices f
 
 Expected output: paired heatmaps for `1d` and `4d`, plus a compact diagonal summary.
 
-How to interpret: rows are silenced target genes and columns are measured genes/regulators. The expression heatmap shows metacell `log2FC`; the VIPER heatmap shows inferred protein-activity changes from notebook 05b. Both are signed so blue means reduced after perturbation and red means increased after perturbation, but the numeric scales are different.
+How to interpret: rows are silenced target genes and columns are measured genes/regulators. Both heatmaps show z-scores against the same-timepoint target-level background. Blue means reduced after perturbation and red means increased after perturbation.
 """
     ),
     code(
-        r"""def identity_matrices_for_timepoint(timepoint: str, genes: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
+        r"""def identity_matrices_for_timepoint(timepoint: str, genes: list[str]) -> dict[str, pd.DataFrame]:
     genes = [gene for gene in genes if gene in common_genes]
-    expression_matrix = target_level_matrix(
-        adata_signature,
-        genes,
-        genes,
-        timepoint,
+    expression_raw, expression_zscore = target_level_zscore_matrix(
+        adata_obj=adata_signature,
+        features=genes,
+        row_genes=genes,
+        timepoint=timepoint,
     )
-    activity_matrix = target_level_matrix(
-        adata_activity,
-        genes,
-        genes,
-        timepoint,
+    activity_raw, activity_zscore = target_level_zscore_matrix(
+        adata_obj=adata_activity,
+        features=genes,
+        row_genes=genes,
+        timepoint=timepoint,
     )
-    return expression_matrix, activity_matrix
+    return {
+        "genes": genes,
+        "expression_log2fc": expression_raw,
+        "expression_zscore": expression_zscore,
+        "viper_activity": activity_raw,
+        "viper_activity_zscore": activity_zscore,
+    }
 
 
 def plot_identity_pair(
@@ -484,8 +564,14 @@ def plot_identity_pair(
     activity_matrix: pd.DataFrame,
     figure_stem: str,
 ) -> None:
-    expression_limit = matrix_color_limit(expression_matrix)
-    activity_limit = matrix_color_limit(activity_matrix)
+    values = np.concatenate(
+        [
+            expression_matrix.to_numpy(dtype=float).ravel(),
+            activity_matrix.to_numpy(dtype=float).ravel(),
+        ]
+    )
+    values = values[np.isfinite(values)]
+    color_limit = max(1.0, float(np.nanpercentile(np.abs(values), 98))) if values.size else 1.0
 
     figure_width = max(14, min(40, 0.32 * expression_matrix.shape[1] + 10))
     figure_height = max(8, min(30, 0.18 * expression_matrix.shape[0] + 5))
@@ -496,11 +582,11 @@ def plot_identity_pair(
         expression_matrix,
         cmap="vlag",
         center=0,
-        vmin=-expression_limit,
-        vmax=expression_limit,
+        vmin=-color_limit,
+        vmax=color_limit,
         xticklabels=True,
         yticklabels=True,
-        cbar_kws={"label": "Expression log2FC vs controls"},
+        cbar_kws={"label": "Expression z-score vs target background"},
         ax=axes[0],
     )
     axes[0].set_title(f"{plot_label} expression identity matrix")
@@ -511,11 +597,11 @@ def plot_identity_pair(
         activity_matrix,
         cmap="vlag",
         center=0,
-        vmin=-activity_limit,
-        vmax=activity_limit,
+        vmin=-color_limit,
+        vmax=color_limit,
         xticklabels=True,
         yticklabels=True,
-        cbar_kws={"label": "VIPER activity score"},
+        cbar_kws={"label": "VIPER activity z-score vs target background"},
         ax=axes[1],
     )
     axes[1].set_title(f"{plot_label} VIPER activity identity matrix")
@@ -534,16 +620,11 @@ identity_matrices = {}
 
 for timepoint in TIMEPOINTS:
     genes = top_silenced.loc[top_silenced["timepoint"].eq(timepoint), "gene"].tolist()
-    expression_matrix, activity_matrix = identity_matrices_for_timepoint(timepoint, genes)
-    identity_matrices[timepoint] = {
-        "genes": genes,
-        "expression": expression_matrix,
-        "viper_activity": activity_matrix,
-    }
+    identity_matrices[timepoint] = identity_matrices_for_timepoint(timepoint, genes)
     plot_identity_pair(
         timepoint,
-        expression_matrix,
-        activity_matrix,
+        identity_matrices[timepoint]["expression_zscore"],
+        identity_matrices[timepoint]["viper_activity_zscore"],
         f"metacell_identity_matrices_{timepoint}",
     )
 
@@ -555,7 +636,9 @@ for timepoint, matrices in identity_matrices.items():
             {
                 "timepoint": timepoint,
                 "gene": gene,
-                "expression_log2fc": matrices["expression"].loc[gene, gene],
+                "expression_zscore": matrices["expression_zscore"].loc[gene, gene],
+                "expression_log2fc": matrices["expression_log2fc"].loc[gene, gene],
+                "viper_activity_zscore": matrices["viper_activity_zscore"].loc[gene, gene],
                 "viper_activity": matrices["viper_activity"].loc[gene, gene],
             }
         )
@@ -600,17 +683,12 @@ for timepoint in TIMEPOINTS:
         print(f"No Wnt/TGF/MYC focus genes passed filters for {timepoint}.")
         continue
 
-    expression_matrix, activity_matrix = identity_matrices_for_timepoint(timepoint, focus_genes)
-    pathway_matrices[timepoint] = {
-        "genes": focus_genes,
-        "expression": expression_matrix,
-        "viper_activity": activity_matrix,
-    }
+    pathway_matrices[timepoint] = identity_matrices_for_timepoint(timepoint, focus_genes)
 
     plot_identity_pair(
         f"{timepoint} Wnt/TGF/MYC",
-        expression_matrix,
-        activity_matrix,
+        pathway_matrices[timepoint]["expression_zscore"],
+        pathway_matrices[timepoint]["viper_activity_zscore"],
         f"metacell_identity_matrices_{timepoint}_Wnt_TGF_MYC",
     )
 
@@ -624,7 +702,7 @@ Purpose: rank target-gene perturbations by their metacell VIPER effect on `MYC` 
 
 Expected output: a displayed table of the strongest MYC/MAX activity shifts per timepoint and horizontal bar plots for each timepoint.
 
-How to interpret: negative bars indicate lower inferred MYC or MAX activity after silencing the source gene; positive bars indicate higher inferred activity. These are target-level summaries across guide/construct signatures, not cell-level differential tests.
+How to interpret: negative bars indicate lower inferred MYC or MAX activity after silencing the source gene; positive bars indicate higher inferred activity. Values are z-scores against the same-timepoint target-level background, not cell-level differential tests.
 """
     ),
     code(
@@ -633,42 +711,43 @@ How to interpret: negative bars indicate lower inferred MYC or MAX activity afte
 modulator_records = []
 
 if present_myc_max_targets:
-    activity_focus_values = feature_frame(
-        adata_activity,
-        present_myc_max_targets,
-        valid_obs.index,
-    )
-    activity_focus_by_target = aggregate_by_timepoint_target(
-        activity_focus_values,
-        valid_obs,
-    )
+    for timepoint in TIMEPOINTS:
+        source_targets = timepoint_background_targets(timepoint)
+        activity_raw, activity_zscore = target_level_zscore_matrix(
+            adata_obj=adata_activity,
+            features=present_myc_max_targets,
+            row_genes=source_targets,
+            timepoint=timepoint,
+        )
 
-    for (timepoint, source_gene), values in activity_focus_by_target.iterrows():
-        if (timepoint, source_gene) not in target_metadata.index:
-            continue
+        for source_gene, values in activity_zscore.iterrows():
+            if (timepoint, source_gene) not in target_metadata.index:
+                continue
 
-        for target_gene in present_myc_max_targets:
-            modulator_records.append(
-                {
-                    "timepoint": timepoint,
-                    "source_perturbation": source_gene,
-                    "target_regulator": target_gene,
-                    "n_signatures": int(target_metadata.loc[(timepoint, source_gene), "n_signatures"]),
-                    "total_target_cells": target_metadata.loc[(timepoint, source_gene), "total_target_cells"],
-                    "activity": float(values[target_gene]),
-                }
-            )
+            for target_gene in present_myc_max_targets:
+                modulator_records.append(
+                    {
+                        "timepoint": timepoint,
+                        "source_perturbation": source_gene,
+                        "target_regulator": target_gene,
+                        "n_signatures": int(target_metadata.loc[(timepoint, source_gene), "n_signatures"]),
+                        "total_target_cells": target_metadata.loc[(timepoint, source_gene), "total_target_cells"],
+                        "activity_zscore": float(values[target_gene]),
+                        "activity": float(activity_raw.loc[source_gene, target_gene]),
+                    }
+                )
 else:
     print("Skipping MYC/MAX ranking because neither target regulator is present in the VIPER activity matrix.")
 
 target_modulators = pd.DataFrame(modulator_records)
 
 if not target_modulators.empty:
-    target_modulators["abs_activity"] = target_modulators["activity"].abs()
+    target_modulators = target_modulators.dropna(subset=["activity_zscore"]).copy()
+    target_modulators["abs_activity_zscore"] = target_modulators["activity_zscore"].abs()
     target_modulators = (
         target_modulators
         .sort_values(
-            ["timepoint", "target_regulator", "abs_activity"],
+            ["timepoint", "target_regulator", "abs_activity_zscore"],
             ascending=[True, True, False],
         )
         .groupby(["timepoint", "target_regulator"], observed=True)
@@ -682,24 +761,24 @@ display(target_modulators)
 if target_modulators.empty:
     print("No MYC/MAX target modulators passed the current filters.")
 else:
-    shared_axis_limit = float(target_modulators["activity"].abs().max())
+    shared_axis_limit = float(target_modulators["activity_zscore"].abs().max())
     shared_axis_limit = max(1.0, shared_axis_limit)
 
     for timepoint, plot_data in target_modulators.groupby("timepoint", observed=True):
-        plot_data = plot_data.sort_values(["target_regulator", "activity"]).copy()
+        plot_data = plot_data.sort_values(["target_regulator", "activity_zscore"]).copy()
         plot_data["label"] = (
             plot_data["source_perturbation"].astype(str)
             + " -> "
             + plot_data["target_regulator"].astype(str)
         )
 
-        colors = np.where(plot_data["activity"] < 0, "#1F77B4", "#D62728")
+        colors = np.where(plot_data["activity_zscore"] < 0, "#1F77B4", "#D62728")
 
         fig, ax = plt.subplots(figsize=(10, max(4, 0.28 * plot_data.shape[0])))
-        ax.barh(plot_data["label"], plot_data["activity"], color=colors)
+        ax.barh(plot_data["label"], plot_data["activity_zscore"], color=colors)
         ax.axvline(0, color="black", linewidth=1)
         ax.set_xlim(-shared_axis_limit, shared_axis_limit)
-        ax.set_xlabel("VIPER activity score")
+        ax.set_xlabel("VIPER activity z-score vs target background")
         ax.set_ylabel("Silenced target gene -> target regulator")
         ax.set_title(f"{timepoint} MYC/MAX metacell activity modulators")
         plt.tight_layout()
