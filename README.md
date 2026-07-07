@@ -100,6 +100,7 @@ analysis/notebooks/05_ht29_trek_viper_activity_inference.ipynb
 analysis/notebooks/05b_ht29_trek_metacell_viper_activity_inference.ipynb
 analysis/notebooks/06_ht29_trek_manuscript_viper_activity_playground.ipynb
 analysis/notebooks/07_ht29_trek_viper_protein_activity_gene_silencing_validation.ipynb
+analysis/notebooks/07b_ht29_trek_metacell_viper_protein_activity_gene_silencing_validation.ipynb
 ```
 
 After notebook 03 writes its ARACNe3 manifest on the cluster, submit network

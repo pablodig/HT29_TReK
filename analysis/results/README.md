@@ -345,6 +345,31 @@ Selected figures:
 
 ![4d MYC/MAX modulators](07_viper_protein_activity_gene_silencing_validation/myc_max_activity_modulators_4d.png)
 
+## 07b Metacell Gene-Silencing And VIPER Validation
+
+Notebook:
+
+```text
+analysis/notebooks/07b_ht29_trek_metacell_viper_protein_activity_gene_silencing_validation.ipynb
+```
+
+Notebook 07b adapts notebook 07 to the metacell VIPER lineage. It reads the
+notebook-02b signed `log2FC` metacell signature AnnData and the notebook-05b
+metacell VIPER activity AnnData, aligns rows by shared signature IDs, and then
+summarizes guide/construct signatures to target-gene rows.
+
+Unlike notebook 07, these matrices are not recomputed as cell-level baseline
+z-scores. Expression values are metacell `log2FC` against same-timepoint
+control metacells, and VIPER values are inferred activity scores from notebook
+05b. Negative values keep the same biological interpretation: reduced
+expression or reduced inferred activity after perturbation.
+
+Small figures are written under:
+
+```text
+07b_metacell_viper_protein_activity_gene_silencing_validation/
+```
+
 ## Manuscript Context
 
 The attached bioRxiv manuscript uses the HT29 TReK perturbation dataset to

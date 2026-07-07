@@ -1,0 +1,774 @@
+#!/usr/bin/env python3
+"""Create the HT29 TReK metacell VIPER/gene-silencing validation notebook."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+
+NOTEBOOK_PATH = Path(
+    "analysis/notebooks/07b_ht29_trek_metacell_viper_protein_activity_gene_silencing_validation.ipynb"
+)
+
+
+def markdown(source: str) -> dict:
+    return {"cell_type": "markdown", "metadata": {}, "source": source.splitlines(keepends=True)}
+
+
+def code(source: str) -> dict:
+    return {
+        "cell_type": "code",
+        "execution_count": None,
+        "metadata": {},
+        "outputs": [],
+        "source": source.splitlines(keepends=True),
+    }
+
+
+cells = [
+    markdown(
+        """# Metacell VIPER protein activity and gene silencing validation
+
+This notebook adapts `07_ht29_trek_viper_protein_activity_gene_silencing_validation.ipynb` to the metacell VIPER lineage.
+
+Inputs:
+
+1. `02b_ht29_trek_pyviper_metacell_signature_generation.ipynb`, which saves perturbation-level metacell expression signatures with `.X = log2FC`.
+2. `05b_ht29_trek_metacell_viper_activity_inference.ipynb`, which saves VIPER protein activity inferred from those signed metacell signatures.
+
+Rows in both inputs are `timepoint x legacy_assigned_feature_name` signatures, not cells. This notebook aligns those signature IDs, aggregates guide/construct signatures to target-gene summaries, and then builds matched expression and VIPER identity matrices.
+
+Negative expression values indicate reduced expression after perturbation. Negative VIPER values indicate reduced inferred regulator activity after perturbation.
+"""
+    ),
+    markdown(
+        """## 1. Setup and settings
+
+Purpose: load packages, define input paths, and keep the main analysis settings visible.
+
+Expected output: path checks and a compact settings table.
+
+How to interpret: `AGGREGATION_METHOD` controls how guide/construct-level signatures are summarized to target-gene rows. The default median keeps the target-level identity matrices robust to individual-guide outliers while preserving the upstream sign convention.
+"""
+    ),
+    code(
+        r"""from pathlib import Path
+
+import anndata as ad
+import numpy as np
+import pandas as pd
+import seaborn as sns
+from scipy import sparse
+
+import matplotlib.pyplot as plt
+from IPython.display import display
+
+
+sns.set_theme(style="white", context="notebook")
+pd.set_option("display.max_columns", 120)
+pd.set_option("display.max_rows", 120)
+
+
+PROJECT_ROOT = Path("/groups/ac2248_gp/pd2853/projects/HT29_TReK")
+DATA_ROOT = Path("/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged")
+
+SIGNATURE_H5AD_PATH = (
+    DATA_ROOT
+    / "analysis"
+    / "02b_pyviper_metacell_signature_generation"
+    / "matrices"
+    / "HT29_TReK_legacy_assigned_feature_name_pyviper_metacell_log2fc_signature.h5ad"
+)
+
+ACTIVITY_H5AD_PATH = (
+    DATA_ROOT
+    / "analysis"
+    / "05b_metacell_viper_activity_inference"
+    / "matrices"
+    / "HT29_TReK_metacell_viper_activity.h5ad"
+)
+
+
+TIMEPOINTS = ["1d", "4d"]
+TIMEPOINT_COL = "timepoint"
+PERTURBATION_UNIT_COL = "legacy_assigned_feature_name"
+TARGET_COL = "legacy_silenced_gene"
+ASSIGNMENT_CLASS_COL = "perturbation_assignment_class"
+
+TOP_N = 100
+MIN_SIGNATURES_PER_TARGET = 1
+AGGREGATION_METHOD = "median"
+TOP_MODULATORS_PER_TARGET = 15
+
+WNT_TGF_MYC_GENES = [
+    "MYC",
+    "MAX",
+    "CTNNB1",
+    "TCF7L2",
+    "SMAD2",
+    "SMAD3",
+    "SMAD4",
+    "SOX9",
+    "ID2",
+]
+
+MYC_MAX_TARGETS = ["MYC", "MAX"]
+
+EXCLUDE_LABELS = {
+    "CONTROL",
+    "NA",
+    "UNASSIGNED",
+    "LEGACY_MISSING",
+    "MULTIPLE_GUIDES",
+    "MULTI_GUIDE_MULTI_GENE",
+    "nan",
+    "None",
+}
+
+SAVE_FIGURES = True
+FIGURE_DIR = PROJECT_ROOT / "analysis" / "results" / "07b_metacell_viper_protein_activity_gene_silencing_validation"
+
+if AGGREGATION_METHOD not in {"median", "mean"}:
+    raise ValueError("AGGREGATION_METHOD must be 'median' or 'mean'.")
+
+path_check = pd.DataFrame(
+    [
+        {
+            "label": "SIGNATURE_H5AD_PATH",
+            "path": SIGNATURE_H5AD_PATH,
+            "exists": SIGNATURE_H5AD_PATH.is_file(),
+        },
+        {
+            "label": "ACTIVITY_H5AD_PATH",
+            "path": ACTIVITY_H5AD_PATH,
+            "exists": ACTIVITY_H5AD_PATH.is_file(),
+        },
+        {
+            "label": "FIGURE_DIR",
+            "path": FIGURE_DIR,
+            "exists": FIGURE_DIR.exists(),
+        },
+    ]
+)
+
+settings = pd.Series(
+    {
+        "TIMEPOINTS": TIMEPOINTS,
+        "TIMEPOINT_COL": TIMEPOINT_COL,
+        "PERTURBATION_UNIT_COL": PERTURBATION_UNIT_COL,
+        "TARGET_COL": TARGET_COL,
+        "TOP_N": TOP_N,
+        "MIN_SIGNATURES_PER_TARGET": MIN_SIGNATURES_PER_TARGET,
+        "AGGREGATION_METHOD": AGGREGATION_METHOD,
+        "TOP_MODULATORS_PER_TARGET": TOP_MODULATORS_PER_TARGET,
+        "SAVE_FIGURES": SAVE_FIGURES,
+    },
+    name="value",
+)
+
+display(path_check)
+display(settings.to_frame())
+"""
+    ),
+    markdown(
+        """## 2. Load and align metacell expression and VIPER activity
+
+Purpose: load the notebook-02b signed expression signatures and notebook-05b VIPER activity output, then align both objects by shared signature IDs.
+
+Expected output: dimensions for the expression signature object, activity object, aligned signatures, and retained gene/regulator universe.
+
+How to interpret: downstream matrices only use genes present in both expression-signature features and VIPER regulators. This preserves a matched gene/regulator universe for direct identity-matrix comparison.
+"""
+    ),
+    code(
+        r"""if not SIGNATURE_H5AD_PATH.is_file():
+    raise FileNotFoundError(
+        f"Metacell signature AnnData not found:\n{SIGNATURE_H5AD_PATH}\n\n"
+        "Run notebook 02b with SAVE_SIGNATURE_H5AD=True, or update SIGNATURE_H5AD_PATH."
+    )
+
+if not ACTIVITY_H5AD_PATH.is_file():
+    raise FileNotFoundError(
+        f"Metacell VIPER activity AnnData not found:\n{ACTIVITY_H5AD_PATH}\n\n"
+        "Run notebook 05b with SAVE_ACTIVITY_H5AD=True, or update ACTIVITY_H5AD_PATH."
+    )
+
+adata_signature = ad.read_h5ad(SIGNATURE_H5AD_PATH)
+adata_activity = ad.read_h5ad(ACTIVITY_H5AD_PATH)
+
+adata_signature.var_names_make_unique()
+adata_activity.var_names_make_unique()
+
+adata_signature.obs_names = adata_signature.obs_names.astype(str)
+adata_activity.obs_names = adata_activity.obs_names.astype(str)
+adata_signature.var_names = adata_signature.var_names.astype(str)
+adata_activity.var_names = adata_activity.var_names.astype(str)
+
+shared_signatures = pd.Index(adata_signature.obs_names).intersection(
+    pd.Index(adata_activity.obs_names)
+)
+
+adata_signature = adata_signature[shared_signatures, :].copy()
+adata_activity = adata_activity[shared_signatures, :].copy()
+
+required_signature_obs = {TIMEPOINT_COL, PERTURBATION_UNIT_COL, TARGET_COL}
+missing_signature_obs = required_signature_obs.difference(adata_signature.obs.columns)
+if missing_signature_obs:
+    raise ValueError(
+        f"The metacell signature AnnData is missing required obs columns: {sorted(missing_signature_obs)}"
+    )
+
+required_activity_obs = {TIMEPOINT_COL, PERTURBATION_UNIT_COL, TARGET_COL}
+missing_activity_obs = required_activity_obs.difference(adata_activity.obs.columns)
+if missing_activity_obs:
+    raise ValueError(
+        f"The metacell activity AnnData is missing required obs columns: {sorted(missing_activity_obs)}"
+    )
+
+obs = adata_signature.obs.copy()
+for column in [TIMEPOINT_COL, PERTURBATION_UNIT_COL, TARGET_COL, ASSIGNMENT_CLASS_COL]:
+    if column in obs.columns:
+        obs[column] = obs[column].astype("string").fillna("NA")
+    if column in adata_activity.obs.columns:
+        adata_activity.obs[column] = adata_activity.obs[column].astype("string").fillna("NA")
+
+metadata_mismatch_records = []
+for column in [TIMEPOINT_COL, PERTURBATION_UNIT_COL, TARGET_COL]:
+    mismatch_count = int((obs[column].astype(str) != adata_activity.obs[column].astype(str)).sum())
+    metadata_mismatch_records.append({"column": column, "n_mismatched_signatures": mismatch_count})
+
+metadata_mismatches = pd.DataFrame(metadata_mismatch_records)
+if (metadata_mismatches["n_mismatched_signatures"] > 0).any():
+    display(metadata_mismatches)
+    raise ValueError("Expression signature and VIPER activity metadata do not match after signature alignment.")
+
+expression_genes = set(adata_signature.var_names.astype(str))
+activity_genes = set(adata_activity.var_names.astype(str))
+common_genes = sorted(expression_genes & activity_genes)
+
+signature_group_summary = (
+    obs
+    .groupby(TIMEPOINT_COL, observed=True)
+    .agg(
+        n_signatures=(PERTURBATION_UNIT_COL, "size"),
+        n_targets=(TARGET_COL, "nunique"),
+        median_target_cells=("n_target_cells", "median") if "n_target_cells" in obs.columns else (PERTURBATION_UNIT_COL, "size"),
+    )
+    .reset_index()
+    .sort_values(TIMEPOINT_COL)
+)
+
+print("Metacell expression signature object:", adata_signature)
+print("Metacell VIPER activity object:", adata_activity)
+print("Shared signatures:", len(shared_signatures))
+print("Genes shared between expression signatures and VIPER activity:", len(common_genes))
+print("Expression-only genes not used:", len(expression_genes - set(common_genes)))
+print("Activity-only regulators not used:", len(activity_genes - set(common_genes)))
+
+display(metadata_mismatches)
+display(signature_group_summary)
+"""
+    ),
+    markdown(
+        """## 3. Matrix helpers and metacell convention
+
+Purpose: define helpers for extracting feature matrices and aggregating guide/construct signatures to target-gene summaries.
+
+Expected output: no plot is produced here; the section prepares reusable functions for the following analyses.
+
+How to interpret: values are not recalculated against a new cell-level baseline. Expression values are notebook-02b `log2FC` signatures; VIPER values are notebook-05b inferred activity values from those signatures.
+"""
+    ),
+    code(
+        r"""def dense_matrix(X) -> np.ndarray:
+    if sparse.issparse(X):
+        return np.asarray(X.toarray())
+    return np.asarray(X)
+
+
+def feature_frame(adata_obj: ad.AnnData, features: list[str], obs_names: list[str] | pd.Index) -> pd.DataFrame:
+    present_features = [feature for feature in features if feature in adata_obj.var_names]
+    if not present_features:
+        raise ValueError("None of the requested features are present in the AnnData object.")
+
+    obs_names = pd.Index(obs_names).astype(str)
+    matrix = dense_matrix(adata_obj[obs_names.tolist(), present_features].X)
+    return pd.DataFrame(matrix, index=obs_names, columns=present_features)
+
+
+def aggregate_by_timepoint_target(feature_values: pd.DataFrame, obs_table: pd.DataFrame) -> pd.DataFrame:
+    obs_aligned = obs_table.loc[feature_values.index]
+    grouped = feature_values.groupby(
+        [
+            obs_aligned[TIMEPOINT_COL].astype(str),
+            obs_aligned[TARGET_COL].astype(str),
+        ],
+        observed=True,
+    )
+
+    if AGGREGATION_METHOD == "median":
+        aggregated = grouped.median()
+    else:
+        aggregated = grouped.mean()
+
+    aggregated.index = pd.MultiIndex.from_tuples(
+        aggregated.index,
+        names=[TIMEPOINT_COL, TARGET_COL],
+    )
+    return aggregated
+
+
+def target_level_matrix(
+    adata_obj: ad.AnnData,
+    features: list[str],
+    row_genes: list[str],
+    timepoint: str,
+) -> pd.DataFrame:
+    row_genes = [gene for gene in row_genes if gene in features]
+    signature_mask = obs[TIMEPOINT_COL].eq(timepoint) & obs[TARGET_COL].isin(row_genes)
+    signature_ids = obs.index[signature_mask].tolist()
+
+    if not signature_ids:
+        return pd.DataFrame(index=row_genes, columns=features, dtype=float)
+
+    values = feature_frame(adata_obj, features, signature_ids)
+    aggregated = aggregate_by_timepoint_target(values, obs.loc[signature_ids])
+
+    if timepoint not in aggregated.index.get_level_values(TIMEPOINT_COL):
+        return pd.DataFrame(index=row_genes, columns=features, dtype=float)
+
+    timepoint_matrix = aggregated.xs(timepoint, level=TIMEPOINT_COL)
+    return timepoint_matrix.reindex(index=row_genes, columns=features)
+
+
+def matrix_color_limit(matrix: pd.DataFrame, percentile: float = 98, minimum: float = 1.0) -> float:
+    values = matrix.to_numpy(dtype=float).ravel()
+    values = values[np.isfinite(values)]
+    if values.size == 0:
+        return minimum
+    return max(minimum, float(np.nanpercentile(np.abs(values), percentile)))
+
+
+def save_current_figure(stem: str, dpi: int = 300) -> None:
+    if not SAVE_FIGURES:
+        return
+    FIGURE_DIR.mkdir(parents=True, exist_ok=True)
+    safe_stem = str(stem).replace("/", "_").replace(" ", "_")
+    for suffix in ["png", "pdf"]:
+        outfile = FIGURE_DIR / f"{safe_stem}.{suffix}"
+        plt.gcf().savefig(outfile, dpi=dpi, bbox_inches="tight")
+        print("Saved figure:", outfile)
+"""
+    ),
+    markdown(
+        """## 4. Select the top expression-silenced genes
+
+Purpose: find target-gene perturbations where the targeted transcript itself has the strongest negative metacell `log2FC`.
+
+Expected output: `top_silenced`, a table containing up to the top 100 expression-decreased target genes for each timepoint.
+
+How to interpret: more negative `expression_log2fc` values indicate stronger targeted transcript reduction in the metacell signature. These selected genes define the row and column universe for the main identity matrices.
+"""
+    ),
+    code(
+        r"""valid_signature_mask = (
+    obs[TIMEPOINT_COL].isin(TIMEPOINTS)
+    & ~obs[TARGET_COL].isin(EXCLUDE_LABELS)
+    & obs[TARGET_COL].isin(common_genes)
+)
+
+valid_obs = obs.loc[valid_signature_mask].copy()
+
+target_metadata_agg = {
+    "n_signatures": (PERTURBATION_UNIT_COL, "size"),
+}
+if "n_target_cells" in valid_obs.columns:
+    target_metadata_agg["total_target_cells"] = ("n_target_cells", "sum")
+    target_metadata_agg["median_target_cells"] = ("n_target_cells", "median")
+
+target_metadata = (
+    valid_obs
+    .groupby([TIMEPOINT_COL, TARGET_COL], observed=True)
+    .agg(**target_metadata_agg)
+    .sort_index()
+)
+
+if "total_target_cells" not in target_metadata.columns:
+    target_metadata["total_target_cells"] = np.nan
+    target_metadata["median_target_cells"] = np.nan
+
+target_metadata = target_metadata.loc[
+    target_metadata["n_signatures"] >= MIN_SIGNATURES_PER_TARGET
+].copy()
+
+candidate_targets = sorted(set(valid_obs[TARGET_COL].astype(str)) & set(common_genes))
+
+expression_diagonal_values = feature_frame(
+    adata_signature,
+    candidate_targets,
+    valid_obs.index,
+)
+
+expression_by_target = aggregate_by_timepoint_target(
+    expression_diagonal_values,
+    valid_obs,
+)
+
+diagonal_records = []
+for (timepoint, target_gene), values in expression_by_target.iterrows():
+    if (timepoint, target_gene) not in target_metadata.index:
+        continue
+    if target_gene not in expression_by_target.columns:
+        continue
+
+    diagonal_records.append(
+        {
+            "timepoint": timepoint,
+            "gene": target_gene,
+            "expression_log2fc": float(values[target_gene]),
+            "n_signatures": int(target_metadata.loc[(timepoint, target_gene), "n_signatures"]),
+            "total_target_cells": target_metadata.loc[(timepoint, target_gene), "total_target_cells"],
+            "median_target_cells": target_metadata.loc[(timepoint, target_gene), "median_target_cells"],
+        }
+    )
+
+silencing_diagonal = pd.DataFrame(diagonal_records).sort_values(
+    ["timepoint", "expression_log2fc"],
+    ascending=[True, True],
+)
+
+top_silenced = (
+    silencing_diagonal
+    .groupby("timepoint", observed=True)
+    .head(TOP_N)
+    .reset_index(drop=True)
+)
+
+print("Target groups tested:", silencing_diagonal.shape[0])
+print("Top silenced genes retained:", top_silenced.shape[0])
+display(top_silenced)
+"""
+    ),
+    markdown(
+        """## 5. Top-gene expression and VIPER identity matrices
+
+Purpose: build matched expression and VIPER protein-activity identity matrices for the same top genes at each timepoint.
+
+Expected output: paired heatmaps for `1d` and `4d`, plus a compact diagonal summary.
+
+How to interpret: rows are silenced target genes and columns are measured genes/regulators. The expression heatmap shows metacell `log2FC`; the VIPER heatmap shows inferred protein-activity changes from notebook 05b. Both are signed so blue means reduced after perturbation and red means increased after perturbation, but the numeric scales are different.
+"""
+    ),
+    code(
+        r"""def identity_matrices_for_timepoint(timepoint: str, genes: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
+    genes = [gene for gene in genes if gene in common_genes]
+    expression_matrix = target_level_matrix(
+        adata_signature,
+        genes,
+        genes,
+        timepoint,
+    )
+    activity_matrix = target_level_matrix(
+        adata_activity,
+        genes,
+        genes,
+        timepoint,
+    )
+    return expression_matrix, activity_matrix
+
+
+def plot_identity_pair(
+    plot_label: str,
+    expression_matrix: pd.DataFrame,
+    activity_matrix: pd.DataFrame,
+    figure_stem: str,
+) -> None:
+    expression_limit = matrix_color_limit(expression_matrix)
+    activity_limit = matrix_color_limit(activity_matrix)
+
+    figure_width = max(14, min(40, 0.32 * expression_matrix.shape[1] + 10))
+    figure_height = max(8, min(30, 0.18 * expression_matrix.shape[0] + 5))
+
+    fig, axes = plt.subplots(1, 2, figsize=(figure_width, figure_height), constrained_layout=True)
+
+    sns.heatmap(
+        expression_matrix,
+        cmap="vlag",
+        center=0,
+        vmin=-expression_limit,
+        vmax=expression_limit,
+        xticklabels=True,
+        yticklabels=True,
+        cbar_kws={"label": "Expression log2FC vs controls"},
+        ax=axes[0],
+    )
+    axes[0].set_title(f"{plot_label} expression identity matrix")
+    axes[0].set_xlabel("Measured gene")
+    axes[0].set_ylabel("Silenced target gene")
+
+    sns.heatmap(
+        activity_matrix,
+        cmap="vlag",
+        center=0,
+        vmin=-activity_limit,
+        vmax=activity_limit,
+        xticklabels=True,
+        yticklabels=True,
+        cbar_kws={"label": "VIPER activity score"},
+        ax=axes[1],
+    )
+    axes[1].set_title(f"{plot_label} VIPER activity identity matrix")
+    axes[1].set_xlabel("Measured regulator")
+    axes[1].set_ylabel("Silenced target gene")
+
+    for ax in axes:
+        ax.tick_params(axis="x", labelrotation=90, labelsize=7)
+        ax.tick_params(axis="y", labelrotation=0, labelsize=7)
+
+    save_current_figure(figure_stem)
+    plt.show()
+
+
+identity_matrices = {}
+
+for timepoint in TIMEPOINTS:
+    genes = top_silenced.loc[top_silenced["timepoint"].eq(timepoint), "gene"].tolist()
+    expression_matrix, activity_matrix = identity_matrices_for_timepoint(timepoint, genes)
+    identity_matrices[timepoint] = {
+        "genes": genes,
+        "expression": expression_matrix,
+        "viper_activity": activity_matrix,
+    }
+    plot_identity_pair(
+        timepoint,
+        expression_matrix,
+        activity_matrix,
+        f"metacell_identity_matrices_{timepoint}",
+    )
+
+
+diagonal_summary = []
+for timepoint, matrices in identity_matrices.items():
+    for gene in matrices["genes"]:
+        diagonal_summary.append(
+            {
+                "timepoint": timepoint,
+                "gene": gene,
+                "expression_log2fc": matrices["expression"].loc[gene, gene],
+                "viper_activity": matrices["viper_activity"].loc[gene, gene],
+            }
+        )
+
+diagonal_summary = pd.DataFrame(diagonal_summary)
+display(diagonal_summary)
+"""
+    ),
+    markdown(
+        """## 6. Wnt/TGF/MYC focused matrices
+
+Purpose: inspect the manuscript-style Wnt/TGF/MYC module in the same expression-versus-VIPER format used above.
+
+Expected output: paired expression and VIPER heatmaps for focus genes such as `MYC`, `MAX`, `CTNNB1`, `TCF7L2`, `SMAD2`, `SMAD3`, `SMAD4`, `SOX9`, and `ID2`, whenever they are present in both feature spaces and have metacell signatures at the timepoint.
+
+How to interpret: rows and columns are the same focus genes. Blue values indicate reduced expression or reduced inferred protein activity after silencing the row gene.
+"""
+    ),
+    code(
+        r"""pathway_matrices = {}
+pathway_gene_summary = []
+
+for timepoint in TIMEPOINTS:
+    focus_genes = []
+
+    for gene in WNT_TGF_MYC_GENES:
+        if gene not in common_genes:
+            continue
+        if (timepoint, gene) not in target_metadata.index:
+            continue
+        focus_genes.append(gene)
+
+    pathway_gene_summary.append(
+        {
+            "timepoint": timepoint,
+            "n_focus_genes_plotted": len(focus_genes),
+            "focus_genes_plotted": ", ".join(focus_genes),
+        }
+    )
+
+    if not focus_genes:
+        print(f"No Wnt/TGF/MYC focus genes passed filters for {timepoint}.")
+        continue
+
+    expression_matrix, activity_matrix = identity_matrices_for_timepoint(timepoint, focus_genes)
+    pathway_matrices[timepoint] = {
+        "genes": focus_genes,
+        "expression": expression_matrix,
+        "viper_activity": activity_matrix,
+    }
+
+    plot_identity_pair(
+        f"{timepoint} Wnt/TGF/MYC",
+        expression_matrix,
+        activity_matrix,
+        f"metacell_identity_matrices_{timepoint}_Wnt_TGF_MYC",
+    )
+
+display(pd.DataFrame(pathway_gene_summary))
+"""
+    ),
+    markdown(
+        """## 7. MYC and MAX activity modulators
+
+Purpose: rank target-gene perturbations by their metacell VIPER effect on `MYC` and `MAX`.
+
+Expected output: a displayed table of the strongest MYC/MAX activity shifts per timepoint and horizontal bar plots for each timepoint.
+
+How to interpret: negative bars indicate lower inferred MYC or MAX activity after silencing the source gene; positive bars indicate higher inferred activity. These are target-level summaries across guide/construct signatures, not cell-level differential tests.
+"""
+    ),
+    code(
+        r"""present_myc_max_targets = [gene for gene in MYC_MAX_TARGETS if gene in adata_activity.var_names]
+
+modulator_records = []
+
+if present_myc_max_targets:
+    activity_focus_values = feature_frame(
+        adata_activity,
+        present_myc_max_targets,
+        valid_obs.index,
+    )
+    activity_focus_by_target = aggregate_by_timepoint_target(
+        activity_focus_values,
+        valid_obs,
+    )
+
+    for (timepoint, source_gene), values in activity_focus_by_target.iterrows():
+        if (timepoint, source_gene) not in target_metadata.index:
+            continue
+
+        for target_gene in present_myc_max_targets:
+            modulator_records.append(
+                {
+                    "timepoint": timepoint,
+                    "source_perturbation": source_gene,
+                    "target_regulator": target_gene,
+                    "n_signatures": int(target_metadata.loc[(timepoint, source_gene), "n_signatures"]),
+                    "total_target_cells": target_metadata.loc[(timepoint, source_gene), "total_target_cells"],
+                    "activity": float(values[target_gene]),
+                }
+            )
+else:
+    print("Skipping MYC/MAX ranking because neither target regulator is present in the VIPER activity matrix.")
+
+target_modulators = pd.DataFrame(modulator_records)
+
+if not target_modulators.empty:
+    target_modulators["abs_activity"] = target_modulators["activity"].abs()
+    target_modulators = (
+        target_modulators
+        .sort_values(
+            ["timepoint", "target_regulator", "abs_activity"],
+            ascending=[True, True, False],
+        )
+        .groupby(["timepoint", "target_regulator"], observed=True)
+        .head(TOP_MODULATORS_PER_TARGET)
+        .reset_index(drop=True)
+    )
+
+display(target_modulators)
+
+
+if target_modulators.empty:
+    print("No MYC/MAX target modulators passed the current filters.")
+else:
+    shared_axis_limit = float(target_modulators["activity"].abs().max())
+    shared_axis_limit = max(1.0, shared_axis_limit)
+
+    for timepoint, plot_data in target_modulators.groupby("timepoint", observed=True):
+        plot_data = plot_data.sort_values(["target_regulator", "activity"]).copy()
+        plot_data["label"] = (
+            plot_data["source_perturbation"].astype(str)
+            + " -> "
+            + plot_data["target_regulator"].astype(str)
+        )
+
+        colors = np.where(plot_data["activity"] < 0, "#1F77B4", "#D62728")
+
+        fig, ax = plt.subplots(figsize=(10, max(4, 0.28 * plot_data.shape[0])))
+        ax.barh(plot_data["label"], plot_data["activity"], color=colors)
+        ax.axvline(0, color="black", linewidth=1)
+        ax.set_xlim(-shared_axis_limit, shared_axis_limit)
+        ax.set_xlabel("VIPER activity score")
+        ax.set_ylabel("Silenced target gene -> target regulator")
+        ax.set_title(f"{timepoint} MYC/MAX metacell activity modulators")
+        plt.tight_layout()
+
+        save_current_figure(f"metacell_myc_max_activity_modulators_{timepoint}")
+        plt.show()
+"""
+    ),
+    markdown(
+        """## 8. Session info
+
+Purpose: record the software versions used to run this notebook.
+
+Expected output: package and environment versions.
+
+How to interpret: keep this with saved outputs so metacell expression and VIPER validation results can be traced to the runtime environment.
+"""
+    ),
+    code(
+        r"""import platform
+
+session_info = pd.Series(
+    {
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+        "anndata": ad.__version__,
+        "numpy": np.__version__,
+        "pandas": pd.__version__,
+        "seaborn": sns.__version__,
+    },
+    name="version",
+)
+
+display(session_info.to_frame())
+"""
+    ),
+]
+
+
+notebook = {
+    "cells": cells,
+    "metadata": {
+        "kernelspec": {
+            "display_name": "Python 3",
+            "language": "python",
+            "name": "python3",
+        },
+        "language_info": {
+            "codemirror_mode": {"name": "ipython", "version": 3},
+            "file_extension": ".py",
+            "mimetype": "text/x-python",
+            "name": "python",
+            "nbconvert_exporter": "python",
+            "pygments_lexer": "ipython3",
+            "version": "3",
+        },
+    },
+    "nbformat": 4,
+    "nbformat_minor": 5,
+}
+
+
+def main() -> None:
+    NOTEBOOK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with NOTEBOOK_PATH.open("w", encoding="utf-8") as handle:
+        json.dump(notebook, handle, indent=1)
+        handle.write("\n")
+    print(f"Wrote {NOTEBOOK_PATH}")
+
+
+if __name__ == "__main__":
+    main()
