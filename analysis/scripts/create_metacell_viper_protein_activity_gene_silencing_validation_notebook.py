@@ -648,7 +648,118 @@ display(diagonal_summary)
 """
     ),
     markdown(
-        """## 6. Wnt/TGF/MYC focused matrices
+        """## 6. Top VIPER self-inactivation identity matrices
+
+Purpose: select target-gene perturbations whose own VIPER protein activity decreases the most, then build matched expression and VIPER identity matrices for those same genes.
+
+Expected output: `top_viper_inactivated`, a displayed table of up to the top 100 self-inactivated VIPER regulators per timepoint, followed by paired expression and VIPER heatmaps.
+
+How to interpret: this complements section 5. Section 5 asks whether strong expression silencing corresponds to VIPER self-activity changes. This section asks the reciprocal question: for perturbations with the strongest inferred self-activity decrease, does the expression identity matrix show the expected targeted transcript reduction?
+"""
+    ),
+    code(
+        r"""viper_self_records = []
+
+for timepoint in TIMEPOINTS:
+    timepoint_targets = [
+        gene
+        for gene in timepoint_background_targets(timepoint)
+        if gene in common_genes
+    ]
+
+    if not timepoint_targets:
+        continue
+
+    activity_raw, activity_zscore = target_level_zscore_matrix(
+        adata_obj=adata_activity,
+        features=timepoint_targets,
+        row_genes=timepoint_targets,
+        timepoint=timepoint,
+    )
+    expression_raw, expression_zscore = target_level_zscore_matrix(
+        adata_obj=adata_signature,
+        features=timepoint_targets,
+        row_genes=timepoint_targets,
+        timepoint=timepoint,
+    )
+
+    for target_gene in timepoint_targets:
+        if target_gene not in activity_zscore.index or target_gene not in activity_zscore.columns:
+            continue
+        if target_gene not in expression_zscore.index or target_gene not in expression_zscore.columns:
+            continue
+
+        viper_self_records.append(
+            {
+                "timepoint": timepoint,
+                "gene": target_gene,
+                "viper_activity_zscore": float(activity_zscore.loc[target_gene, target_gene]),
+                "viper_activity": float(activity_raw.loc[target_gene, target_gene]),
+                "expression_zscore": float(expression_zscore.loc[target_gene, target_gene]),
+                "expression_log2fc": float(expression_raw.loc[target_gene, target_gene]),
+                "n_signatures": int(target_metadata.loc[(timepoint, target_gene), "n_signatures"]),
+                "total_target_cells": target_metadata.loc[(timepoint, target_gene), "total_target_cells"],
+                "median_target_cells": target_metadata.loc[(timepoint, target_gene), "median_target_cells"],
+            }
+        )
+
+viper_self_diagonal = (
+    pd.DataFrame(viper_self_records)
+    .dropna(subset=["viper_activity_zscore"])
+    .sort_values(
+        ["timepoint", "viper_activity_zscore"],
+        ascending=[True, True],
+    )
+)
+
+top_viper_inactivated = (
+    viper_self_diagonal
+    .groupby("timepoint", observed=True)
+    .head(TOP_N)
+    .reset_index(drop=True)
+)
+
+print("Target groups tested for VIPER self-activity:", viper_self_diagonal.shape[0])
+print("Top VIPER self-inactivated genes retained:", top_viper_inactivated.shape[0])
+display(top_viper_inactivated)
+
+
+viper_selected_identity_matrices = {}
+
+for timepoint in TIMEPOINTS:
+    genes = top_viper_inactivated.loc[
+        top_viper_inactivated["timepoint"].eq(timepoint),
+        "gene",
+    ].tolist()
+    viper_selected_identity_matrices[timepoint] = identity_matrices_for_timepoint(timepoint, genes)
+    plot_identity_pair(
+        f"{timepoint} VIPER-selected",
+        viper_selected_identity_matrices[timepoint]["expression_zscore"],
+        viper_selected_identity_matrices[timepoint]["viper_activity_zscore"],
+        f"metacell_viper_selected_identity_matrices_{timepoint}",
+    )
+
+
+viper_selected_diagonal_summary = []
+for timepoint, matrices in viper_selected_identity_matrices.items():
+    for gene in matrices["genes"]:
+        viper_selected_diagonal_summary.append(
+            {
+                "timepoint": timepoint,
+                "gene": gene,
+                "expression_zscore": matrices["expression_zscore"].loc[gene, gene],
+                "expression_log2fc": matrices["expression_log2fc"].loc[gene, gene],
+                "viper_activity_zscore": matrices["viper_activity_zscore"].loc[gene, gene],
+                "viper_activity": matrices["viper_activity"].loc[gene, gene],
+            }
+        )
+
+viper_selected_diagonal_summary = pd.DataFrame(viper_selected_diagonal_summary)
+display(viper_selected_diagonal_summary)
+"""
+    ),
+    markdown(
+        """## 7. Wnt/TGF/MYC focused matrices
 
 Purpose: inspect the manuscript-style Wnt/TGF/MYC module in the same expression-versus-VIPER format used above.
 
@@ -696,7 +807,7 @@ display(pd.DataFrame(pathway_gene_summary))
 """
     ),
     markdown(
-        """## 7. MYC and MAX activity modulators
+        """## 8. MYC and MAX activity modulators
 
 Purpose: rank target-gene perturbations by their metacell VIPER effect on `MYC` and `MAX`.
 
@@ -788,7 +899,7 @@ else:
 """
     ),
     markdown(
-        """## 8. Session info
+        """## 9. Session info
 
 Purpose: record the software versions used to run this notebook.
 
