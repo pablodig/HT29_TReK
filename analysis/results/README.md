@@ -12,9 +12,9 @@ data tree instead:
 
 The overall analysis goal is to reprocess the HT29 TReK pooled CRISPRi/CROP-seq
 dataset, validate cell and perturbation quality, build ARACNe-derived regulatory
-networks, infer single-cell VIPER protein activity, and use those activity
-profiles to inspect manuscript-inspired regulatory modules such as
-Wnt/TGF/MYC, MAX/MYC, and E2F/cell-cycle programs.
+networks, infer single-cell VIPER protein activity, prepare metacell VIPER
+signatures, and use those activity profiles to inspect manuscript-inspired
+regulatory modules such as Wnt/TGF/MYC, MAX/MYC, and E2F/cell-cycle programs.
 
 ## Reading The Results
 
@@ -44,6 +44,7 @@ are then z-scored against the same baseline.
 ```text
 01_initial_matrix_exploration/
 02_metacell_generation/
+02b_pyviper_metacell_signature_generation/
 04_viper_interactome_generation/
 05_single_cell_viper_activity_inference/
 06_manuscript_viper_activity_playground/
@@ -129,6 +130,36 @@ Large ARACNe-ready metacell matrices are written on the cluster under:
 
 ```text
 /groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/02_metacell_generation_pyviper/aracne_input/
+```
+
+## 02b pyVIPER Metacell Signature Generation
+
+Notebook:
+
+```text
+analysis/notebooks/02b_ht29_trek_pyviper_metacell_signature_generation.ipynb
+```
+
+This notebook builds perturbation-level metacell signatures for pyVIPER input.
+Each default row is a `timepoint x legacy_assigned_feature_name` metacell
+signature. Targeting cells are summed from raw counts, normalized to 10,000
+counts, and compared against same-timepoint bootstrapped control metacells with
+the same number of cells.
+
+Key parameters:
+
+- Default perturbation unit: `legacy_assigned_feature_name`.
+- Controls are detected from `legacy_silenced_gene == "CONTROL"` and
+  non-targeting feature prefixes.
+- 100 same-timepoint control subsamples are used by default.
+- `.X` in the saved AnnData stores signed `log2FC`, where negative values mean
+  reduced expression after perturbation and positive values mean increased
+  expression.
+
+The pyVIPER-ready signature AnnData is written on the cluster under:
+
+```text
+/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/02b_pyviper_metacell_signature_generation/matrices/
 ```
 
 ## 04 VIPER Interactome Generation

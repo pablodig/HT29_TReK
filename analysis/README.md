@@ -3,7 +3,8 @@
 The `analysis/` directory starts after raw Cell Ranger preprocessing and legacy
 guide-assignment mapping. It contains notebooks and helper scripts for QC,
 metacell generation, ARACNe3 network preparation, pyVIPER interactome creation,
-single-cell protein-activity inference, and manuscript-inspired validation.
+single-cell and metacell protein-activity inference inputs, and
+manuscript-inspired validation.
 
 Large intermediate and final matrix outputs are written to the cluster data
 tree. Small figures, tables, summaries, and plot-ready extracts are written to
@@ -41,6 +42,7 @@ intermediate object.
 | `00_ht29_trek_three_matrix_paper_benchmark.ipynb` | Compare available matrices with paper-level summary metrics. | Benchmark summaries for orientation. |
 | `01_ht29_trek_matrix_initial_exploration.ipynb` | Join expression and legacy assignments, compute QC, classify perturbation assignment status, run Scrublet, and save QC AnnData objects. | QC figures/tables in `analysis/results/01_initial_matrix_exploration/`; large `.h5ad` files under the data root. |
 | `02_ht29_trek_metacell_generation_pyviper.ipynb` | Build representative metacells by timepoint for ARACNe network inference. | Metacell figures in `analysis/results/02_metacell_generation/`; ARACNe-ready matrices under the data root. |
+| `02b_ht29_trek_pyviper_metacell_signature_generation.ipynb` | Build perturbation-level metacell `log2FC` signatures for pyVIPER input using same-timepoint bootstrapped controls. | Signature `.h5ad`, metadata, and QC summaries under the data root. |
 | `03_ht29_trek_aracne3_network_inputs.ipynb` | Normalize metacell expression, build regulator files, validate expression/regulator pairs, and write ARACNe3 run manifests. | ARACNe3 input TSVs and manifests under the data root. |
 | `04_ht29_trek_viper_interactome_generation.ipynb` | Convert completed ARACNe3 networks into pyVIPER interactomes. | Interactome summaries under the data root; network preview figures in `analysis/results/04_viper_interactome_generation/`. |
 | `05_ht29_trek_viper_activity_inference.ipynb` | Infer single-cell VIPER protein activity using the selected `1d` and `4d` interactomes. | Activity figures in `analysis/results/05_single_cell_viper_activity_inference/`; full activity `.h5ad` under the data root. |
@@ -87,8 +89,10 @@ analysis/scripts/submit_aracne3_array.sh
 analysis/scripts/run_aracne3.sh
 ```
 
-Notebook-creation scripts are also kept in `analysis/scripts/` so the notebooks
-can be regenerated in a controlled way after structural edits.
+Notebook-creation scripts, including
+`create_pyviper_metacell_signature_notebook.py`, are also kept in
+`analysis/scripts/` so the notebooks can be regenerated in a controlled way
+after structural edits.
 
 ## Results Guide
 

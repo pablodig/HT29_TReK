@@ -10,8 +10,8 @@ The current workflow has two major parts:
 1. `preprocessing/`: Cell Ranger processing, timepoint aggregation, and legacy
    guide-assignment mapping.
 2. `analysis/`: QC, perturbation-set construction, metacell generation, ARACNe3
-   network inference inputs, pyVIPER interactome generation, single-cell VIPER
-   activity inference, and manuscript-inspired validation.
+   network inference inputs, pyVIPER interactome generation, single-cell and
+   metacell VIPER activity inputs, and manuscript-inspired validation.
 
 ## Project Objective
 
@@ -22,6 +22,7 @@ stack from raw or reprocessed matrices:
 - Recover per-cell perturbation labels from legacy barcode-assignment objects.
 - QC cells and genes while preserving 1d/24h and 4d/96h timepoints.
 - Build representative metacells for regulatory-network inference.
+- Build perturbation-level metacell signatures for pyVIPER activity inference.
 - Generate ARACNe3 networks and convert them into pyVIPER interactomes.
 - Infer single-cell protein activity with pyVIPER.
 - Inspect whether perturbations produce expected expression and protein-activity
@@ -91,6 +92,7 @@ The main notebook sequence is:
 analysis/notebooks/00_ht29_trek_three_matrix_paper_benchmark.ipynb
 analysis/notebooks/01_ht29_trek_matrix_initial_exploration.ipynb
 analysis/notebooks/02_ht29_trek_metacell_generation_pyviper.ipynb
+analysis/notebooks/02b_ht29_trek_pyviper_metacell_signature_generation.ipynb
 analysis/notebooks/03_ht29_trek_aracne3_network_inputs.ipynb
 analysis/notebooks/04_ht29_trek_viper_interactome_generation.ipynb
 analysis/notebooks/05_ht29_trek_viper_activity_inference.ipynb

@@ -123,7 +123,6 @@ Ask the user before making changes that would:
 - Change the gene/regulator universe used for comparisons.
 - Replace an existing normalization, pseudobulk, or VIPER workflow.
 - Regenerate large processed objects.
-- Add new dependencies.
 - Reorganize directories.
 - Delete or overwrite existing outputs.
 - Modify SLURM resource requests for large jobs.
