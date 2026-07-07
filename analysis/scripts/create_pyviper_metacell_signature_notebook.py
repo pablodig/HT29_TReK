@@ -221,14 +221,56 @@ print("Layers:", list(adata.layers.keys()))
 print("First 10 genes:", adata.var_names[:10].tolist())"""
     ),
     code(
-        r"""adata_counts = adata.copy()
+        r"""def summarize_count_like_matrix(X, max_values: int = 100_000) -> pd.Series:
+    if sparse.issparse(X):
+        values = np.asarray(X.data)
+    else:
+        values = np.asarray(X).ravel()
 
-if "counts" in adata_counts.layers:
+    if values.size > max_values:
+        values = values[:max_values]
+
+    finite = bool(np.isfinite(values).all()) if values.size else True
+    nonnegative = bool((values >= 0).all()) if values.size else True
+    integer_like = bool(np.allclose(values, np.round(values))) if values.size else True
+
+    return pd.Series(
+        {
+            "n_values_checked": int(values.size),
+            "all_finite": finite,
+            "nonnegative": nonnegative,
+            "integer_like": integer_like,
+            "min_checked_value": float(values.min()) if values.size else 0.0,
+            "max_checked_value": float(values.max()) if values.size else 0.0,
+        }
+    )
+
+
+adata_counts = adata.copy()
+counts_layer_present_before = "counts" in adata_counts.layers
+
+if counts_layer_present_before:
     adata_counts.X = adata_counts.layers["counts"].copy()
     print("Using adata.layers['counts'] as the raw count matrix.")
 else:
+    count_like_summary = summarize_count_like_matrix(adata_counts.X)
+    display(count_like_summary.to_frame("value"))
+
+    if not (
+        bool(count_like_summary["all_finite"])
+        and bool(count_like_summary["nonnegative"])
+        and bool(count_like_summary["integer_like"])
+    ):
+        raise ValueError(
+            "No counts layer was found, and current X does not look like raw UMI counts. "
+            "Use an AnnData object with raw counts in .X or .layers['counts'] before building metacell signatures."
+        )
+
     adata_counts.layers["counts"] = adata_counts.X.copy()
-    print("No counts layer found. Treating current X as raw counts.")
+    print(
+        "No counts layer was present before this cell. Current X looks count-like, "
+        "so copying X into adata.layers['counts']."
+    )
 
 adata_counts.obs[TIMEPOINT_COL] = adata_counts.obs[TIMEPOINT_COL].astype("string").fillna("NA")
 adata_counts.obs[PERTURBATION_UNIT_COL] = (
