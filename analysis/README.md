@@ -46,6 +46,7 @@ intermediate object.
 | `03_ht29_trek_aracne3_network_inputs.ipynb` | Normalize metacell expression, build regulator files, validate expression/regulator pairs, and write ARACNe3 run manifests. | ARACNe3 input TSVs and manifests under the data root. |
 | `04_ht29_trek_viper_interactome_generation.ipynb` | Convert completed ARACNe3 networks into pyVIPER interactomes. | Interactome summaries under the data root; network preview figures in `analysis/results/04_viper_interactome_generation/`. |
 | `05_ht29_trek_viper_activity_inference.ipynb` | Infer single-cell VIPER protein activity using the selected `1d` and `4d` interactomes. | Activity figures in `analysis/results/05_single_cell_viper_activity_inference/`; full activity `.h5ad` under the data root. |
+| `05b_ht29_trek_metacell_viper_activity_inference.ipynb` | Infer VIPER protein activity from notebook-02b signed perturbation metacell signatures. | Activity figures in `analysis/results/05b_metacell_viper_activity_inference/`; full activity `.h5ad` under the data root. |
 | `06_ht29_trek_manuscript_viper_activity_playground.ipynb` | Recreate lightweight manuscript-inspired VIPER analyses and exploratory activity-edge summaries. | Figures, summaries, tables, and plot data in `analysis/results/06_manuscript_viper_activity_playground/`. |
 | `07_ht29_trek_viper_protein_activity_gene_silencing_validation.ipynb` | Build compact expression/VIPER identity matrices and MYC/MAX activity-modulator plots. | Focused figures in `analysis/results/07_viper_protein_activity_gene_silencing_validation/`. |
 
@@ -90,7 +91,8 @@ analysis/scripts/run_aracne3.sh
 ```
 
 Notebook-creation scripts, including
-`create_pyviper_metacell_signature_notebook.py`, are also kept in
+`create_pyviper_metacell_signature_notebook.py` and
+`create_metacell_viper_activity_inference_notebook.py`, are also kept in
 `analysis/scripts/` so the notebooks can be regenerated in a controlled way
 after structural edits.
 

@@ -12,8 +12,8 @@ data tree instead:
 
 The overall analysis goal is to reprocess the HT29 TReK pooled CRISPRi/CROP-seq
 dataset, validate cell and perturbation quality, build ARACNe-derived regulatory
-networks, infer single-cell VIPER protein activity, prepare metacell VIPER
-signatures, and use those activity profiles to inspect manuscript-inspired
+networks, infer single-cell and perturbation-metacell VIPER protein activity,
+and use those activity profiles to inspect manuscript-inspired
 regulatory modules such as Wnt/TGF/MYC, MAX/MYC, and E2F/cell-cycle programs.
 
 ## Reading The Results
@@ -47,6 +47,7 @@ are then z-scored against the same baseline.
 02b_pyviper_metacell_signature_generation/
 04_viper_interactome_generation/
 05_single_cell_viper_activity_inference/
+05b_metacell_viper_activity_inference/
 06_manuscript_viper_activity_playground/
 07_viper_protein_activity_gene_silencing_validation/
 ```
@@ -149,8 +150,8 @@ the same number of cells.
 Key parameters:
 
 - Default perturbation unit: `legacy_assigned_feature_name`.
-- Controls are detected from `legacy_silenced_gene == "CONTROL"` and
-  non-targeting feature prefixes.
+- Controls are detected from `legacy_silenced_gene == "CONTROL"`, the
+  repo-native collapsed label for individual `CONTROL-*` guide features.
 - 100 same-timepoint control subsamples are used by default.
 - `.X` in the saved AnnData stores signed `log2FC`, where negative values mean
   reduced expression after perturbation and positive values mean increased
@@ -231,6 +232,31 @@ These are not necessarily the most causal regulators. They mark regulators
 whose inferred activity varies strongly across the plotted single-cell activity
 landscape. Many are associated with chromatin regulation, RNA processing,
 proliferation, or mitotic/cell-cycle state.
+
+## 05b Metacell VIPER Activity Inference
+
+Notebook:
+
+```text
+analysis/notebooks/05b_ht29_trek_metacell_viper_activity_inference.ipynb
+```
+
+This notebook runs pyVIPER on the notebook-02b signed `log2FC` metacell
+signature AnnData. Rows remain perturbation metacell signatures rather than
+single cells, and the default run keeps `1d` and `4d` signatures matched to the
+corresponding timepoint interactomes.
+
+Small figures are written under:
+
+```text
+05b_metacell_viper_activity_inference/
+```
+
+The full metacell activity AnnData is written on the cluster under:
+
+```text
+/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/05b_metacell_viper_activity_inference/matrices/
+```
 
 ## 06 Manuscript-Inspired VIPER Activity Playground
 

@@ -25,6 +25,7 @@ stack from raw or reprocessed matrices:
 - Build perturbation-level metacell signatures for pyVIPER activity inference.
 - Generate ARACNe3 networks and convert them into pyVIPER interactomes.
 - Infer single-cell protein activity with pyVIPER.
+- Infer perturbation-metacell protein activity with pyVIPER.
 - Inspect whether perturbations produce expected expression and protein-activity
   effects, especially in Wnt/TGF/MYC, MAX/MYC, and E2F/cell-cycle examples.
 
@@ -96,6 +97,7 @@ analysis/notebooks/02b_ht29_trek_pyviper_metacell_signature_generation.ipynb
 analysis/notebooks/03_ht29_trek_aracne3_network_inputs.ipynb
 analysis/notebooks/04_ht29_trek_viper_interactome_generation.ipynb
 analysis/notebooks/05_ht29_trek_viper_activity_inference.ipynb
+analysis/notebooks/05b_ht29_trek_metacell_viper_activity_inference.ipynb
 analysis/notebooks/06_ht29_trek_manuscript_viper_activity_playground.ipynb
 analysis/notebooks/07_ht29_trek_viper_protein_activity_gene_silencing_validation.ipynb
 ```
