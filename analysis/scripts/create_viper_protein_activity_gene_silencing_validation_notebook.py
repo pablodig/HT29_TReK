@@ -34,9 +34,10 @@ This notebook is a compact replacement for the identity-matrix pieces of noteboo
 
 Goal:
 
-1. Find the top 100 silenced genes at `1d` and `4d` from the expression AnnData.
-2. Build expression identity matrices for those genes.
-3. Build VIPER protein-activity identity matrices using the exact same genes.
+1. Score direct target-gene expression decreases in the single-cell expression AnnData.
+2. Build all-perturbation expression and VIPER identity overviews for `1d` and `4d`.
+3. Select the top VIPER self-inactivated genes and build matched expression/VIPER identity matrices.
+4. Keep the Wnt/TGF/MYC and MYC/MAX views comparable to the metacell notebook `07b`.
 
 Matrix values are baseline-relative z-scores, so negative values mean lower expression or lower VIPER activity after silencing.
 """
@@ -99,6 +100,7 @@ PERTURBATION_COL = "legacy_silenced_gene"
 TOP_N = 100
 MIN_CELLS = 30
 NORMALIZE_TARGET_SUM = 10_000
+MAX_HEATMAP_TICK_LABELS = 120
 TOP_MODULATORS_PER_TARGET = 15
 
 WNT_TGF_MYC_GENES = [
@@ -326,51 +328,145 @@ display(top_silenced)
 """
     ),
     markdown(
-        """## 5. Top-gene expression and VIPER identity matrices
+        """## 5. All-perturbation expression and VIPER identity overview
 
-Purpose: build matched expression and VIPER protein-activity identity matrices for the same top 100 genes at each timepoint.
+Purpose: build matched expression and VIPER protein-activity identity matrices across all testable target-gene perturbations at each timepoint.
 
-Expected output: paired heatmaps for `1d` and `4d`, plus a compact diagonal summary. Rows are silenced genes and columns are measured genes/regulators.
+Expected output: paired overview heatmaps for `1d` and `4d`, plus a compact diagonal summary across all included target genes.
 
-How to interpret: the expression heatmap shows mRNA changes, while the VIPER heatmap shows inferred protein-activity changes. Blue means lower than baseline and red means higher than baseline. The diagonal is the direct self-effect for each silenced gene.
+How to interpret: rows are silenced target genes and columns are measured genes/regulators. Genes are shown alphabetically to avoid imposing a top-hit ordering on the overview. Both heatmaps show z-scores against the same-timepoint single-cell baseline. Blue means reduced after perturbation and red means increased after perturbation.
 """
     ),
     code(
-        r"""def identity_matrices_for_timepoint(timepoint, genes):
+        r"""def expression_matrix_for_genes(genes: list[str]):
+    # Build a log-normalized expression matrix for the selected genes
+    gene_indices = [expression_gene_to_idx[gene] for gene in genes]
+    raw = expression_X[:, gene_indices]
+    scale = np.divide(
+        NORMALIZE_TARGET_SUM,
+        total_counts,
+        out=np.zeros_like(total_counts, dtype=float),
+        where=total_counts > 0,
+    )
+
+    if sparse.issparse(raw):
+        normalized = raw.multiply(scale[:, None]).tocsr()
+        normalized.data = np.log1p(normalized.data)
+        return normalized
+
+    return np.log1p(np.asarray(raw) * scale[:, None])
+
+
+def activity_matrix_for_genes(genes: list[str]):
+    # Extract VIPER protein activity for the selected regulators
+    gene_indices = [activity_gene_to_idx[gene] for gene in genes]
+    matrix = adata_activity.X[:, gene_indices]
+    return matrix if sparse.issparse(matrix) else np.asarray(matrix)
+
+
+def row_mean(matrix, row_idx: np.ndarray) -> np.ndarray:
+    # Compute column means for a set of rows
+    values = matrix[row_idx, :]
+    return np.asarray(values.mean(axis=0)).ravel().astype(float)
+
+
+def row_sd(matrix, row_idx: np.ndarray) -> np.ndarray:
+    # Compute column standard deviations for a set of rows
+    values = matrix[row_idx, :]
+    n_rows = len(row_idx)
+    means = row_mean(matrix, row_idx)
+
+    if n_rows < 2:
+        return np.full(matrix.shape[1], np.nan)
+
+    if sparse.issparse(values):
+        mean_squares = np.asarray(values.power(2).mean(axis=0)).ravel().astype(float)
+    else:
+        dense_values = np.asarray(values)
+        mean_squares = np.mean(dense_values * dense_values, axis=0)
+
+    variance = (mean_squares - means * means) * n_rows / (n_rows - 1)
+    return np.sqrt(np.maximum(variance, 0))
+
+
+def zscore_from_means(group_mean: np.ndarray, baseline_mean: np.ndarray, baseline_sd: np.ndarray) -> np.ndarray:
+    # Convert group means to baseline-relative z-scores
+    return np.divide(
+        group_mean - baseline_mean,
+        baseline_sd,
+        out=np.full(group_mean.shape, np.nan, dtype=float),
+        where=baseline_sd > 0,
+    )
+
+
+def identity_matrices_for_timepoint(timepoint: str, genes: list[str]) -> dict[str, pd.DataFrame]:
     # Build expression and VIPER identity matrices with the exact same rows and columns
-    expression_matrix = pd.DataFrame(np.nan, index=genes, columns=genes)
-    activity_matrix = pd.DataFrame(np.nan, index=genes, columns=genes)
+    genes = [gene for gene in genes if gene in common_genes]
+    expression_selected = expression_matrix_for_genes(genes)
+    activity_selected = activity_matrix_for_genes(genes)
+
+    expression_lognorm = pd.DataFrame(np.nan, index=genes, columns=genes)
+    expression_zscore = pd.DataFrame(np.nan, index=genes, columns=genes)
+    viper_activity = pd.DataFrame(np.nan, index=genes, columns=genes)
+    viper_activity_zscore = pd.DataFrame(np.nan, index=genes, columns=genes)
 
     for source_gene in genes:
         group_mask = obs[TIMEPOINT_COL].eq(timepoint) & obs[PERTURBATION_COL].eq(source_gene)
         group_idx = np.flatnonzero(group_mask.to_numpy())
         background_idx = baseline_indices(timepoint, source_gene)
 
-        for measured_gene in genes:
-            expression_matrix.loc[source_gene, measured_gene] = change_zscore(
-                expression_vector(measured_gene),
-                group_idx,
-                background_idx,
-            )
-            activity_matrix.loc[source_gene, measured_gene] = change_zscore(
-                activity_vector(measured_gene),
-                group_idx,
-                background_idx,
-            )
+        expression_group_mean = row_mean(expression_selected, group_idx)
+        expression_baseline_mean = row_mean(expression_selected, background_idx)
+        expression_baseline_sd = row_sd(expression_selected, background_idx)
+        expression_group_zscore = zscore_from_means(
+            expression_group_mean,
+            expression_baseline_mean,
+            expression_baseline_sd,
+        )
 
-    return expression_matrix, activity_matrix
+        activity_group_mean = row_mean(activity_selected, group_idx)
+        activity_baseline_mean = row_mean(activity_selected, background_idx)
+        activity_baseline_sd = row_sd(activity_selected, background_idx)
+        activity_group_zscore = zscore_from_means(
+            activity_group_mean,
+            activity_baseline_mean,
+            activity_baseline_sd,
+        )
+
+        expression_lognorm.loc[source_gene, :] = expression_group_mean
+        expression_zscore.loc[source_gene, :] = expression_group_zscore
+        viper_activity.loc[source_gene, :] = activity_group_mean
+        viper_activity_zscore.loc[source_gene, :] = activity_group_zscore
+
+    return {
+        "genes": genes,
+        "expression_lognorm": expression_lognorm,
+        "expression_zscore": expression_zscore,
+        "viper_activity": viper_activity,
+        "viper_activity_zscore": viper_activity_zscore,
+    }
 
 
-def plot_identity_pair(timepoint, expression_matrix, activity_matrix):
+def plot_identity_pair(
+    plot_label: str,
+    expression_matrix: pd.DataFrame,
+    activity_matrix: pd.DataFrame,
+    figure_stem: str,
+) -> None:
     # Use one shared color scale so expression and activity are visually comparable
-    values = np.concatenate([
-        expression_matrix.to_numpy(dtype=float).ravel(),
-        activity_matrix.to_numpy(dtype=float).ravel(),
-    ])
-    color_limit = np.nanpercentile(np.abs(values), 98)
-    color_limit = max(1.0, float(color_limit))
+    values = np.concatenate(
+        [
+            expression_matrix.to_numpy(dtype=float).ravel(),
+            activity_matrix.to_numpy(dtype=float).ravel(),
+        ]
+    )
+    values = values[np.isfinite(values)]
+    color_limit = max(1.0, float(np.nanpercentile(np.abs(values), 98))) if values.size else 1.0
+
     figure_width = max(14, min(40, 0.32 * expression_matrix.shape[1] + 10))
     figure_height = max(8, min(30, 0.18 * expression_matrix.shape[0] + 5))
+    show_x_labels = expression_matrix.shape[1] <= MAX_HEATMAP_TICK_LABELS
+    show_y_labels = expression_matrix.shape[0] <= MAX_HEATMAP_TICK_LABELS
 
     fig, axes = plt.subplots(1, 2, figsize=(figure_width, figure_height), constrained_layout=True)
 
@@ -380,14 +476,14 @@ def plot_identity_pair(timepoint, expression_matrix, activity_matrix):
         center=0,
         vmin=-color_limit,
         vmax=color_limit,
-        xticklabels=True,
-        yticklabels=True,
+        xticklabels=show_x_labels,
+        yticklabels=show_y_labels,
         cbar_kws={"label": "Expression z-score vs baseline"},
         ax=axes[0],
     )
-    axes[0].set_title(f"{timepoint} expression identity matrix")
+    axes[0].set_title(f"{plot_label} expression identity matrix")
     axes[0].set_xlabel("Measured gene")
-    axes[0].set_ylabel("Silenced gene")
+    axes[0].set_ylabel("Silenced target gene")
 
     sns.heatmap(
         activity_matrix,
@@ -395,61 +491,160 @@ def plot_identity_pair(timepoint, expression_matrix, activity_matrix):
         center=0,
         vmin=-color_limit,
         vmax=color_limit,
-        xticklabels=True,
-        yticklabels=True,
+        xticklabels=show_x_labels,
+        yticklabels=show_y_labels,
         cbar_kws={"label": "VIPER activity z-score vs baseline"},
         ax=axes[1],
     )
-    axes[1].set_title(f"{timepoint} VIPER activity identity matrix")
+    axes[1].set_title(f"{plot_label} VIPER activity identity matrix")
     axes[1].set_xlabel("Measured regulator")
-    axes[1].set_ylabel("Silenced gene")
+    axes[1].set_ylabel("Silenced target gene")
 
     for ax in axes:
-        ax.tick_params(axis="x", labelrotation=90, labelsize=5)
-        ax.tick_params(axis="y", labelrotation=0, labelsize=5)
+        ax.tick_params(axis="x", labelrotation=90, labelsize=7)
+        ax.tick_params(axis="y", labelrotation=0, labelsize=7)
+        for collection in ax.collections:
+            collection.set_rasterized(True)
 
     if SAVE_FIGURES:
         FIGURE_DIR.mkdir(parents=True, exist_ok=True)
-        safe_timepoint = str(timepoint).replace("/", "_").replace(" ", "_")
-        fig.savefig(FIGURE_DIR / f"identity_matrices_{safe_timepoint}.png", dpi=300)
+        fig.savefig(FIGURE_DIR / f"{figure_stem}.png", dpi=300)
 
     plt.show()
 
 
-# Build and plot 1d and 4d matrices
-identity_matrices = {}
+all_identity_matrices = {}
+overview_gene_counts = []
 
 for timepoint in TIMEPOINTS:
-    genes = top_silenced.loc[top_silenced["timepoint"].eq(timepoint), "gene"].tolist()
-    expression_matrix, activity_matrix = identity_matrices_for_timepoint(timepoint, genes)
-    identity_matrices[timepoint] = {
-        "genes": genes,
-        "expression": expression_matrix,
-        "viper_activity": activity_matrix,
-    }
-    plot_identity_pair(timepoint, expression_matrix, activity_matrix)
+    genes = sorted(
+        silencing_diagonal.loc[
+            silencing_diagonal["timepoint"].eq(timepoint),
+            "gene",
+        ].drop_duplicates()
+    )
+    overview_gene_counts.append(
+        {
+            "timepoint": timepoint,
+            "n_targets_in_overview": len(genes),
+        }
+    )
+    all_identity_matrices[timepoint] = identity_matrices_for_timepoint(timepoint, genes)
+    plot_identity_pair(
+        f"{timepoint} all perturbations",
+        all_identity_matrices[timepoint]["expression_zscore"],
+        all_identity_matrices[timepoint]["viper_activity_zscore"],
+        f"single_cell_all_perturbation_identity_matrices_{timepoint}",
+    )
+
+overview_gene_counts = pd.DataFrame(overview_gene_counts)
+display(overview_gene_counts)
 
 
-# Quick diagonal comparison for the selected genes
-diagonal_summary = []
-for timepoint, matrices in identity_matrices.items():
-    genes = matrices["genes"]
-    for gene in genes:
-        diagonal_summary.append(
+overview_diagonal_summary = []
+for timepoint, matrices in all_identity_matrices.items():
+    for gene in matrices["genes"]:
+        overview_diagonal_summary.append(
             {
                 "timepoint": timepoint,
                 "gene": gene,
-                "expression_silencing_zscore": matrices["expression"].loc[gene, gene],
-                "viper_activity_zscore": matrices["viper_activity"].loc[gene, gene],
+                "expression_zscore": matrices["expression_zscore"].loc[gene, gene],
+                "expression_lognorm": matrices["expression_lognorm"].loc[gene, gene],
+                "viper_activity_zscore": matrices["viper_activity_zscore"].loc[gene, gene],
+                "viper_activity": matrices["viper_activity"].loc[gene, gene],
             }
         )
 
-diagonal_summary = pd.DataFrame(diagonal_summary)
-display(diagonal_summary)
+overview_diagonal_summary = pd.DataFrame(overview_diagonal_summary)
+display(overview_diagonal_summary)
 """
     ),
     markdown(
-        """## 6. Wnt/TGF/MYC focused matrices
+        """## 6. Top VIPER self-inactivation identity matrices
+
+Purpose: select target-gene perturbations whose own VIPER protein activity decreases the most, then build matched expression and VIPER identity matrices for those same genes.
+
+Expected output: `top_viper_inactivated`, a displayed table of up to the top 100 self-inactivated VIPER regulators per timepoint, followed by paired expression and VIPER heatmaps.
+
+How to interpret: this complements the all-perturbation overview in section 5. Section 6 asks a focused question: for perturbations with the strongest inferred self-activity decrease, does the expression identity matrix show the expected targeted transcript reduction?
+"""
+    ),
+    code(
+        r"""coverage_lookup = silencing_diagonal.set_index(["timepoint", "gene"])
+viper_self_records = []
+
+for timepoint, matrices in all_identity_matrices.items():
+    for gene in matrices["genes"]:
+        viper_self_records.append(
+            {
+                "timepoint": timepoint,
+                "gene": gene,
+                "viper_activity_zscore": matrices["viper_activity_zscore"].loc[gene, gene],
+                "viper_activity": matrices["viper_activity"].loc[gene, gene],
+                "expression_zscore": matrices["expression_zscore"].loc[gene, gene],
+                "expression_lognorm": matrices["expression_lognorm"].loc[gene, gene],
+                "n_cells": int(coverage_lookup.loc[(timepoint, gene), "n_cells"]),
+                "n_baseline_cells": int(coverage_lookup.loc[(timepoint, gene), "n_baseline_cells"]),
+            }
+        )
+
+viper_self_diagonal = (
+    pd.DataFrame(viper_self_records)
+    .dropna(subset=["viper_activity_zscore"])
+    .sort_values(
+        ["timepoint", "viper_activity_zscore"],
+        ascending=[True, True],
+    )
+)
+
+top_viper_inactivated = (
+    viper_self_diagonal
+    .groupby("timepoint", observed=True)
+    .head(TOP_N)
+    .reset_index(drop=True)
+)
+
+print("Target groups tested for VIPER self-activity:", viper_self_diagonal.shape[0])
+print("Top VIPER self-inactivated genes retained:", top_viper_inactivated.shape[0])
+display(top_viper_inactivated)
+
+
+viper_selected_identity_matrices = {}
+
+for timepoint in TIMEPOINTS:
+    genes = top_viper_inactivated.loc[
+        top_viper_inactivated["timepoint"].eq(timepoint),
+        "gene",
+    ].tolist()
+    viper_selected_identity_matrices[timepoint] = identity_matrices_for_timepoint(timepoint, genes)
+    plot_identity_pair(
+        f"{timepoint} VIPER-selected",
+        viper_selected_identity_matrices[timepoint]["expression_zscore"],
+        viper_selected_identity_matrices[timepoint]["viper_activity_zscore"],
+        f"single_cell_viper_selected_identity_matrices_{timepoint}",
+    )
+
+
+viper_selected_diagonal_summary = []
+for timepoint, matrices in viper_selected_identity_matrices.items():
+    for gene in matrices["genes"]:
+        viper_selected_diagonal_summary.append(
+            {
+                "timepoint": timepoint,
+                "gene": gene,
+                "expression_zscore": matrices["expression_zscore"].loc[gene, gene],
+                "expression_lognorm": matrices["expression_lognorm"].loc[gene, gene],
+                "viper_activity_zscore": matrices["viper_activity_zscore"].loc[gene, gene],
+                "viper_activity": matrices["viper_activity"].loc[gene, gene],
+            }
+        )
+
+viper_selected_diagonal_summary = pd.DataFrame(viper_selected_diagonal_summary)
+display(viper_selected_diagonal_summary)
+"""
+    ),
+    markdown(
+        """## 7. Wnt/TGF/MYC focused matrices
 
 Purpose: inspect the manuscript-style Wnt/TGF/MYC module in the same expression-versus-VIPER format used above.
 
@@ -488,24 +683,20 @@ for timepoint in TIMEPOINTS:
         print(f"No Wnt/TGF/MYC focus genes passed filters for {timepoint}.")
         continue
 
-    expression_matrix, activity_matrix = identity_matrices_for_timepoint(timepoint, focus_genes)
-    pathway_matrices[timepoint] = {
-        "genes": focus_genes,
-        "expression": expression_matrix,
-        "viper_activity": activity_matrix,
-    }
+    pathway_matrices[timepoint] = identity_matrices_for_timepoint(timepoint, focus_genes)
 
     plot_identity_pair(
         f"{timepoint} Wnt/TGF/MYC",
-        expression_matrix,
-        activity_matrix,
+        pathway_matrices[timepoint]["expression_zscore"],
+        pathway_matrices[timepoint]["viper_activity_zscore"],
+        f"single_cell_identity_matrices_{timepoint}_Wnt_TGF_MYC",
     )
 
 display(pd.DataFrame(pathway_gene_summary))
 """
     ),
     markdown(
-        """## 7. MYC and MAX activity modulators
+        """## 8. MYC and MAX activity modulators
 
 Purpose: rank perturbation groups by their VIPER protein-activity effect on `MYC` and `MAX`, similar to the focused modulator view in notebook 06.
 
@@ -568,6 +759,9 @@ display(target_modulators)
 if target_modulators.empty:
     print("No MYC/MAX target modulators passed the current filters.")
 else:
+    shared_axis_limit = float(target_modulators["activity_zscore"].abs().max())
+    shared_axis_limit = max(1.0, shared_axis_limit)
+
     for timepoint, plot_data in target_modulators.groupby("timepoint", observed=True):
         plot_data = plot_data.sort_values(["target_regulator", "activity_zscore"]).copy()
         plot_data["label"] = (
@@ -581,6 +775,7 @@ else:
         fig, ax = plt.subplots(figsize=(10, max(4, 0.28 * plot_data.shape[0])))
         ax.barh(plot_data["label"], plot_data["activity_zscore"], color=colors)
         ax.axvline(0, color="black", linewidth=1)
+        ax.set_xlim(-shared_axis_limit, shared_axis_limit)
         ax.set_xlabel("VIPER activity z-score vs baseline")
         ax.set_ylabel("Silenced gene -> target regulator")
         ax.set_title(f"{timepoint} MYC/MAX activity modulators")
