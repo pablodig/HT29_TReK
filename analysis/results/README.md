@@ -365,11 +365,11 @@ in displayed summaries for auditability. Negative z-scores keep the same
 biological interpretation: reduced expression or reduced inferred activity
 after perturbation.
 
-Section 5 selects genes by the strongest expression self-silencing. Section 6
-selects genes by the strongest VIPER self-activity decrease, then reuses that
-same gene set for the paired expression matrix. These two sections test
-different alignments between targeted transcript knockdown and inferred
-protein-activity self-inactivation.
+Section 5 shows an all-perturbation overview across every testable target gene
+at each timepoint. Section 6 then focuses on the strongest VIPER self-activity
+decreases and reuses that ranked gene set for the paired expression matrix.
+Together, these sections separate the broad identity-matrix structure from the
+focused self-inactivation hits.
 
 Small figures are written under:
 

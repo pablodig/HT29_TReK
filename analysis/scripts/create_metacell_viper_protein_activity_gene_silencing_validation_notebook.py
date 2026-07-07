@@ -100,6 +100,7 @@ TOP_N = 100
 MIN_SIGNATURES_PER_TARGET = 1
 AGGREGATION_METHOD = "median"
 ZSCORE_BACKGROUND = "same_timepoint_targets"
+MAX_HEATMAP_TICK_LABELS = 120
 TOP_MODULATORS_PER_TARGET = 15
 
 WNT_TGF_MYC_GENES = [
@@ -163,6 +164,7 @@ settings = pd.Series(
         "MIN_SIGNATURES_PER_TARGET": MIN_SIGNATURES_PER_TARGET,
         "AGGREGATION_METHOD": AGGREGATION_METHOD,
         "ZSCORE_BACKGROUND": ZSCORE_BACKGROUND,
+        "MAX_HEATMAP_TICK_LABELS": MAX_HEATMAP_TICK_LABELS,
         "TOP_MODULATORS_PER_TARGET": TOP_MODULATORS_PER_TARGET,
         "SAVE_FIGURES": SAVE_FIGURES,
     },
@@ -525,13 +527,13 @@ display(top_silenced)
 """
     ),
     markdown(
-        """## 5. Top-gene expression and VIPER identity matrices
+        """## 5. All-perturbation expression and VIPER identity overview
 
-Purpose: build matched expression and VIPER protein-activity identity matrices for the same top genes at each timepoint.
+Purpose: build matched expression and VIPER protein-activity identity matrices across all testable target-gene perturbations at each timepoint.
 
-Expected output: paired heatmaps for `1d` and `4d`, plus a compact diagonal summary.
+Expected output: paired overview heatmaps for `1d` and `4d`, plus a compact diagonal summary across all included target genes.
 
-How to interpret: rows are silenced target genes and columns are measured genes/regulators. Both heatmaps show z-scores against the same-timepoint target-level background. Blue means reduced after perturbation and red means increased after perturbation.
+How to interpret: rows are silenced target genes and columns are measured genes/regulators. Genes are shown alphabetically to avoid imposing a top-hit ordering on the overview. Both heatmaps show z-scores against the same-timepoint target-level background. Blue means reduced after perturbation and red means increased after perturbation.
 """
     ),
     code(
@@ -575,6 +577,8 @@ def plot_identity_pair(
 
     figure_width = max(14, min(40, 0.32 * expression_matrix.shape[1] + 10))
     figure_height = max(8, min(30, 0.18 * expression_matrix.shape[0] + 5))
+    show_x_labels = expression_matrix.shape[1] <= MAX_HEATMAP_TICK_LABELS
+    show_y_labels = expression_matrix.shape[0] <= MAX_HEATMAP_TICK_LABELS
 
     fig, axes = plt.subplots(1, 2, figsize=(figure_width, figure_height), constrained_layout=True)
 
@@ -584,8 +588,8 @@ def plot_identity_pair(
         center=0,
         vmin=-color_limit,
         vmax=color_limit,
-        xticklabels=True,
-        yticklabels=True,
+        xticklabels=show_x_labels,
+        yticklabels=show_y_labels,
         cbar_kws={"label": "Expression z-score vs target background"},
         ax=axes[0],
     )
@@ -599,8 +603,8 @@ def plot_identity_pair(
         center=0,
         vmin=-color_limit,
         vmax=color_limit,
-        xticklabels=True,
-        yticklabels=True,
+        xticklabels=show_x_labels,
+        yticklabels=show_y_labels,
         cbar_kws={"label": "VIPER activity z-score vs target background"},
         ax=axes[1],
     )
@@ -611,28 +615,45 @@ def plot_identity_pair(
     for ax in axes:
         ax.tick_params(axis="x", labelrotation=90, labelsize=7)
         ax.tick_params(axis="y", labelrotation=0, labelsize=7)
+        for collection in ax.collections:
+            collection.set_rasterized(True)
 
     save_current_figure(figure_stem)
     plt.show()
 
 
-identity_matrices = {}
+all_identity_matrices = {}
+overview_gene_counts = []
 
 for timepoint in TIMEPOINTS:
-    genes = top_silenced.loc[top_silenced["timepoint"].eq(timepoint), "gene"].tolist()
-    identity_matrices[timepoint] = identity_matrices_for_timepoint(timepoint, genes)
+    genes = sorted(
+        silencing_diagonal.loc[
+            silencing_diagonal["timepoint"].eq(timepoint),
+            "gene",
+        ].drop_duplicates()
+    )
+    overview_gene_counts.append(
+        {
+            "timepoint": timepoint,
+            "n_targets_in_overview": len(genes),
+        }
+    )
+    all_identity_matrices[timepoint] = identity_matrices_for_timepoint(timepoint, genes)
     plot_identity_pair(
-        timepoint,
-        identity_matrices[timepoint]["expression_zscore"],
-        identity_matrices[timepoint]["viper_activity_zscore"],
-        f"metacell_identity_matrices_{timepoint}",
+        f"{timepoint} all perturbations",
+        all_identity_matrices[timepoint]["expression_zscore"],
+        all_identity_matrices[timepoint]["viper_activity_zscore"],
+        f"metacell_all_perturbation_identity_matrices_{timepoint}",
     )
 
+overview_gene_counts = pd.DataFrame(overview_gene_counts)
+display(overview_gene_counts)
 
-diagonal_summary = []
-for timepoint, matrices in identity_matrices.items():
+
+overview_diagonal_summary = []
+for timepoint, matrices in all_identity_matrices.items():
     for gene in matrices["genes"]:
-        diagonal_summary.append(
+        overview_diagonal_summary.append(
             {
                 "timepoint": timepoint,
                 "gene": gene,
@@ -643,8 +664,8 @@ for timepoint, matrices in identity_matrices.items():
             }
         )
 
-diagonal_summary = pd.DataFrame(diagonal_summary)
-display(diagonal_summary)
+overview_diagonal_summary = pd.DataFrame(overview_diagonal_summary)
+display(overview_diagonal_summary)
 """
     ),
     markdown(
@@ -654,7 +675,7 @@ Purpose: select target-gene perturbations whose own VIPER protein activity decre
 
 Expected output: `top_viper_inactivated`, a displayed table of up to the top 100 self-inactivated VIPER regulators per timepoint, followed by paired expression and VIPER heatmaps.
 
-How to interpret: this complements section 5. Section 5 asks whether strong expression silencing corresponds to VIPER self-activity changes. This section asks the reciprocal question: for perturbations with the strongest inferred self-activity decrease, does the expression identity matrix show the expected targeted transcript reduction?
+How to interpret: this complements the all-perturbation overview in section 5. Section 6 asks a focused question: for perturbations with the strongest inferred self-activity decrease, does the expression identity matrix show the expected targeted transcript reduction?
 """
     ),
     code(
