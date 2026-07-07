@@ -135,7 +135,6 @@ ASSIGNMENT_CLASS_COL = "perturbation_assignment_class"
 VALID_PERTURBATION_CLASSES = {"SINGLE_GUIDE", "MULTI_GUIDE_SAME_GENE"}
 
 CONTROL_TARGET_LABELS = {"CONTROL"}
-CONTROL_FEATURE_PREFIXES = ("NON_TARGETING_CONTROL",)
 EXCLUDE_TARGET_LABELS = {
     "NA",
     "UNASSIGNED",
@@ -163,7 +162,6 @@ settings = pd.Series(
         "ASSIGNMENT_CLASS_COL": ASSIGNMENT_CLASS_COL,
         "VALID_PERTURBATION_CLASSES": sorted(VALID_PERTURBATION_CLASSES),
         "CONTROL_TARGET_LABELS": sorted(CONTROL_TARGET_LABELS),
-        "CONTROL_FEATURE_PREFIXES": CONTROL_FEATURE_PREFIXES,
         "EXCLUDE_TARGET_LABELS": sorted(EXCLUDE_TARGET_LABELS),
         "MIN_TARGET_CELLS_PER_METACELL": MIN_TARGET_CELLS_PER_METACELL,
         "NUM_CONTROL_SUBSAMPLES": NUM_CONTROL_SUBSAMPLES,
@@ -247,30 +245,21 @@ print(adata_counts)"""
     markdown(
         """## 3. Define targeting and control cells
 
-Controls are identified first by `legacy_silenced_gene == "CONTROL"` and then by non-targeting feature prefixes when present. Targeting cells exclude those controls and the ambiguous labels listed in `EXCLUDE_TARGET_LABELS`.
+Controls are identified by `legacy_silenced_gene == "CONTROL"`, which is the repo-native collapsed label for the individual `CONTROL-*` guide features. Targeting cells exclude those controls and the ambiguous labels listed in `EXCLUDE_TARGET_LABELS`.
 """
     ),
     code(
-        r"""def starts_with_any(values: pd.Series, prefixes: tuple[str, ...]) -> pd.Series:
-    text = values.astype("string").fillna("")
-    mask = pd.Series(False, index=values.index)
-    for prefix in prefixes:
-        mask = mask | text.str.startswith(prefix, na=False)
-    return mask
-
-
-obs = adata_counts.obs.copy()
+        r"""obs = adata_counts.obs.copy()
 obs["_row_position"] = np.arange(adata_counts.n_obs)
 
 valid_class_mask = obs[ASSIGNMENT_CLASS_COL].isin(VALID_PERTURBATION_CLASSES)
-control_label_mask = (
-    obs[TARGET_COL].isin(CONTROL_TARGET_LABELS)
-    | starts_with_any(obs[PERTURBATION_UNIT_COL], CONTROL_FEATURE_PREFIXES)
+control_mask = (
+    valid_class_mask
+    & (obs["legacy_silenced_gene"].astype(str) == "CONTROL")
 )
 excluded_target_mask = obs[TARGET_COL].isin(EXCLUDE_TARGET_LABELS)
 
-control_mask = valid_class_mask & control_label_mask
-targeting_mask = valid_class_mask & ~control_label_mask & ~excluded_target_mask
+targeting_mask = valid_class_mask & ~control_mask & ~excluded_target_mask
 
 obs["metacell_role"] = "excluded"
 obs.loc[control_mask, "metacell_role"] = "control"
@@ -299,7 +288,7 @@ display(class_summary)
 
 if control_mask.sum() == 0:
     raise ValueError(
-        "No control cells were identified. Check CONTROL_TARGET_LABELS and CONTROL_FEATURE_PREFIXES."
+        "No control cells were identified. Check that legacy_silenced_gene contains the CONTROL label."
     )
 
 if targeting_mask.sum() == 0:
@@ -533,7 +522,6 @@ adata_signature.uns["perturbation_unit_col"] = PERTURBATION_UNIT_COL
 adata_signature.uns["target_col"] = TARGET_COL
 adata_signature.uns["timepoint_col"] = TIMEPOINT_COL
 adata_signature.uns["control_target_labels"] = ";".join(sorted(CONTROL_TARGET_LABELS))
-adata_signature.uns["control_feature_prefixes"] = ";".join(CONTROL_FEATURE_PREFIXES)
 
 print("Generated pyVIPER metacell signature AnnData:")
 print(adata_signature)
