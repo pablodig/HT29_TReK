@@ -9,6 +9,9 @@ These instructions apply to all future code, notebooks, scripts, and documentati
 ## General coding principles
 
 - Prefer simple, readable code over clever abstractions.
+- Add concise `# comment` lines throughout the code to explain the purpose of each non-trivial step, especially data filtering, transformations, matrix operations, statistical tests, and plotting decisions.
+- Do not rely on markdown alone to explain the workflow. Code cells should contain enough comments to be understandable when read independently.
+- Comments should explain why a step is performed or what the resulting object contains, rather than simply repeating the code.
 - Use direct AnnData, pandas, numpy, scipy, scanpy, matplotlib, and seaborn-style logic only when it improves clarity.
 - Keep code modular enough to rerun, but avoid over-engineering.
 - Avoid broad `try/except` blocks, defensive boilerplate, and unnecessary validation unless there is a real ambiguity, known bug, or fragile input.
@@ -26,7 +29,8 @@ These instructions apply to all future code, notebooks, scripts, and documentati
   - The purpose of the section.
   - The expected output.
   - How to interpret the result.
-- Use clear code comments with `# comment` style, especially where the biological or computational rationale may not be obvious.
+- Within each code cell, add `# comment` lines before the main logical steps so the workflow can be followed directly from the code.
+- Add comments especially before filtering, grouping, normalization, feature selection, statistical analysis, matrix alignment, and figure generation.
 - Avoid long exploratory cells. Split long cells into readable steps.
 - Do not leave unused imports, old exploratory code, or duplicate plotting blocks.
 - When modifying an existing notebook, preserve its overall structure unless the user explicitly requests a refactor.
