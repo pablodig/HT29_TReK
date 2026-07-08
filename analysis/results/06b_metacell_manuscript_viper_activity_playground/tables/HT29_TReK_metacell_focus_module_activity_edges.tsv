@@ -1,0 +1,10 @@
+group_label	target_regulator	activity_zscore	activity	timepoint	source_perturbation	n_signatures	edge_mode	is_self_edge	abs_activity_zscore
+timepoint=1d|legacy_silenced_gene=E2F8	E2F7	2.5415762827441997	1.0250641	1d	E2F8	3	activation	False	2.5415762827441997
+timepoint=1d|legacy_silenced_gene=TCF7L2	SMAD3	2.5332153462296896	1.3625255	1d	TCF7L2	3	activation	False	2.5332153462296896
+timepoint=1d|legacy_silenced_gene=TCF7L2	TCF7L2	2.50677640937889	0.83908737	1d	TCF7L2	3	activation	True	2.50677640937889
+timepoint=4d|legacy_silenced_gene=MAX	E2F4	-4.127704801534284	-1.5623825	4d	MAX	3	repression	False	4.127704801534284
+timepoint=4d|legacy_silenced_gene=MAX	MYC	-3.0291349462058377	-1.6408011	4d	MAX	3	repression	False	3.0291349462058377
+timepoint=4d|legacy_silenced_gene=TCF7L2	SMAD3	2.802915128555995	1.5821749	4d	TCF7L2	3	activation	False	2.802915128555995
+timepoint=4d|legacy_silenced_gene=E2F4	TCF7L2	2.6591019107738307	0.60978466	4d	E2F4	3	activation	False	2.6591019107738307
+timepoint=4d|legacy_silenced_gene=E2F7	CTNNB1	-2.5530461491007124	-0.9658461	4d	E2F7	3	repression	False	2.5530461491007124
+timepoint=4d|legacy_silenced_gene=E2F8	MYC	-2.5242888008023	-1.3846458	4d	E2F8	3	repression	False	2.5242888008023
