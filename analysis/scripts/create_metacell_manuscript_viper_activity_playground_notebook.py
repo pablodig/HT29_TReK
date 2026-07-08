@@ -1205,13 +1205,14 @@ effect_table = effect_z_long.merge(
     how="left",
 )
 
+effect_metadata = target_activity_metadata.reset_index(drop=True)
 effect_metadata_cols = [
     col
     for col in ["group_label", TIMEPOINT_COL, TARGET_COL, "n_signatures"]
-    if col in target_activity_metadata.columns
+    if col in effect_metadata.columns
 ]
 effect_table = effect_table.merge(
-    target_activity_metadata[effect_metadata_cols],
+    effect_metadata[effect_metadata_cols],
     on="group_label",
     how="left",
 )
