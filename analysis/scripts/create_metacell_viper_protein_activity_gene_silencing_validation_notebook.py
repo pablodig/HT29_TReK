@@ -101,6 +101,9 @@ MIN_SIGNATURES_PER_TARGET = 1
 AGGREGATION_METHOD = "median"
 ZSCORE_BACKGROUND = "same_timepoint_targets"
 MAX_HEATMAP_TICK_LABELS = 120
+IDENTITY_HEATMAP_MIN_LIMIT = 2.0
+IDENTITY_HEATMAP_MAX_LIMIT = 2.0
+IDENTITY_HEATMAP_PERCENTILE = 98
 TOP_MODULATORS_PER_TARGET = 15
 
 WNT_TGF_MYC_GENES = [
@@ -165,6 +168,9 @@ settings = pd.Series(
         "AGGREGATION_METHOD": AGGREGATION_METHOD,
         "ZSCORE_BACKGROUND": ZSCORE_BACKGROUND,
         "MAX_HEATMAP_TICK_LABELS": MAX_HEATMAP_TICK_LABELS,
+        "IDENTITY_HEATMAP_MIN_LIMIT": IDENTITY_HEATMAP_MIN_LIMIT,
+        "IDENTITY_HEATMAP_MAX_LIMIT": IDENTITY_HEATMAP_MAX_LIMIT,
+        "IDENTITY_HEATMAP_PERCENTILE": IDENTITY_HEATMAP_PERCENTILE,
         "TOP_MODULATORS_PER_TARGET": TOP_MODULATORS_PER_TARGET,
         "SAVE_FIGURES": SAVE_FIGURES,
     },
@@ -629,7 +635,16 @@ def plot_identity_pair(
         ]
     )
     values = values[np.isfinite(values)]
-    color_limit = max(1.0, float(np.nanpercentile(np.abs(values), 98))) if values.size else 1.0
+    adaptive_limit = (
+        float(np.nanpercentile(np.abs(values), IDENTITY_HEATMAP_PERCENTILE))
+        if values.size
+        else IDENTITY_HEATMAP_MIN_LIMIT
+    )
+
+    color_limit = min(
+        IDENTITY_HEATMAP_MAX_LIMIT,
+        max(IDENTITY_HEATMAP_MIN_LIMIT, adaptive_limit),
+    )
 
     figure_width = max(14, min(40, 0.32 * expression_matrix.shape[1] + 10))
     figure_height = max(8, min(30, 0.18 * expression_matrix.shape[0] + 5))
