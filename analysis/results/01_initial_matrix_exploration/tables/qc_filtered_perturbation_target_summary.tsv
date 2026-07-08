@@ -1,0 +1,3 @@
+timepoint	qc_cells	single_guide_cells	same_gene_multi_guide_cells	control_single_guide_cells	silenced_genes_present_in_matrix	observed_single_guides
+1d	82347	49658	697	565	1001	2996
+4d	65973	46883	959	547	1001	2999
