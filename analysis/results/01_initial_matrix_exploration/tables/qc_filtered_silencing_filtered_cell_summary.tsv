@@ -1,0 +1,3 @@
+timepoint	n_cells	n_control_cells	n_targeting_cells	n_excluded_cells	n_target_genes	median_target_silencing_pct	median_cells_per_target_timepoint
+1d	17345	565	16780	0	338	64.10561291190344	52.0
+4d	26577	547	26030	0	558	80.5402676700129	49.0

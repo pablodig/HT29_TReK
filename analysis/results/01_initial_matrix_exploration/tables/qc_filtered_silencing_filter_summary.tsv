@@ -1,0 +1,3 @@
+timepoint	target_timepoints_tested	target_timepoints_passing	cells_tested	cells_passing	pct_target_timepoints_passing	pct_cells_passing
+1d	1001	338	49560	16780	33.76623376623377	33.85794995964488
+4d	1001	558	47070	26030	55.744255744255746	55.300616103675374
