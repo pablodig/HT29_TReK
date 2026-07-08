@@ -1,0 +1,7 @@
+manuscript_anchor	question	notebook_06b_analysis	metacell_inputs
+Figure 2B-D	Do silenced TRs show reduced inferred activity?	Self-inactivation from target-level metacell VIPER activity z-scores.	02b signature metadata and 05b metacell VIPER activity.
+Figure 2B-D extension	Are targeted transcripts reduced in metacell expression signatures?	Expression log2FC identity diagonal and selected identity matrices.	02b signed metacell log2FC signatures.
+Figure 2B-D extension	Does transcript reduction track matched VIPER activity reduction?	Matched expression and VIPER identity diagonal z-scores.	02b expression signatures aligned to 05b activity signatures.
+Figure 3C-E	Which perturbations alter Wnt/TGF/MYC and E2F regulator activities?	Target-level metacell activity-edge tables and focus heatmaps.	05b target-level metacell VIPER activity summaries.
+Figure 4, S8, S9	Which perturbation effects reverse across timepoints?	Timepoint sign-flip screen on metacell activity effects.	05b target-level metacell VIPER activity summaries.
+Figure S6 analogue	Are selected self-activity effects supported across guide/signature rows?	Signature-level support summaries instead of cell downsampling.	05b signature-level metacell VIPER activity.

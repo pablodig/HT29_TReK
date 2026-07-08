@@ -1,0 +1,3 @@
+timepoint	n_regulators_tested	n_strong_self_inactivated	median_self_activity_zscore	fraction_strong_self_inactivated
+1d	954	12	-0.01814332110355841	0.012578616352201259
+4d	954	16	-0.10452836944341798	0.016771488469601678
