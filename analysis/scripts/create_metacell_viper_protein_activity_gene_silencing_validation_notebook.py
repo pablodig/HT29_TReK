@@ -428,13 +428,13 @@ def save_current_figure(stem: str, dpi: int = 300) -> None:
 """
     ),
     markdown(
-        """## 4. Select the top expression-silenced genes
+        """## 4. Expression and pyVIPER self-signal overview
 
-Purpose: find target-gene perturbations where the targeted transcript itself has the strongest negative metacell expression z-score.
+Purpose: summarize the diagonal expression and pyVIPER self-activity signal for every testable target-gene perturbation.
 
-Expected output: `top_silenced`, a table containing up to the top 100 expression-decreased target genes for each timepoint.
+Expected output: `self_signal_diagonal`, a table containing all tested perturbations ordered from strongest reduced pyVIPER self-activity to little or no reduced self-activity within each timepoint, plus a ranked overview plot comparing expression and pyVIPER diagonal z-scores.
 
-How to interpret: more negative `expression_zscore` values indicate stronger targeted transcript reduction relative to other target-level metacell signatures from the same timepoint. The raw `expression_log2fc` is retained for auditability, but the z-score is used for ranking and plotting.
+How to interpret: more negative `viper_activity_zscore` values indicate stronger reduction of the targeted regulator's inferred protein activity. The matched `expression_zscore` shows whether the same perturbation also reduces the targeted transcript.
 """
     ),
     code(
@@ -470,7 +470,7 @@ target_metadata = target_metadata.loc[
 
 candidate_targets = sorted(set(valid_obs[TARGET_COL].astype(str)) & set(common_genes))
 
-diagonal_records = []
+self_signal_records = []
 
 for timepoint in TIMEPOINTS:
     timepoint_targets = [
@@ -488,42 +488,98 @@ for timepoint in TIMEPOINTS:
         row_genes=timepoint_targets,
         timepoint=timepoint,
     )
+    activity_raw, activity_zscore = target_level_zscore_matrix(
+        adata_obj=adata_activity,
+        features=timepoint_targets,
+        row_genes=timepoint_targets,
+        timepoint=timepoint,
+    )
 
     for target_gene in timepoint_targets:
         if target_gene not in expression_zscore.index or target_gene not in expression_zscore.columns:
             continue
+        if target_gene not in activity_zscore.index or target_gene not in activity_zscore.columns:
+            continue
 
-        diagonal_records.append(
+        self_signal_records.append(
             {
                 "timepoint": timepoint,
                 "gene": target_gene,
                 "expression_zscore": float(expression_zscore.loc[target_gene, target_gene]),
                 "expression_log2fc": float(expression_raw.loc[target_gene, target_gene]),
+                "viper_activity_zscore": float(activity_zscore.loc[target_gene, target_gene]),
+                "viper_activity": float(activity_raw.loc[target_gene, target_gene]),
                 "n_signatures": int(target_metadata.loc[(timepoint, target_gene), "n_signatures"]),
                 "total_target_cells": target_metadata.loc[(timepoint, target_gene), "total_target_cells"],
                 "median_target_cells": target_metadata.loc[(timepoint, target_gene), "median_target_cells"],
             }
         )
 
-silencing_diagonal = (
-    pd.DataFrame(diagonal_records)
-    .dropna(subset=["expression_zscore"])
+self_signal_diagonal = (
+    pd.DataFrame(self_signal_records)
+    .dropna(subset=["viper_activity_zscore"])
     .sort_values(
-        ["timepoint", "expression_zscore"],
-        ascending=[True, True],
+        ["timepoint", "viper_activity_zscore", "expression_zscore"],
+        ascending=[True, True, True],
     )
-)
-
-top_silenced = (
-    silencing_diagonal
-    .groupby("timepoint", observed=True)
-    .head(TOP_N)
     .reset_index(drop=True)
 )
 
-print("Target groups tested:", silencing_diagonal.shape[0])
-print("Top silenced genes retained:", top_silenced.shape[0])
-display(top_silenced)
+self_signal_diagonal["viper_activity_rank"] = (
+    self_signal_diagonal
+    .groupby("timepoint", observed=True)
+    .cumcount()
+    + 1
+)
+
+print("Target groups tested:", self_signal_diagonal.shape[0])
+display(self_signal_diagonal)
+
+rank_plot_data = self_signal_diagonal.melt(
+    id_vars=["timepoint", "gene", "viper_activity_rank"],
+    value_vars=["viper_activity_zscore", "expression_zscore"],
+    var_name="signal",
+    value_name="zscore",
+)
+rank_plot_data["signal"] = rank_plot_data["signal"].replace(
+    {
+        "viper_activity_zscore": "pyVIPER activity",
+        "expression_zscore": "Expression",
+    }
+)
+
+if rank_plot_data.empty:
+    print("No expression/pyVIPER self-signal values passed the current filters.")
+else:
+    fig, axes = plt.subplots(
+        len(TIMEPOINTS),
+        1,
+        figsize=(12, max(3.5, 3.2 * len(TIMEPOINTS))),
+        sharey=True,
+        constrained_layout=True,
+    )
+    axes = np.atleast_1d(axes)
+
+    for ax, timepoint in zip(axes, TIMEPOINTS):
+        plot_data = rank_plot_data.loc[rank_plot_data["timepoint"].eq(timepoint)]
+        sns.scatterplot(
+            data=plot_data,
+            x="viper_activity_rank",
+            y="zscore",
+            hue="signal",
+            s=18,
+            alpha=0.8,
+            linewidth=0,
+            ax=ax,
+        )
+        ax.axhline(0, color="black", linewidth=1)
+        ax.set_title(f"{timepoint} perturbations ordered by pyVIPER self-activity")
+        ax.set_xlabel("Perturbation rank by pyVIPER self-activity z-score")
+        ax.set_ylabel("Diagonal z-score")
+        ax.legend(title=None, loc="best")
+
+    save_current_figure("metacell_expression_pyviper_self_signal_ranked_overview")
+    plt.show()
 """
     ),
     markdown(
@@ -533,7 +589,7 @@ Purpose: build matched expression and VIPER protein-activity identity matrices a
 
 Expected output: paired overview heatmaps for `1d` and `4d`, plus a compact diagonal summary across all included target genes.
 
-How to interpret: rows are silenced target genes and columns are measured genes/regulators. Genes are shown alphabetically to avoid imposing a top-hit ordering on the overview. Both heatmaps show z-scores against the same-timepoint target-level background. Blue means reduced after perturbation and red means increased after perturbation.
+How to interpret: rows are silenced target genes and columns are measured genes/regulators. Genes follow the section 4 pyVIPER self-activity order, from strongest reduced self-activity to little or no reduced self-activity within each timepoint. Both heatmaps show z-scores against the same-timepoint target-level background. Blue means reduced after perturbation and red means increased after perturbation.
 """
     ),
     code(
@@ -626,11 +682,13 @@ all_identity_matrices = {}
 overview_gene_counts = []
 
 for timepoint in TIMEPOINTS:
-    genes = sorted(
-        silencing_diagonal.loc[
-            silencing_diagonal["timepoint"].eq(timepoint),
+    genes = (
+        self_signal_diagonal.loc[
+            self_signal_diagonal["timepoint"].eq(timepoint),
             "gene",
-        ].drop_duplicates()
+        ]
+        .drop_duplicates()
+        .tolist()
     )
     overview_gene_counts.append(
         {
@@ -679,58 +737,14 @@ How to interpret: this complements the all-perturbation overview in section 5. S
 """
     ),
     code(
-        r"""viper_self_records = []
-
-for timepoint in TIMEPOINTS:
-    timepoint_targets = [
-        gene
-        for gene in timepoint_background_targets(timepoint)
-        if gene in common_genes
-    ]
-
-    if not timepoint_targets:
-        continue
-
-    activity_raw, activity_zscore = target_level_zscore_matrix(
-        adata_obj=adata_activity,
-        features=timepoint_targets,
-        row_genes=timepoint_targets,
-        timepoint=timepoint,
-    )
-    expression_raw, expression_zscore = target_level_zscore_matrix(
-        adata_obj=adata_signature,
-        features=timepoint_targets,
-        row_genes=timepoint_targets,
-        timepoint=timepoint,
-    )
-
-    for target_gene in timepoint_targets:
-        if target_gene not in activity_zscore.index or target_gene not in activity_zscore.columns:
-            continue
-        if target_gene not in expression_zscore.index or target_gene not in expression_zscore.columns:
-            continue
-
-        viper_self_records.append(
-            {
-                "timepoint": timepoint,
-                "gene": target_gene,
-                "viper_activity_zscore": float(activity_zscore.loc[target_gene, target_gene]),
-                "viper_activity": float(activity_raw.loc[target_gene, target_gene]),
-                "expression_zscore": float(expression_zscore.loc[target_gene, target_gene]),
-                "expression_log2fc": float(expression_raw.loc[target_gene, target_gene]),
-                "n_signatures": int(target_metadata.loc[(timepoint, target_gene), "n_signatures"]),
-                "total_target_cells": target_metadata.loc[(timepoint, target_gene), "total_target_cells"],
-                "median_target_cells": target_metadata.loc[(timepoint, target_gene), "median_target_cells"],
-            }
-        )
-
-viper_self_diagonal = (
-    pd.DataFrame(viper_self_records)
+        r"""viper_self_diagonal = (
+    self_signal_diagonal
     .dropna(subset=["viper_activity_zscore"])
     .sort_values(
-        ["timepoint", "viper_activity_zscore"],
-        ascending=[True, True],
+        ["timepoint", "viper_activity_zscore", "expression_zscore"],
+        ascending=[True, True, True],
     )
+    .reset_index(drop=True)
 )
 
 top_viper_inactivated = (
