@@ -49,7 +49,9 @@ are then z-scored against the same baseline.
 05_single_cell_viper_activity_inference/
 05b_metacell_viper_activity_inference/
 06_manuscript_viper_activity_playground/
+06b_metacell_manuscript_viper_activity_playground/
 07_viper_protein_activity_gene_silencing_validation/
+07b_metacell_viper_protein_activity_gene_silencing_validation/
 ```
 
 Notebook 03 prepares ARACNe3 inputs and run manifests on the cluster, but it
@@ -302,6 +304,40 @@ Important tables:
 06_manuscript_viper_activity_playground/tables/HT29_TReK_timepoint_sign_flip_activity_edges.tsv
 ```
 
+## 06b Metacell Manuscript-Inspired VIPER Activity Playground
+
+Notebook:
+
+```text
+analysis/notebooks/06b_ht29_trek_metacell_manuscript_viper_activity_playground.ipynb
+```
+
+Notebook 06b adapts notebook 06 to the metacell VIPER lineage. It reads the
+notebook-02b signed `log2FC` metacell signature AnnData and notebook-05b
+metacell VIPER activity outputs, aligns rows by shared signature IDs, and
+aggregates guide/construct signatures to target-level summaries.
+
+Analyses include metacell self-inactivation, expression identity checks,
+matched expression/VIPER identity comparisons, exploratory activity-regulating
+edges, Wnt/TGF/MYC and E2F module heatmaps, focus-target modulator rankings,
+timepoint sign flips, and guide/signature support checks for selected
+self-activity effects.
+
+Small outputs are written under:
+
+```text
+06b_metacell_manuscript_viper_activity_playground/
+```
+
+Important tables:
+
+```text
+06b_metacell_manuscript_viper_activity_playground/tables/HT29_TReK_metacell_self_inactivation_viper_activity.tsv
+06b_metacell_manuscript_viper_activity_playground/tables/HT29_TReK_metacell_gene_expression_viper_activity_identity_diagonal.tsv
+06b_metacell_manuscript_viper_activity_playground/tables/HT29_TReK_metacell_exploratory_activity_regulating_edges.tsv
+06b_metacell_manuscript_viper_activity_playground/tables/HT29_TReK_metacell_timepoint_sign_flip_activity_edges.tsv
+```
+
 ## 07 Gene-Silencing And VIPER Validation
 
 Notebook:
@@ -384,7 +420,8 @@ validate causal gene-regulatory networks, infer protein activity after
 transcriptional-regulator silencing, build activity-regulating network edges,
 and inspect Wnt/TGF/MYC, MAX/MYC, and E2F examples.
 
-The analyses in notebooks 06 and 07 are manuscript-inspired re-analyses using
-the current preprocessing, ARACNe, and pyVIPER workflow. Use language such as
-"consistent with the manuscript framework" or "inspired by the manuscript
-figures" unless a panel has been explicitly reproduced from the original paper.
+The analyses in notebooks 06, 06b, 07, and 07b are manuscript-inspired
+re-analyses using the current preprocessing, ARACNe, and pyVIPER workflow. Use
+language such as "consistent with the manuscript framework" or "inspired by the
+manuscript figures" unless a panel has been explicitly reproduced from the
+original paper.
