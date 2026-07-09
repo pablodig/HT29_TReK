@@ -31,7 +31,7 @@ set -euo pipefail
 # where N is printed by notebook 03.
 
 PROJECT_DIR="${PROJECT_DIR:-/groups/ac2248_gp/pd2853/projects/HT29_TReK}"
-DATA_ROOT="${DATA_ROOT:-/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged}"
+DATA_ROOT="${DATA_ROOT:-/groups/ac2248_gp/pd2853/data/HT29_TReK_xt2171}"
 RUN_DIR="${RUN_DIR:-${DATA_ROOT}/analysis/03_aracne3_network_generation}"
 
 ARACNE_BIN="${ARACNE_BIN:-/groups/ac2248_gp/pd2853/tools/ARACNe3/build/src/app/ARACNe3_app_release}"
