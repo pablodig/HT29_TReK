@@ -5,8 +5,8 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --ntasks=1
 #SBATCH --partition=cpu
-#SBATCH --output=/groups/ac2248_gp/pd2853/data/HT29_TReK/analysis/03_aracne3_network_generation/logs/aracne3_%A_%a.out
-#SBATCH --error=/groups/ac2248_gp/pd2853/data/HT29_TReK/analysis/03_aracne3_network_generation/logs/aracne3_%A_%a.err
+#SBATCH --output=aracne3_%A_%a.out
+#SBATCH --error=aracne3_%A_%a.err
 
 set -euo pipefail
 
@@ -16,7 +16,7 @@ set -euo pipefail
 #
 # Notebook 03 writes:
 #
-#   /groups/ac2248_gp/pd2853/data/HT29_TReK/analysis/03_aracne3_network_generation/
+#   /groups/ac2248_gp/pd2853/data/${SOURCE_DATASET}/analysis/03_aracne3_network_generation/
 #   ├── expression/
 #   ├── regulators/
 #   ├── networks/
@@ -31,7 +31,8 @@ set -euo pipefail
 # where N is printed by notebook 03.
 
 PROJECT_DIR="${PROJECT_DIR:-/groups/ac2248_gp/pd2853/projects/HT29_TReK}"
-DATA_ROOT="${DATA_ROOT:-/groups/ac2248_gp/pd2853/data/HT29_TReK_xt2171}"
+SOURCE_DATASET="${SOURCE_DATASET:-HT29_TReK_xt2171}"
+DATA_ROOT="${DATA_ROOT:-/groups/ac2248_gp/pd2853/data/${SOURCE_DATASET}}"
 RUN_DIR="${RUN_DIR:-${DATA_ROOT}/analysis/03_aracne3_network_generation}"
 
 ARACNE_BIN="${ARACNE_BIN:-/groups/ac2248_gp/pd2853/tools/ARACNe3/build/src/app/ARACNe3_app_release}"
@@ -124,6 +125,7 @@ echo "SLURM job ID: ${SLURM_JOB_ID:-NA}"
 echo "SLURM array task ID: ${SLURM_ARRAY_TASK_ID:-NA}"
 echo ""
 echo "Project directory: ${PROJECT_DIR}"
+echo "Source dataset: ${SOURCE_DATASET}"
 echo "Data root: ${DATA_ROOT}"
 echo "Run directory: ${RUN_DIR}"
 echo ""
