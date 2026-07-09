@@ -1,5 +1,5 @@
 timepoint	edge_mode	n_edges	n_source_perturbations	n_target_regulators
-1d	activation	10249	337	2916
-1d	repression	11434	338	3151
-4d	activation	17746	555	3195
-4d	repression	19513	557	3152
+1d	activation	16385	571	2962
+1d	repression	16966	571	2961
+4d	activation	19642	739	2682
+4d	repression	21848	741	2663
