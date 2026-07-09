@@ -77,6 +77,7 @@ These instructions apply to all future code, notebooks, scripts, and documentati
 ## Figures and plots
 
 - Save figures only when they are useful deliverables or requested.
+- Save generated plots as `.png` files only; do not add `.pdf` figure generation to notebooks or scripts.
 - Use clear filenames such as:
   - `qc_umi_distribution_by_timepoint.png`
   - `knockdown_efficiency_by_sgrna.png`
