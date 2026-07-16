@@ -1,0 +1,11 @@
+parameter	value
+source_dataset	HT29_TReK_xt2171
+expression_signature_path	/groups/ac2248_gp/pd2853/data/HT29_TReK_xt2171/analysis/02b_pyviper_metacell_signature_generation/matrices/HT29_TReK_legacy_assigned_feature_name_pyviper_metacell_log2fc_signature.h5ad
+viper_activity_path	/groups/ac2248_gp/pd2853/data/HT29_TReK_xt2171/analysis/05b_metacell_viper_activity_inference/matrices/HT29_TReK_metacell_viper_activity.h5ad
+target_aggregation	median
+minimum_mrna_knockdown_fraction	0.3
+minimum_signatures_per_target_timepoint	2
+early_timepoint_hours	24.0
+late_timepoint_hours	96.0
+half_life_calculated	False
+sign_convention	negative expression/activity effect=reduction; positive loss metric=stronger reduction

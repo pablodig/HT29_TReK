@@ -1,0 +1,6 @@
+filter_step	n_targets
+targets_with_any_retained_timepoint	760
+complete_1d_4d_expression_activity_pairs	524
+at_least_2_signatures_at_both_timepoints	524
+at_least_30%_mrna_reduction_at_1d	467
+at_least_30%_mrna_reduction_at_both_timepoints	455
