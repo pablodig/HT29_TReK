@@ -1,0 +1,5 @@
+reference_source	cohort	n_cohort_targets	n_reference_matched_targets	reference_match_fraction
+Mathieson 2018 primary human cells	primary	513	195	0.38011695906432746
+Mathieson 2018 primary human cells	high_confidence_sensitivity	118	47	0.3983050847457627
+Ly 2018 MCF10A basal epithelial cells	primary	513	203	0.39571150097465885
+Ly 2018 MCF10A basal epithelial cells	high_confidence_sensitivity	118	48	0.4067796610169492
