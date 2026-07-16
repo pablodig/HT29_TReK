@@ -6,6 +6,28 @@ This repository supports analysis of the HT29 TReK project: a pooled CRISPRi/CRO
 
 These instructions apply to all future code, notebooks, scripts, and documentation in this repository.
 
+## Local Codex and server workflow
+
+This project uses a split local/server workflow.
+
+- Codex is run locally on the user's computer.
+- Codex should assume it can modify local repository files such as:
+  - Python scripts
+  - Jupyter notebooks
+  - configuration files
+  - README files
+  - documentation
+  - small metadata or lightweight result files
+- Codex should not assume local access to raw data, large processed data, large `.h5ad` objects, Cell Ranger outputs, FASTQ files, BAM files, or server-generated analysis outputs.
+- Large data files and expensive outputs are stored on the server/HPC environment, not in the local Codex workspace.
+- Local changes are usually pushed to GitHub by the user.
+- The user then pulls those GitHub changes on the server/HPC environment and runs the updated code against the real data.
+- Outputs generated on the server may later be pushed to GitHub only when they are small, appropriate for version control, and intentionally selected by the user.
+- The user may then pull those small outputs or code changes locally so Codex can inspect, refine, or extend the analysis.
+- Do not generate code that assumes the full dataset is available locally unless the user explicitly says so.
+- When writing code that depends on server-side data, use configurable paths such as `DATA_ROOT` and document what files are expected there.
+- When a result cannot be checked locally because the required data are server-only, explain what command or notebook should be run on the server to validate it.
+
 ## General coding principles
 
 - Prefer simple, readable code over clever abstractions.
