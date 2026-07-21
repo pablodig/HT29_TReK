@@ -2,12 +2,12 @@ reference_source	cohort	metric	expected_direction	n_matched_targets	spearman_rho
 Ly 2018 MCF10A basal epithelial cells	high_confidence_sensitivity	early_response_metric	negative	48	0.054059921841076865	0.7151618251816021	False
 Ly 2018 MCF10A basal epithelial cells	high_confidence_sensitivity	early_persistence_metric	positive	48	-0.054059921841076865	0.7151618251816021	False
 Ly 2018 MCF10A basal epithelial cells	high_confidence_sensitivity	delayed_response_metric	positive	48	-0.21364598631050044	0.14482386327164543	False
-Ly 2018 MCF10A basal epithelial cells	primary	early_response_metric	negative	203	0.03706344265258169	0.5995885593964967	False
-Ly 2018 MCF10A basal epithelial cells	primary	early_persistence_metric	positive	203	-0.03706344265258169	0.5995885593964967	False
-Ly 2018 MCF10A basal epithelial cells	primary	delayed_response_metric	positive	203	0.0018871131902698478	0.9786820920843247	True
+Ly 2018 MCF10A basal epithelial cells	primary	early_response_metric	negative	55	0.0655844155844156	0.6342681483380967	False
+Ly 2018 MCF10A basal epithelial cells	primary	early_persistence_metric	positive	55	-0.0655844155844156	0.6342681483380967	False
+Ly 2018 MCF10A basal epithelial cells	primary	delayed_response_metric	positive	55	-0.1817853857688542	0.1840826539562441	False
 Mathieson 2018 primary human cells	high_confidence_sensitivity	early_response_metric	negative	47	-0.0971322849213691	0.5160070402166592	True
 Mathieson 2018 primary human cells	high_confidence_sensitivity	early_persistence_metric	positive	47	0.0971322849213691	0.5160070402166592	True
 Mathieson 2018 primary human cells	high_confidence_sensitivity	delayed_response_metric	positive	47	0.029316526158804767	0.8449123704001776	True
-Mathieson 2018 primary human cells	primary	early_response_metric	negative	195	0.04302383919467866	0.5503677275090606	False
-Mathieson 2018 primary human cells	primary	early_persistence_metric	positive	195	-0.04302383919467866	0.5503677275090606	False
-Mathieson 2018 primary human cells	primary	delayed_response_metric	positive	195	-0.03852489030212016	0.5928499670644329	False
+Mathieson 2018 primary human cells	primary	early_response_metric	negative	53	-0.07014997581035315	0.6176825766499019	True
+Mathieson 2018 primary human cells	primary	early_persistence_metric	positive	53	0.07014997581035315	0.6176825766499019	True
+Mathieson 2018 primary human cells	primary	delayed_response_metric	positive	53	0.145906827695096	0.29718892774488487	True

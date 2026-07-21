@@ -5,6 +5,8 @@ viper_activity_path	/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/anal
 target_aggregation	median
 minimum_mrna_knockdown_fraction	0.3
 minimum_signatures_per_target_timepoint	2
+maximum_allowed_self_viper_effect	0.0
+self_viper_filter_definition	target-level median self-VIPER effect <= 0 at both 1d and 4d
 early_timepoint_hours	24.0
 late_timepoint_hours	96.0
 mathieson_half_life_path	/groups/ac2248_gp/pd2853/projects/HT29_TReK/analysis/reference_data/mathieson_2018_human_protein_half_lives.tsv.gz

@@ -1,7 +1,7 @@
 metric	value
-n_primary_eligible_targets	513
-n_with_extreme_expression_effect	116
-n_activity_direction_supported_at_1d	280
-n_activity_direction_supported_at_4d	303
+n_primary_eligible_targets	163
+n_with_extreme_expression_effect	45
+n_activity_direction_supported_at_1d	163
+n_activity_direction_supported_at_4d	163
 n_activity_direction_supported_at_both	163
 n_external_benchmark_sensitivity_targets	118
