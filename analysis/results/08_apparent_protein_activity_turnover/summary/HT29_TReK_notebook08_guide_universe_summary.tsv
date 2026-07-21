@@ -1,5 +1,5 @@
 metric	value
-aligned_signatures	4200
-signatures_with_target_expression_and_activity	4116
+aligned_signatures	4053
+signatures_with_target_expression_and_activity	3969
 signatures_dropped_missing_target_expression_or_activity	84
 unique_targets_retained	794

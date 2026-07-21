@@ -1,7 +1,7 @@
 metric	value
-expression_signatures_before_alignment	4200
-activity_signatures_before_alignment	4200
-shared_signatures_retained	4200
+expression_signatures_before_alignment	4053
+activity_signatures_before_alignment	4053
+shared_signatures_retained	4053
 expression_signatures_dropped	0
 activity_signatures_dropped	0
 expression_features	31350
