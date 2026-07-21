@@ -6,6 +6,8 @@ This repository supports analysis of the HT29 TReK project: a pooled CRISPRi/CRO
 
 These instructions apply to all future code, notebooks, scripts, and documentation in this repository.
 
+## GOLDEN RULE: Prefer simple, readable, testable code over clever abstractions. Keep the code as simple as possible
+
 ## Local Codex and server workflow
 
 This project uses a split local/server workflow.
@@ -31,6 +33,7 @@ This project uses a split local/server workflow.
 ## General coding principles
 
 - Prefer simple, readable code over clever abstractions.
+- Keep PATHs and variables specifications minimal and only define those that are necessary for the workflow of the notebook.
 - Add concise `# comment` lines throughout the code to explain the purpose of each non-trivial step, especially data filtering, transformations, matrix operations, statistical tests, and plotting decisions.
 - Do not rely on markdown alone to explain the workflow. Code cells should contain enough comments to be understandable when read independently.
 - Comments should explain why a step is performed or what the resulting object contains, rather than simply repeating the code.
@@ -53,9 +56,11 @@ This project uses a split local/server workflow.
   - How to interpret the result.
 - Within each code cell, add `# comment` lines before the main logical steps so the workflow can be followed directly from the code.
 - Add comments especially before filtering, grouping, normalization, feature selection, statistical analysis, matrix alignment, and figure generation.
-- Avoid long exploratory cells. Split long cells into readable steps.
-- Do not leave unused imports, old exploratory code, or duplicate plotting blocks.
+- Split long exploratory cells into readable, rerunnable steps.
+- Remove stale outputs, unused imports, duplicated plots, and abandoned
+  exploratory code before considering a notebook complete.
 - When modifying an existing notebook, preserve its overall structure unless the user explicitly requests a refactor.
+- KEEP THE NOTEBOOKS SIMPLE IN CODE AND EASY TO READ FOR THE HUMAN EYE, AVOID VERY LARGE BLOCKS OF CODE.
 
 ## Data handling
 
