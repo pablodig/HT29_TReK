@@ -50,7 +50,7 @@ intermediate object.
 | `06_ht29_trek_manuscript_viper_activity_playground.ipynb` | Recreate lightweight manuscript-inspired VIPER analyses and exploratory activity-edge summaries. | Figures, summaries, tables, and plot data in `analysis/results/06_manuscript_viper_activity_playground/`. |
 | `06b_ht29_trek_metacell_manuscript_viper_activity_playground.ipynb` | Recreate the notebook-06 manuscript-inspired analyses using notebook-02b metacell expression signatures and notebook-05b metacell VIPER activity. | Figures, summaries, tables, and plot data in `analysis/results/06b_metacell_manuscript_viper_activity_playground/`. |
 | `07_ht29_trek_viper_protein_activity_gene_silencing_validation.ipynb` | Build compact expression/VIPER identity matrices and MYC/MAX activity-modulator plots. | Focused figures in `analysis/results/07_viper_protein_activity_gene_silencing_validation/`. |
-| `07b_ht29_trek_metacell_viper_protein_activity_gene_silencing_validation.ipynb` | Build all-perturbation overview and VIPER-selected identity views using z-scored notebook-02b metacell expression signatures and notebook-05b metacell VIPER activity. | Focused figures in `analysis/results/07b_metacell_viper_protein_activity_gene_silencing_validation/` when figure saving is enabled. |
+| `07b_ht29_trek_metacell_viper_protein_activity_gene_silencing_validation.ipynb` | Build all-perturbation overview and VIPER-selected identity views from matched guide-level or concordant-guide consensus expression/VIPER inputs selected with `INPUT_MODE`. | Focused figures in the `guide/` or `consensus/` subfolder of `analysis/results/07b_metacell_viper_protein_activity_gene_silencing_validation/`. |
 
 ## Core Parameters And Conventions
 
@@ -92,14 +92,8 @@ analysis/scripts/submit_aracne3_array.sh
 analysis/scripts/run_aracne3.sh
 ```
 
-Notebook-creation scripts, including
-`create_pyviper_metacell_signature_notebook.py` and
-`create_metacell_viper_activity_inference_notebook.py`, plus
-`create_metacell_manuscript_viper_activity_playground_notebook.py` and
-`create_metacell_viper_protein_activity_gene_silencing_validation_notebook.py`,
-are also kept in
-`analysis/scripts/` so the notebooks can be regenerated in a controlled way
-after structural edits.
+Analysis notebooks are edited directly; their removed creation scripts are not
+required to rerun the workflows.
 
 ## Results Guide
 

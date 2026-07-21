@@ -389,10 +389,12 @@ Notebook:
 analysis/notebooks/07b_ht29_trek_metacell_viper_protein_activity_gene_silencing_validation.ipynb
 ```
 
-Notebook 07b adapts notebook 07 to the metacell VIPER lineage. It reads the
-notebook-02b signed `log2FC` metacell signature AnnData and the notebook-05b
-metacell VIPER activity AnnData, aligns rows by shared signature IDs, and then
-summarizes guide/construct signatures to target-gene rows.
+Notebook 07b adapts notebook 07 to the metacell VIPER lineage. `INPUT_MODE`
+selects either the matched guide-level expression/activity objects or the
+matched concordant-guide consensus objects from notebooks 02b and 05b. The
+notebook requires identical row IDs and metadata within the selected pair.
+Guide rows are summarized to target-gene rows; consensus rows are used directly
+because notebook 02b already produced one target-level row per timepoint.
 
 The identity matrices are plotted as z-scores against the same-timepoint
 target-level perturbation background, because the metacell objects do not carry
@@ -407,11 +409,15 @@ decreases and reuses that ranked gene set for the paired expression matrix.
 Together, these sections separate the broad identity-matrix structure from the
 focused self-inactivation hits.
 
-Small figures are written under:
+Small figures are written to a mode-specific subfolder under:
 
 ```text
 07b_metacell_viper_protein_activity_gene_silencing_validation/
 ```
+
+The default `INPUT_MODE = "consensus"` writes to `consensus/`. Set it to
+`"guide"` to reproduce the guide-level branch in `guide/` without mixing the
+two target-background distributions or overwriting the other mode's figures.
 
 ## Manuscript Context
 
