@@ -304,7 +304,7 @@ Important tables:
 06_manuscript_viper_activity_playground/tables/HT29_TReK_timepoint_sign_flip_activity_edges.tsv
 ```
 
-## 06b Metacell Manuscript-Inspired VIPER Activity Playground
+## 06b CRC Pathway Perturbation-Activity Network
 
 Notebook:
 
@@ -312,16 +312,18 @@ Notebook:
 analysis/notebooks/06b_ht29_trek_metacell_manuscript_viper_activity_playground.ipynb
 ```
 
-Notebook 06b adapts notebook 06 to the metacell VIPER lineage. It reads the
-notebook-02b signed `log2FC` metacell signature AnnData and notebook-05b
-metacell VIPER activity outputs, aligns rows by shared signature IDs, and
-aggregates guide/construct signatures to target-level summaries.
+Notebook 06b reads the notebook-02b signed `log2FC` metacell signatures and
+notebook-05b VIPER protein activity, aligns them by guide-signature ID, and
+aggregates guides to median `timepoint x perturbed target` summaries. It then
+focuses on WNT/beta-catenin, EGFR-RAS-MAPK, and TGF-beta/SMAD genes represented
+in both matrices.
 
-Analyses include metacell self-inactivation, expression identity checks,
-matched expression/VIPER identity comparisons, exploratory activity-regulating
-edges, Wnt/TGF/MYC and E2F module heatmaps, focus-target modulator rankings,
-timepoint sign flips, and guide/signature support checks for selected
-self-activity effects.
+The notebook ranks perturbations by their strongest absolute pathway VIPER
+response and joins the plotted effects to the matching notebook-04 ARACNe
+interactome. Network edges always represent perturbation-associated VIPER
+responses; solid edges additionally have a direct ARACNe regulator-to-target
+edge, while dotted edges may be indirect. Negative values consistently mean
+reduced expression or reduced inferred activity after perturbation.
 
 Small outputs are written under:
 
@@ -329,14 +331,17 @@ Small outputs are written under:
 06b_metacell_manuscript_viper_activity_playground/
 ```
 
-Important tables:
+Outputs:
 
 ```text
-06b_metacell_manuscript_viper_activity_playground/tables/HT29_TReK_metacell_self_inactivation_viper_activity.tsv
-06b_metacell_manuscript_viper_activity_playground/tables/HT29_TReK_metacell_gene_expression_viper_activity_identity_diagonal.tsv
-06b_metacell_manuscript_viper_activity_playground/tables/HT29_TReK_metacell_exploratory_activity_regulating_edges.tsv
-06b_metacell_manuscript_viper_activity_playground/tables/HT29_TReK_metacell_timepoint_sign_flip_activity_edges.tsv
+06b_metacell_manuscript_viper_activity_playground/HT29_TReK_crc_pathway_gene_coverage.tsv
+06b_metacell_manuscript_viper_activity_playground/HT29_TReK_crc_pathway_selected_perturbations.tsv
+06b_metacell_manuscript_viper_activity_playground/HT29_TReK_crc_pathway_network_edges.tsv
+06b_metacell_manuscript_viper_activity_playground/metacell_crc_pathway_perturbation_activity_network.png
 ```
+
+Files from older notebook-06b runs may remain in this directory but are not
+read by the current workflow.
 
 ## 07 Gene-Silencing And VIPER Validation
 
