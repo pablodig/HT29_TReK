@@ -325,12 +325,18 @@ responses; solid edges additionally have a direct ARACNe regulator-to-target
 edge, while dotted edges may be indirect. Negative values consistently mean
 reduced expression or reduced inferred activity after perturbation.
 
-The second network figure traces short candidate regulator-to-regulator paths
-through the matching ARACNe interactome. Intermediate nodes are annotated with
-their expression log2FC and VIPER activity under the indicated perturbation.
-These paths are mechanistic hypotheses rather than observed causal trajectories;
-an incoming ARACNe path to a regulator does not by itself explain the activity
-inferred from that regulator's downstream targets.
+Section 8 uses the complete retained pathway-gene universe in the same order at
+1d and 4d. Genes without a selected perturbation edge remain visible with lower
+opacity, so absence of an edge is not confused with absence from the data.
+
+Section 9 traces short candidate regulator-to-regulator paths through the
+matching ARACNe interactome and writes one integrated network per pathway. All
+pathway genes form a central backbone, with 1d perturbation branches above and
+4d branches below. Intermediate nodes are annotated with their expression
+log2FC and VIPER activity under the indicated perturbation. These paths are
+mechanistic hypotheses rather than observed causal trajectories; an incoming
+ARACNe path to a regulator does not by itself explain the activity inferred
+from that regulator's downstream targets.
 
 Small outputs are written under:
 
@@ -346,7 +352,9 @@ Outputs:
 06b_metacell_manuscript_viper_activity_playground/HT29_TReK_crc_pathway_network_edges.tsv
 06b_metacell_manuscript_viper_activity_playground/metacell_crc_pathway_perturbation_activity_network.png
 06b_metacell_manuscript_viper_activity_playground/HT29_TReK_crc_pathway_aracne_trace_edges.tsv
-06b_metacell_manuscript_viper_activity_playground/metacell_crc_pathway_aracne_trace_network.png
+06b_metacell_manuscript_viper_activity_playground/metacell_crc_wnt_beta_catenin_aracne_trace_network.png
+06b_metacell_manuscript_viper_activity_playground/metacell_crc_egfr_ras_mapk_aracne_trace_network.png
+06b_metacell_manuscript_viper_activity_playground/metacell_crc_tgf_beta_smad_aracne_trace_network.png
 ```
 
 Files from older notebook-06b runs may remain in this directory but are not
