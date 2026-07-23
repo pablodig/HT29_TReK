@@ -325,6 +325,13 @@ responses; solid edges additionally have a direct ARACNe regulator-to-target
 edge, while dotted edges may be indirect. Negative values consistently mean
 reduced expression or reduced inferred activity after perturbation.
 
+The second network figure traces short candidate regulator-to-regulator paths
+through the matching ARACNe interactome. Intermediate nodes are annotated with
+their expression log2FC and VIPER activity under the indicated perturbation.
+These paths are mechanistic hypotheses rather than observed causal trajectories;
+an incoming ARACNe path to a regulator does not by itself explain the activity
+inferred from that regulator's downstream targets.
+
 Small outputs are written under:
 
 ```text
@@ -338,6 +345,8 @@ Outputs:
 06b_metacell_manuscript_viper_activity_playground/HT29_TReK_crc_pathway_selected_perturbations.tsv
 06b_metacell_manuscript_viper_activity_playground/HT29_TReK_crc_pathway_network_edges.tsv
 06b_metacell_manuscript_viper_activity_playground/metacell_crc_pathway_perturbation_activity_network.png
+06b_metacell_manuscript_viper_activity_playground/HT29_TReK_crc_pathway_aracne_trace_edges.tsv
+06b_metacell_manuscript_viper_activity_playground/metacell_crc_pathway_aracne_trace_network.png
 ```
 
 Files from older notebook-06b runs may remain in this directory but are not
