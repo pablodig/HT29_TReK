@@ -326,17 +326,22 @@ edge, while dotted edges may be indirect. Negative values consistently mean
 reduced expression or reduced inferred activity after perturbation.
 
 Section 8 uses the complete retained pathway-gene universe in the same order at
-1d and 4d. Genes without a selected perturbation edge remain visible with lower
-opacity, so absence of an edge is not confused with absence from the data.
+1d and 4d. Pathway-gene nodes are neutral, and labeled side bars identify their
+pathway membership. Genes without a selected perturbation edge remain visible
+with lower opacity, so absence of an edge is not confused with absence from the
+data.
 
 Section 9 traces short candidate regulator-to-regulator paths through the
-matching ARACNe interactome and writes one integrated network per pathway. All
-pathway genes form a central backbone, with 1d perturbation branches above and
-4d branches below. Intermediate nodes are annotated with their expression
-log2FC and VIPER activity under the indicated perturbation. These paths are
-mechanistic hypotheses rather than observed causal trajectories; an incoming
-ARACNe path to a regulator does not by itself explain the activity inferred
-from that regulator's downstream targets.
+matching ARACNe interactome and writes one network per pathway and timepoint.
+Pathway genes are arranged in canonical upstream-to-downstream levels, with
+genes at the same level placed in parallel. The canonical levels control node
+placement only; every gene-to-gene arrow remains ARACNe-derived. All nodes are
+colored by VIPER activity and labeled with expression log2FC. Pathway-node
+values are medians across the perturbations traced in that panel, while branch
+nodes retain perturbation-specific values. These paths are mechanistic
+hypotheses rather than observed causal trajectories; an incoming ARACNe path
+to a regulator does not by itself explain the activity inferred from that
+regulator's downstream targets.
 
 Small outputs are written under:
 
@@ -352,9 +357,12 @@ Outputs:
 06b_metacell_manuscript_viper_activity_playground/HT29_TReK_crc_pathway_network_edges.tsv
 06b_metacell_manuscript_viper_activity_playground/metacell_crc_pathway_perturbation_activity_network.png
 06b_metacell_manuscript_viper_activity_playground/HT29_TReK_crc_pathway_aracne_trace_edges.tsv
-06b_metacell_manuscript_viper_activity_playground/metacell_crc_wnt_beta_catenin_aracne_trace_network.png
-06b_metacell_manuscript_viper_activity_playground/metacell_crc_egfr_ras_mapk_aracne_trace_network.png
-06b_metacell_manuscript_viper_activity_playground/metacell_crc_tgf_beta_smad_aracne_trace_network.png
+06b_metacell_manuscript_viper_activity_playground/metacell_crc_wnt_beta_catenin_aracne_trace_network_1d.png
+06b_metacell_manuscript_viper_activity_playground/metacell_crc_wnt_beta_catenin_aracne_trace_network_4d.png
+06b_metacell_manuscript_viper_activity_playground/metacell_crc_egfr_ras_mapk_aracne_trace_network_1d.png
+06b_metacell_manuscript_viper_activity_playground/metacell_crc_egfr_ras_mapk_aracne_trace_network_4d.png
+06b_metacell_manuscript_viper_activity_playground/metacell_crc_tgf_beta_smad_aracne_trace_network_1d.png
+06b_metacell_manuscript_viper_activity_playground/metacell_crc_tgf_beta_smad_aracne_trace_network_4d.png
 ```
 
 Files from older notebook-06b runs may remain in this directory but are not
