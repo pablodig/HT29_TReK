@@ -62,7 +62,7 @@ does not currently write small project-local figures into this directory.
 Notebook:
 
 ```text
-analysis/notebooks/01_ht29_trek_matrix_initial_exploration.ipynb
+notebooks/01_ht29_trek_matrix_initial_exploration.ipynb
 ```
 
 This notebook joins Cell Ranger expression matrices with legacy guide
@@ -107,7 +107,7 @@ Important tables:
 Notebook:
 
 ```text
-analysis/notebooks/02_ht29_trek_metacell_generation_pyviper.ipynb
+notebooks/02_ht29_trek_metacell_generation_pyviper.ipynb
 ```
 
 This notebook creates representative metacells for network inference. It starts
@@ -140,7 +140,7 @@ Large ARACNe-ready metacell matrices are written on the cluster under:
 Notebook:
 
 ```text
-analysis/notebooks/02b_ht29_trek_pyviper_metacell_signature_generation.ipynb
+notebooks/02b_ht29_trek_pyviper_metacell_signature_generation.ipynb
 ```
 
 This notebook builds perturbation-level metacell signatures for pyVIPER input.
@@ -170,7 +170,7 @@ The pyVIPER-ready signature AnnData is written on the cluster under:
 Notebook:
 
 ```text
-analysis/notebooks/04_ht29_trek_viper_interactome_generation.ipynb
+notebooks/04_ht29_trek_viper_interactome_generation.ipynb
 ```
 
 Notebook 04 converts completed ARACNe3 networks into pyVIPER-compatible
@@ -194,7 +194,7 @@ Selected figures:
 Notebook:
 
 ```text
-analysis/notebooks/05_ht29_trek_viper_activity_inference.ipynb
+notebooks/05_ht29_trek_viper_activity_inference.ipynb
 ```
 
 This notebook selects the `1d` and `4d` pyVIPER interactomes because they match
@@ -240,7 +240,7 @@ proliferation, or mitotic/cell-cycle state.
 Notebook:
 
 ```text
-analysis/notebooks/05b_ht29_trek_metacell_viper_activity_inference.ipynb
+notebooks/05b_ht29_trek_metacell_viper_activity_inference.ipynb
 ```
 
 This notebook runs pyVIPER on the notebook-02b signed `log2FC` metacell
@@ -265,7 +265,7 @@ The full metacell activity AnnData is written on the cluster under:
 Notebook:
 
 ```text
-analysis/notebooks/06_ht29_trek_manuscript_viper_activity_playground.ipynb
+notebooks/06_ht29_trek_manuscript_viper_activity_playground.ipynb
 ```
 
 This notebook starts from the notebook-05 activity outputs and recreates
@@ -309,7 +309,7 @@ Important tables:
 Notebook:
 
 ```text
-analysis/notebooks/06b_ht29_trek_metacell_manuscript_viper_activity_playground.ipynb
+notebooks/06b_ht29_trek_metacell_manuscript_viper_activity_playground.ipynb
 ```
 
 Notebook 06b reads the notebook-02b signed `log2FC` metacell signatures and
@@ -373,7 +373,7 @@ read by the current workflow.
 Notebook:
 
 ```text
-analysis/notebooks/07_ht29_trek_viper_protein_activity_gene_silencing_validation.ipynb
+notebooks/07_ht29_trek_viper_protein_activity_gene_silencing_validation.ipynb
 ```
 
 Notebook 07 is a compact validation notebook focused on identity matrices and
@@ -416,7 +416,7 @@ Selected figures:
 Notebook:
 
 ```text
-analysis/notebooks/07b_ht29_trek_metacell_viper_protein_activity_gene_silencing_validation.ipynb
+notebooks/07b_ht29_trek_metacell_viper_protein_activity_gene_silencing_validation.ipynb
 ```
 
 Notebook 07b adapts notebook 07 to the metacell VIPER lineage. `INPUT_MODE`

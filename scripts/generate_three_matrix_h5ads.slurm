@@ -14,7 +14,7 @@ set -euo pipefail
 PROJECT_DIR="${PROJECT_DIR:-/groups/ac2248_gp/pd2853/projects/HT29_TReK}"
 RUN_ROOT="${RUN_ROOT:-/groups/ac2248_gp/pd2853/tmp/HT29_TReK_h5ad_generation}"
 CONDA_ENV="${CONDA_ENV:-ht29_trek}"
-GENERATOR="${GENERATOR:-${PROJECT_DIR}/analysis/scripts/generate_three_matrix_h5ads.py}"
+GENERATOR="${GENERATOR:-${PROJECT_DIR}/scripts/generate_three_matrix_h5ads.py}"
 
 mkdir -p "${RUN_ROOT}/slurm"
 

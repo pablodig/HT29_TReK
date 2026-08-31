@@ -9,9 +9,9 @@ The current workflow has two major parts:
 
 1. `preprocessing/`: Cell Ranger processing, timepoint aggregation, and legacy
    guide-assignment mapping.
-2. `analysis/`: QC, perturbation-set construction, metacell generation, ARACNe3
-   network inference inputs, pyVIPER interactome generation, single-cell and
-   metacell VIPER activity inputs, and manuscript-inspired validation.
+2. Top-level `notebooks/`, `scripts/`, `reference_data/`, and `results/`: QC,
+   perturbation-set construction, metacell generation, ARACNe3 network inputs,
+   pyVIPER interactome generation, protein-activity inference, and validation.
 
 ## Project Objective
 
@@ -78,37 +78,37 @@ preprocessing/README.md
 For the analysis workflow:
 
 ```text
-analysis/README.md
+notebooks/README.md
 ```
 
 For result interpretation and selected figures:
 
 ```text
-analysis/results/README.md
+results/README.md
 ```
 
 The main notebook sequence is:
 
 ```text
-analysis/notebooks/00_ht29_trek_three_matrix_paper_benchmark.ipynb
-analysis/notebooks/01_ht29_trek_matrix_initial_exploration.ipynb
-analysis/notebooks/02_ht29_trek_metacell_generation_pyviper.ipynb
-analysis/notebooks/02b_ht29_trek_pyviper_metacell_signature_generation.ipynb
-analysis/notebooks/03_ht29_trek_aracne3_network_inputs.ipynb
-analysis/notebooks/04_ht29_trek_viper_interactome_generation.ipynb
-analysis/notebooks/05_ht29_trek_viper_activity_inference.ipynb
-analysis/notebooks/05b_ht29_trek_metacell_viper_activity_inference.ipynb
-analysis/notebooks/06_ht29_trek_manuscript_viper_activity_playground.ipynb
-analysis/notebooks/06b_ht29_trek_metacell_manuscript_viper_activity_playground.ipynb
-analysis/notebooks/07_ht29_trek_viper_protein_activity_gene_silencing_validation.ipynb
-analysis/notebooks/07b_ht29_trek_metacell_viper_protein_activity_gene_silencing_validation.ipynb
+notebooks/00_ht29_trek_three_matrix_paper_benchmark.ipynb
+notebooks/01_ht29_trek_matrix_initial_exploration.ipynb
+notebooks/02_ht29_trek_metacell_generation_pyviper.ipynb
+notebooks/02b_ht29_trek_pyviper_metacell_signature_generation.ipynb
+notebooks/03_ht29_trek_aracne3_network_inputs.ipynb
+notebooks/04_ht29_trek_viper_interactome_generation.ipynb
+notebooks/05_ht29_trek_viper_activity_inference.ipynb
+notebooks/05b_ht29_trek_metacell_viper_activity_inference.ipynb
+notebooks/06b_ht29_trek_metacell_manuscript_viper_activity_playground.ipynb
+notebooks/07_ht29_trek_viper_protein_activity_gene_silencing_validation.ipynb
+notebooks/07b_ht29_trek_metacell_viper_protein_activity_gene_silencing_validation.ipynb
+notebooks/08_ht29_trek_apparent_protein_activity_turnover.ipynb
 ```
 
 After notebook 03 writes its ARACNe3 manifest on the cluster, submit network
 jobs with:
 
 ```bash
-bash analysis/scripts/submit_aracne3_array.sh
+bash scripts/submit_aracne3_array.sh
 ```
 
 ## Conda Environment
@@ -145,7 +145,7 @@ conda env update -n ht29_trek -f environment.yml --prune
 Quick smoke test:
 
 ```bash
-python analysis/scripts/summarize_10x_matrices.py --strict
+python scripts/summarize_10x_matrices.py --strict
 ```
 
 ## Repository Layout
@@ -154,16 +154,18 @@ python analysis/scripts/summarize_10x_matrices.py --strict
 HT29_TReK/
   README.md
   environment.yml
+  AGENTS.md
   preprocessing/
     README.md
     config/
     r_scripts/
     scripts/
-  analysis/
+  notebooks/
     README.md
-    notebooks/
-    scripts/
-    results/
+  scripts/
+  reference_data/
+  results/
+    README.md
   docs/
 ```
 

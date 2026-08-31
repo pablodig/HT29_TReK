@@ -13,7 +13,7 @@ from typing import Iterable
 
 
 DEFAULT_DATA_ROOT = Path("/groups/ac2248_gp/pd2853/data/HT29_TReK")
-DEFAULT_OUTPUT = Path("analysis/results/matrix_inventory.tsv")
+DEFAULT_OUTPUT = Path("results/matrix_inventory.tsv")
 TIMEPOINTS = ("1d", "4d")
 
 

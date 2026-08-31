@@ -26,7 +26,7 @@ set -euo pipefail
 # This script runs one ARACNe3 network for each expression matrix x regulator
 # type. After notebook 03 has prepared inputs, submit from the repo root with:
 #
-#   sbatch --array=0-N analysis/scripts/run_aracne3.sh
+#   sbatch --array=0-N scripts/run_aracne3.sh
 #
 # where N is printed by notebook 03.
 
