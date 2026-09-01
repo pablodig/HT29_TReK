@@ -319,21 +319,21 @@ explicitly selected `SOURCE_DATASET`. The allowed roots are `HT29_TReK_xt2171`,
 across roots. Guide signatures are aligned and aggregated to median
 `timepoint x perturbed target` summaries.
 
-The notebook ranks the five strongest perturbations independently within each
-pathway and timepoint, then joins the plotted effects to the matching
-notebook-04 ARACNe interactome. Network edges always represent
+The notebook ranks the top three paired perturbations independently at 1d and
+4d within each pathway, then evaluates the union of those targets at both
+timepoints. A union contains up to six unique targets; overlap between the two
+top-three lists reduces that count. Network edges always represent
 perturbation-associated VIPER responses; solid edges additionally have a direct
 ARACNe regulator-to-target edge, while dotted edges may be indirect. Negative
 values consistently mean reduced expression or reduced inferred activity after
 perturbation.
 
-Section 9 traces short candidate regulator-to-regulator paths through the
-matching ARACNe interactome. Section 10 then plots the complete retained
-pathway-gene universe using the same perturbed-target set retained for the
-pathway-specific trace plots. Perturbed targets are grouped by the pathway
-containing their strongest selected effect. Pathway-protein colors indicate
-membership, while larger markers with dark outlines identify proteins with
-selected perturbation effects. Edge width is normalized to the largest absolute
+Section 9 traces candidate regulator-to-regulator paths through the matching
+ARACNe interactome. Targets without a retained path remain visible through a
+gray dotted fallback edge and are not interpreted as ARACNe-supported. Section
+10 then plots the complete pathway-gene universe using the same paired union
+target set as the pathway-specific plots. Perturbed targets retain the same
+group and order at 1d and 4d. Edge width is normalized to the largest absolute
 VIPER response displayed in each timepoint panel.
 
 Section 11 annotates the retained paths. Sections 12-14 draw one network per

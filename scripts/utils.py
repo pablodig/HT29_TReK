@@ -706,6 +706,7 @@ def _build_pathway_trace_layout(
                 "path_rank",
                 "path_nodes",
                 "endpoint_viper_activity",
+                "aracne_path_found",
             ]
         ]
         .drop_duplicates(["effect_id", "path_rank"])
@@ -714,7 +715,13 @@ def _build_pathway_trace_layout(
     )
     effects = (
         branches[
-            ["effect_id", target_col, "pathway_gene", "endpoint_viper_activity"]
+            [
+                "effect_id",
+                target_col,
+                "pathway_gene",
+                "endpoint_viper_activity",
+                "aracne_path_found",
+            ]
         ]
         .drop_duplicates("effect_id")
         .reset_index(drop=True)
@@ -765,6 +772,7 @@ def _build_pathway_trace_layout(
                 "endpoint_viper_activity": float(
                     effect["endpoint_viper_activity"]
                 ),
+                "aracne_path_found": bool(effect["aracne_path_found"]),
                 "is_source": gene == str(effect[target_col]),
                 "x": float(position[0]),
                 "y": float(position[1]),
@@ -791,6 +799,7 @@ def _build_pathway_trace_layout(
                 "source_y": source_position[1],
                 "target_x": target_position[0],
                 "target_y": target_position[1],
+                "aracne_path_found": bool(edge.aracne_path_found),
                 "aracne_mor": float(edge.aracne_mor),
                 "aracne_likelihood": float(edge.aracne_likelihood),
             }
@@ -802,7 +811,14 @@ def _build_pathway_trace_layout(
 def _draw_pathway_trace_branches(ax, branch_nodes, branch_edges, activity_norm):
     """Draw ARACNe trace arrows, nodes, and compact state labels."""
     for edge in branch_edges.itertuples(index=False):
-        color = "#B2182B" if edge.aracne_mor >= 0 else "#2166AC"
+        if edge.aracne_path_found:
+            color = "#B2182B" if edge.aracne_mor >= 0 else "#2166AC"
+            linewidth = 0.9 + 2.5 * edge.aracne_likelihood
+            linestyle = "-"
+        else:
+            color = "#777777"
+            linewidth = 1.2
+            linestyle = ":"
         ax.add_patch(
             FancyArrowPatch(
                 (edge.source_x, edge.source_y),
@@ -810,7 +826,8 @@ def _draw_pathway_trace_branches(ax, branch_nodes, branch_edges, activity_norm):
                 arrowstyle="-|>",
                 mutation_scale=10,
                 connectionstyle="arc3,rad=0.03",
-                linewidth=0.9 + 2.5 * edge.aracne_likelihood,
+                linewidth=linewidth,
+                linestyle=linestyle,
                 color=color,
                 alpha=0.78,
                 shrinkA=11,
@@ -839,6 +856,8 @@ def _draw_pathway_trace_branches(ax, branch_nodes, branch_edges, activity_norm):
                 f"{node.gene} KD\nRNA {node.expression_log2fc:+.1f}\n"
                 f"{node.endpoint_gene} PA {node.endpoint_viper_activity:+.1f}"
             )
+            if not node.aracne_path_found:
+                label += "\nno retained ARACNe path"
             offset = (10, 0)
             horizontal_alignment = "left"
         else:
@@ -964,6 +983,10 @@ def plot_pathway_perturbation_network(
         ),
         Line2D([0], [0], color="#B2182B", linewidth=2, label="Positive ARACNe mor"),
         Line2D([0], [0], color="#2166AC", linewidth=2, label="Negative ARACNe mor"),
+        Line2D(
+            [0], [0], color="#777777", linewidth=1.5, linestyle=":",
+            label="No retained ARACNe path",
+        ),
     ]
     fig.legend(
         handles=legend_handles,
