@@ -49,7 +49,7 @@ intermediate object.
 | `04_ht29_trek_viper_interactome_generation.ipynb` | Convert completed ARACNe3 networks into pyVIPER interactomes. | Interactome summaries under the data root; network preview figures in `results/04_viper_interactome_generation/`. |
 | `05_ht29_trek_viper_activity_inference.ipynb` | Infer single-cell VIPER protein activity using the selected `1d` and `4d` interactomes. | Activity figures in `results/05_single_cell_viper_activity_inference/`; full activity `.h5ad` under the data root. |
 | `05b_ht29_trek_metacell_viper_activity_inference.ipynb` | Infer VIPER protein activity from notebook-02b signed perturbation metacell signatures. | Activity figures in `results/05b_metacell_viper_activity_inference/`; full activity `.h5ad` under the data root. |
-| `06b_ht29_trek_metacell_manuscript_viper_activity_playground.ipynb` | Build target-level perturbation networks with complete pathway node sets, then arrange short candidate ARACNe paths in canonical pathway order for each pathway and timepoint. | Pathway coverage, selected perturbations, effect and trace edge tables, one comparison PNG, and six pathway-by-timepoint trace PNGs in `results/06b_metacell_manuscript_viper_activity_playground/`. |
+| `06b_colon_cancer_pathway_perturbation.ipynb` | Build target-level perturbation networks, place pathway proteins on literature-curated WNT, EGFR-RAS-MAPK, and TGF-beta/SMAD scaffolds, and attach short candidate ARACNe paths for each timepoint. | Pathway coverage, selected perturbations, effect and trace edge tables, one comparison PNG, and six pathway-by-timepoint PNGs in `results/06b_colon_cancer_pathway_perturbation/`. |
 | `07_ht29_trek_viper_protein_activity_gene_silencing_validation.ipynb` | Build compact expression/VIPER identity matrices and MYC/MAX activity-modulator plots. | Focused figures in `results/07_viper_protein_activity_gene_silencing_validation/`. |
 | `07b_ht29_trek_metacell_viper_protein_activity_gene_silencing_validation.ipynb` | Build all-perturbation overview and VIPER-selected identity views from matched guide-level or concordant-guide consensus expression/VIPER inputs selected with `INPUT_MODE`. | Focused figures in the `guide/` or `consensus/` subfolder of `results/07b_metacell_viper_protein_activity_gene_silencing_validation/`. |
 | `08_ht29_trek_apparent_protein_activity_turnover.ipynb` | Compare paired 1d and 4d self-expression and VIPER responses as apparent activity persistence or delay metrics. | Figures, benchmark summaries, and paired turnover tables in `results/08_apparent_protein_activity_turnover/`. |
@@ -87,6 +87,7 @@ sbatch --array=0-11 scripts/run_aracne3.sh
 
 ```text
 scripts/summarize_10x_matrices.py
+scripts/utils.py
 scripts/aracne3_utils.py
 scripts/viper_interactome_utils.py
 scripts/viper_activity_utils.py

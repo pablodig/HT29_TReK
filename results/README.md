@@ -49,7 +49,7 @@ are then z-scored against the same baseline.
 05_single_cell_viper_activity_inference/
 05b_metacell_viper_activity_inference/
 06_manuscript_viper_activity_playground/
-06b_metacell_manuscript_viper_activity_playground/
+06b_colon_cancer_pathway_perturbation/
 07_viper_protein_activity_gene_silencing_validation/
 07b_metacell_viper_protein_activity_gene_silencing_validation/
 ```
@@ -309,14 +309,15 @@ Important tables:
 Notebook:
 
 ```text
-notebooks/06b_ht29_trek_metacell_manuscript_viper_activity_playground.ipynb
+notebooks/06b_colon_cancer_pathway_perturbation.ipynb
 ```
 
-Notebook 06b reads the notebook-02b signed `log2FC` metacell signatures and
-notebook-05b VIPER protein activity, aligns them by guide-signature ID, and
-aggregates guides to median `timepoint x perturbed target` summaries. It then
-focuses on WNT/beta-catenin, EGFR-RAS-MAPK, and TGF-beta/SMAD genes represented
-in both matrices.
+Notebook 06b reads the notebook-02b signed `log2FC` metacell signatures,
+notebook-05b VIPER protein activity, and notebook-04 interactomes from one
+explicitly selected `SOURCE_DATASET`. The allowed roots are `HT29_TReK_xt2171`,
+`HT29_TReK_AJ065G_salvaged`, and `HT29_TReK`; inputs are not silently mixed
+across roots. Guide signatures are aligned and aggregated to median
+`timepoint x perturbed target` summaries.
 
 The notebook ranks perturbations by their strongest absolute pathway VIPER
 response and joins the plotted effects to the matching notebook-04 ARACNe
@@ -325,44 +326,42 @@ responses; solid edges additionally have a direct ARACNe regulator-to-target
 edge, while dotted edges may be indirect. Negative values consistently mean
 reduced expression or reduced inferred activity after perturbation.
 
-Section 8 uses the complete retained pathway-gene universe in the same order at
+Section 9 uses the complete retained pathway-gene universe in the same order at
 1d and 4d. Pathway-gene nodes are neutral, and labeled side bars identify their
 pathway membership. Genes without a selected perturbation edge remain visible
 with lower opacity, so absence of an edge is not confused with absence from the
 data.
 
-Section 9 traces short candidate regulator-to-regulator paths through the
-matching ARACNe interactome and writes one network per pathway and timepoint.
-Pathway genes are arranged in canonical upstream-to-downstream levels, with
-genes at the same level placed in parallel. The canonical levels control node
-placement only; every gene-to-gene arrow remains ARACNe-derived. All nodes are
-colored by VIPER activity and labeled with expression log2FC. Pathway-node
-values are medians across the perturbations traced in that panel, while branch
-nodes retain perturbation-specific values. These paths are mechanistic
-hypotheses rather than observed causal trajectories; an incoming ARACNe path
-to a regulator does not by itself explain the activity inferred from that
-regulator's downstream targets.
+Sections 10 and 11 trace and annotate short candidate regulator-to-regulator
+paths through the matching ARACNe interactome. Sections 12-14 draw one network
+per pathway and timepoint. Gray activation and inhibition edges are
+literature-curated pathway scaffolds; red and blue edges are ARACNe-derived
+perturbation traces. All measured nodes are colored by VIPER activity and
+labeled with expression log2FC. Pathway-node values are medians across the
+perturbations traced in that panel, while branch nodes retain
+perturbation-specific values. These paths remain mechanistic hypotheses rather
+than observed causal trajectories.
 
 Small outputs are written under:
 
 ```text
-06b_metacell_manuscript_viper_activity_playground/
+06b_colon_cancer_pathway_perturbation/
 ```
 
 Outputs:
 
 ```text
-06b_metacell_manuscript_viper_activity_playground/HT29_TReK_crc_pathway_gene_coverage.tsv
-06b_metacell_manuscript_viper_activity_playground/HT29_TReK_crc_pathway_selected_perturbations.tsv
-06b_metacell_manuscript_viper_activity_playground/HT29_TReK_crc_pathway_network_edges.tsv
-06b_metacell_manuscript_viper_activity_playground/metacell_crc_pathway_perturbation_activity_network.png
-06b_metacell_manuscript_viper_activity_playground/HT29_TReK_crc_pathway_aracne_trace_edges.tsv
-06b_metacell_manuscript_viper_activity_playground/metacell_crc_wnt_beta_catenin_aracne_trace_network_1d.png
-06b_metacell_manuscript_viper_activity_playground/metacell_crc_wnt_beta_catenin_aracne_trace_network_4d.png
-06b_metacell_manuscript_viper_activity_playground/metacell_crc_egfr_ras_mapk_aracne_trace_network_1d.png
-06b_metacell_manuscript_viper_activity_playground/metacell_crc_egfr_ras_mapk_aracne_trace_network_4d.png
-06b_metacell_manuscript_viper_activity_playground/metacell_crc_tgf_beta_smad_aracne_trace_network_1d.png
-06b_metacell_manuscript_viper_activity_playground/metacell_crc_tgf_beta_smad_aracne_trace_network_4d.png
+06b_colon_cancer_pathway_perturbation/HT29_TReK_crc_pathway_gene_coverage.tsv
+06b_colon_cancer_pathway_perturbation/HT29_TReK_crc_pathway_selected_perturbations.tsv
+06b_colon_cancer_pathway_perturbation/HT29_TReK_crc_pathway_network_edges.tsv
+06b_colon_cancer_pathway_perturbation/metacell_crc_pathway_perturbation_activity_network.png
+06b_colon_cancer_pathway_perturbation/HT29_TReK_crc_pathway_aracne_trace_edges.tsv
+06b_colon_cancer_pathway_perturbation/metacell_crc_wnt_beta_catenin_aracne_trace_network_1d.png
+06b_colon_cancer_pathway_perturbation/metacell_crc_wnt_beta_catenin_aracne_trace_network_4d.png
+06b_colon_cancer_pathway_perturbation/metacell_crc_egfr_ras_mapk_aracne_trace_network_1d.png
+06b_colon_cancer_pathway_perturbation/metacell_crc_egfr_ras_mapk_aracne_trace_network_4d.png
+06b_colon_cancer_pathway_perturbation/metacell_crc_tgf_beta_smad_aracne_trace_network_1d.png
+06b_colon_cancer_pathway_perturbation/metacell_crc_tgf_beta_smad_aracne_trace_network_4d.png
 ```
 
 Files from older notebook-06b runs may remain in this directory but are not
