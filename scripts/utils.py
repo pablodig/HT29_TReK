@@ -628,11 +628,12 @@ def _draw_canonical_pathway(ax, scaffold, core_states, activity_norm):
     for gene, (x_value, y_value) in positions.items():
         if gene in state_lookup.index:
             state = state_lookup.loc[gene]
-            facecolor = mpl.colormaps["coolwarm"](
-                activity_norm(state["viper_activity"])
-            )
+
+            # Keep measured literature-curated genes visually neutral.
+            facecolor = "#FFFFFF"
             expression_label = f"RNA {state['expression_log2fc']:+.1f}"
         else:
+            # Gray indicates that the gene was not represented in the VIPER matrix.
             facecolor = "#E5E7EB"
             expression_label = "not in VIPER matrix"
 
@@ -885,7 +886,6 @@ def plot_pathway_perturbation_network(
         ax=ax,
         scaffold=scaffold,
         core_states=panel_states,
-        activity_norm=activity_norm,
     )
     branch_nodes, branch_edges = _build_pathway_trace_layout(
         pathway=pathway,
@@ -978,6 +978,6 @@ def plot_pathway_perturbation_network(
         cax=colorbar_ax,
         orientation="horizontal",
     )
-    colorbar.set_label("VIPER protein activity")
+    colorbar.set_label("Perturbation-specific VIPER protein activity")
     fig.subplots_adjust(left=0.03, right=0.98, top=0.90, bottom=0.17)
     return fig
