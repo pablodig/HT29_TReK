@@ -11,11 +11,9 @@ These instructions apply to all future code, notebooks, scripts, and documentati
 Use the following server paths as project defaults:
 
 ```bash
+SOURCE_DATASET= "HT29_TReK_xt2171" OR "HT29_TReK_AJ065G_salvaged" OR "HT29_TReK"
+DATA_ROOT= Path("/groups/ac2248_gp/pd2853/data") / SOURCE_DATASET
 PROJECT_ROOT="/groups/ac2248_gp/pd2853/projects/HT29_TReK"
-DATA_BASE="/groups/ac2248_gp/pd2853/data"
-PREPROCESSING_DATA_ROOT="${DATA_BASE}/HT29_TReK"
-FASTQ_ROOT="/groups/ac2248_gp/shares/HT29_TReK_fastq"
-CELLRANGER_RUN_ROOT="/groups/ac2248_gp/shares/HT29_TReK_cellranger_runs_tmp"
 ```
 
 The preprocessing wrappers expose `PREPROCESSING_DATA_ROOT` as `OUT_DIR` or
