@@ -327,23 +327,22 @@ ARACNe regulator-to-target edge, while dotted edges may be indirect. Negative
 values consistently mean reduced expression or reduced inferred activity after
 perturbation.
 
-Section 9 uses the complete retained pathway-gene universe in the same order at
-1d and 4d. Perturbed targets are grouped by the pathway containing their
-strongest selected effect. Pathway-protein colors indicate membership, while
-larger markers with dark outlines identify proteins with selected perturbation
-effects. Genes without a selected edge remain visible with lower opacity. Edge
-width is normalized to the largest absolute VIPER response displayed in each
-timepoint panel.
+Section 9 traces short candidate regulator-to-regulator paths through the
+matching ARACNe interactome. Section 10 then plots the complete retained
+pathway-gene universe using the same perturbed-target set retained for the
+pathway-specific trace plots. Perturbed targets are grouped by the pathway
+containing their strongest selected effect. Pathway-protein colors indicate
+membership, while larger markers with dark outlines identify proteins with
+selected perturbation effects. Edge width is normalized to the largest absolute
+VIPER response displayed in each timepoint panel.
 
-Sections 10 and 11 trace and annotate short candidate regulator-to-regulator
-paths through the matching ARACNe interactome. Sections 12-14 draw one network
-per pathway and timepoint. Gray activation and inhibition edges are
+Section 11 annotates the retained paths. Sections 12-14 draw one network per
+pathway and timepoint. Gray activation and inhibition edges are
 literature-curated pathway scaffolds; red and blue edges are ARACNe-derived
-perturbation traces. All measured nodes are colored by VIPER activity and
-labeled with expression log2FC. Pathway-node values are medians across the
-perturbations traced in that panel, while branch nodes retain
-perturbation-specific values. These paths remain mechanistic hypotheses rather
-than observed causal trajectories.
+perturbation traces. Canonical pathway nodes remain neutral, while
+perturbation-specific branch nodes are colored by VIPER activity and labeled
+with expression log2FC. These paths remain mechanistic hypotheses rather than
+observed causal trajectories.
 
 Small outputs are written under:
 
