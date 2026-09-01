@@ -319,18 +319,21 @@ explicitly selected `SOURCE_DATASET`. The allowed roots are `HT29_TReK_xt2171`,
 across roots. Guide signatures are aligned and aggregated to median
 `timepoint x perturbed target` summaries.
 
-The notebook ranks perturbations by their strongest absolute pathway VIPER
-response and joins the plotted effects to the matching notebook-04 ARACNe
-interactome. Network edges always represent perturbation-associated VIPER
-responses; solid edges additionally have a direct ARACNe regulator-to-target
-edge, while dotted edges may be indirect. Negative values consistently mean
-reduced expression or reduced inferred activity after perturbation.
+The notebook ranks the five strongest perturbations independently within each
+pathway and timepoint, then joins the plotted effects to the matching
+notebook-04 ARACNe interactome. Network edges always represent
+perturbation-associated VIPER responses; solid edges additionally have a direct
+ARACNe regulator-to-target edge, while dotted edges may be indirect. Negative
+values consistently mean reduced expression or reduced inferred activity after
+perturbation.
 
 Section 9 uses the complete retained pathway-gene universe in the same order at
-1d and 4d. Pathway-gene nodes are neutral, and labeled side bars identify their
-pathway membership. Genes without a selected perturbation edge remain visible
-with lower opacity, so absence of an edge is not confused with absence from the
-data.
+1d and 4d. Perturbed targets are grouped by the pathway containing their
+strongest selected effect. Pathway-protein colors indicate membership, while
+larger markers with dark outlines identify proteins with selected perturbation
+effects. Genes without a selected edge remain visible with lower opacity. Edge
+width is normalized to the largest absolute VIPER response displayed in each
+timepoint panel.
 
 Sections 10 and 11 trace and annotate short candidate regulator-to-regulator
 paths through the matching ARACNe interactome. Sections 12-14 draw one network

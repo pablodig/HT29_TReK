@@ -271,6 +271,31 @@ def _evenly_spaced_positions(labels):
     return dict(zip(labels, values, strict=False))
 
 
+def _grouped_source_positions(panel_perturbations, pathway_order, target_col):
+    """Position perturbations in pathway groups separated by a small gap."""
+    labels_and_slots = []
+    slot = 0.0
+
+    for pathway in pathway_order:
+        pathway_rows = panel_perturbations.loc[
+            panel_perturbations["display_pathway"].astype(str) == pathway
+        ]
+        for source_gene in pathway_rows[target_col].astype(str):
+            labels_and_slots.append((source_gene, slot))
+            slot += 1.0
+        if not pathway_rows.empty:
+            slot += 0.8
+
+    if len(labels_and_slots) == 1:
+        return {labels_and_slots[0][0]: 0.5}
+
+    last_slot = labels_and_slots[-1][1]
+    return {
+        gene: 0.97 - (position / last_slot) * 0.94
+        for gene, position in labels_and_slots
+    }
+
+
 def _plot_pathway_overview_panel(
     ax,
     timepoint,
@@ -280,28 +305,42 @@ def _plot_pathway_overview_panel(
     pathway_colors,
     target_col,
     timepoint_col,
-    edge_scale,
     expression_norm,
 ):
     """Draw one timepoint of the perturbation-to-pathway overview."""
     panel_edges = edges.loc[edges[timepoint_col] == timepoint].copy()
-    panel_perturbations = (
-        perturbations.loc[perturbations[timepoint_col] == timepoint]
-        .sort_values("perturbation_rank")
-        .copy()
+    pathway_order = list(pathway_genes)
+    pathway_sort = {pathway: rank for rank, pathway in enumerate(pathway_order)}
+    panel_perturbations = perturbations.loc[
+        perturbations[timepoint_col] == timepoint
+    ].copy()
+    panel_perturbations["_pathway_sort"] = (
+        panel_perturbations["display_pathway"].astype(str).map(pathway_sort)
+    )
+    panel_perturbations = panel_perturbations.sort_values(
+        ["_pathway_sort", "pathway_rank", "perturbation_rank"]
     )
 
-    source_order = panel_perturbations[target_col].astype(str).tolist()
     target_order = [gene for genes in pathway_genes.values() for gene in genes]
-    source_y = _evenly_spaced_positions(source_order)
+    source_y = _grouped_source_positions(
+        panel_perturbations,
+        pathway_order,
+        target_col,
+    )
     target_y = _evenly_spaced_positions(target_order)
+
+    # Normalize arrow widths to the strongest displayed effect in this panel.
+    panel_edge_scale = float(panel_edges["abs_viper_activity"].max())
+    if not np.isfinite(panel_edge_scale) or panel_edge_scale == 0:
+        panel_edge_scale = 1.0
 
     # Draw effect edges first so nodes and labels remain readable.
     for row in panel_edges.itertuples(index=False):
         source_gene = str(getattr(row, target_col))
         target_gene = str(row.pathway_gene)
         color = "#2166AC" if row.viper_activity < 0 else "#B2182B"
-        linewidth = 0.8 + 3.2 * row.abs_viper_activity / edge_scale
+        relative_activity = row.abs_viper_activity / panel_edge_scale
+        linewidth = 0.8 + 3.2 * relative_activity
         linestyle = "-" if row.interaction_supported else ":"
         ax.add_patch(
             FancyArrowPatch(
@@ -345,30 +384,60 @@ def _plot_pathway_overview_panel(
             fontsize=8,
         )
 
-    # Keep pathway nodes neutral and use side bars for pathway membership.
-    connected_targets = set(panel_edges["pathway_gene"].astype(str))
-    for target_gene in target_order:
-        is_connected = target_gene in connected_targets
-        ax.scatter(
-            0.96,
-            target_y[target_gene],
-            marker="o",
-            s=145,
-            color="#F2F2F2" if is_connected else "#FFFFFF",
-            alpha=1.0 if is_connected else 0.42,
-            edgecolor="black",
-            linewidth=0.8,
-            zorder=3,
+    # Label the pathway group used to arrange each perturbed target.
+    for pathway in pathway_order:
+        pathway_sources = panel_perturbations.loc[
+            panel_perturbations["display_pathway"].astype(str) == pathway,
+            target_col,
+        ].astype(str)
+        if pathway_sources.empty:
+            continue
+        values = [source_y[source_gene] for source_gene in pathway_sources]
+        ax.plot(
+            [-0.28, -0.28],
+            [max(values), min(values)],
+            color=pathway_colors[pathway],
+            linewidth=6,
+            solid_capstyle="butt",
+            zorder=2,
         )
         ax.text(
-            1.0,
-            target_y[target_gene],
-            target_gene,
-            ha="left",
+            -0.32,
+            float(np.mean(values)),
+            pathway,
+            ha="right",
             va="center",
-            fontsize=7.5,
-            color="black" if is_connected else "#777777",
+            fontsize=8,
+            color=pathway_colors[pathway],
+            weight="bold",
         )
+
+    # Color pathway proteins by membership and emphasize affected proteins.
+    connected_targets = set(panel_edges["pathway_gene"].astype(str))
+    for pathway, genes in pathway_genes.items():
+        for target_gene in genes:
+            is_connected = target_gene in connected_targets
+            ax.scatter(
+                0.96,
+                target_y[target_gene],
+                marker="o",
+                s=190 if is_connected else 135,
+                color=pathway_colors[pathway],
+                alpha=1.0 if is_connected else 0.30,
+                edgecolor="black" if is_connected else pathway_colors[pathway],
+                linewidth=1.8 if is_connected else 0.7,
+                zorder=3,
+            )
+            ax.text(
+                1.0,
+                target_y[target_gene],
+                target_gene,
+                ha="left",
+                va="center",
+                fontsize=7.8 if is_connected else 7.3,
+                color="black" if is_connected else "#777777",
+                weight="bold" if is_connected else "normal",
+            )
 
     for pathway, genes in pathway_genes.items():
         values = [target_y[gene] for gene in genes]
@@ -394,7 +463,7 @@ def _plot_pathway_overview_panel(
     ax.set_title(f"{timepoint} perturbations", pad=30, fontsize=13)
     ax.text(0.04, 1.005, "Perturbed target", ha="center", weight="bold")
     ax.text(0.96, 1.005, "Pathway proteins", ha="center", weight="bold")
-    ax.set_xlim(-0.30, 1.56)
+    ax.set_xlim(-0.58, 1.56)
     ax.set_ylim(0, 1)
     ax.axis("off")
 
@@ -409,7 +478,6 @@ def plot_pathway_activity_overview(
     timepoint_col,
 ):
     """Return the complete perturbation-to-pathway activity overview figure."""
-    edge_scale = float(edges["abs_viper_activity"].max())
     expression_limit = float(
         np.nanmax(np.abs(perturbations["source_self_expression_log2fc"]))
     )
@@ -431,7 +499,6 @@ def plot_pathway_activity_overview(
             pathway_colors=pathway_colors,
             target_col=target_col,
             timepoint_col=timepoint_col,
-            edge_scale=edge_scale,
             expression_norm=expression_norm,
         )
 
@@ -443,11 +510,20 @@ def plot_pathway_activity_overview(
             [0], [0], color="#555555", linewidth=2, linestyle=":",
             label="No direct ARACNe edge",
         ),
+        Line2D(
+            [0], [0], color="#555555", linewidth=4,
+            label="Width: relative absolute VIPER activity",
+        ),
+        Line2D(
+            [0], [0], marker="o", color="none", markerfacecolor="#999999",
+            markeredgecolor="black", markeredgewidth=1.5, markersize=9,
+            label="Affected pathway protein",
+        ),
     ]
     fig.legend(
         handles=legend_handles,
         loc="lower center",
-        ncol=4,
+        ncol=3,
         frameon=False,
         bbox_to_anchor=(0.5, 0.01),
     )
