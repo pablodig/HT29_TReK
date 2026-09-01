@@ -582,8 +582,8 @@ def highest_likelihood_shortest_paths(
     return sorted(candidates, key=lambda item: item[1], reverse=True)[:max_paths]
 
 
-def _draw_canonical_pathway(ax, scaffold, core_states, activity_norm):
-    """Draw literature-curated pathway edges and data-colored pathway nodes."""
+def _draw_canonical_pathway(ax, scaffold, core_states):
+    """Draw literature-curated pathway edges with neutral pathway nodes."""
     positions = scaffold["positions"]
     context_positions = scaffold.get("context_positions", {})
     all_positions = {**positions, **context_positions}
