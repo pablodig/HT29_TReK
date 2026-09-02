@@ -10,29 +10,22 @@ These instructions apply to all future code, notebooks, scripts, and documentati
 
 Use the following server paths as project defaults:
 
-```bash
 SOURCE_DATASET= "HT29_TReK_xt2171" OR "HT29_TReK_AJ065G_salvaged" OR "HT29_TReK"
 DATA_ROOT= Path("/groups/ac2248_gp/pd2853/data") / SOURCE_DATASET
 PROJECT_ROOT="/groups/ac2248_gp/pd2853/projects/HT29_TReK"
-```
 
-The preprocessing wrappers expose `PREPROCESSING_DATA_ROOT` as `OUT_DIR` or
-`PREPROCESSED_DATA_DIR`. Unless an alternate dataset is explicitly requested,
-those variables should resolve to `/groups/ac2248_gp/pd2853/data/HT29_TReK`.
+The preprocessing wrappers expose `PREPROCESSING_DATA_ROOT` as `OUT_DIR` or `PREPROCESSED_DATA_DIR`. Unless an alternate dataset is explicitly requested, those variables should resolve to `/groups/ac2248_gp/pd2853/data/HT29_TReK`.
 
 - Use `PROJECT_ROOT/notebooks/` for downstream analysis notebooks.
-- Use `PROJECT_ROOT/scripts/` for downstream analysis utilities, ARACNe jobs, and other scripts shared by notebooks.
+- Use `PROJECT_ROOT/scripts/` for downstream analysis utilities and other scripts shared by notebooks.
+- Use `PROJECT_ROOT/slurms/` for `.slurm` files directly related to the project analysis like ARACNE network generation or pyVIPER activity.
+- Use `PROJECT_ROOT/results/` for small figures, summaries, and lightweight result tables that are appropriate for Git and local inspection.
+
 - Use `PROJECT_ROOT/preprocessing/scripts/` for Cell Ranger and guide-assignment preprocessing code, including its `.slurm` files.
 - Use `PROJECT_ROOT/preprocessing/logs/` for preprocessing logs that should be available for local inspection by Codex.
-- Use `PROJECT_ROOT/reference_data/` only for lightweight, curated external reference tables and their provenance documentation.
-- Use `PROJECT_ROOT/results/` for small figures, summaries, and lightweight result tables that are appropriate for Git and local inspection.
-- There are no top-level `slurms/` or `logs/` directories. Keep job files with the workflow they run and write large runtime logs beside the corresponding server-side run directory.
+
 
 `DATA_ROOT` in a downstream notebook means the root of the explicitly selected dataset, normally `DATA_BASE / SOURCE_DATASET`. This repository currently uses more than one dataset root, including `HT29_TReK`, `HT29_TReK_AJ065G_salvaged`, and `HT29_TReK_xt2171`. Never switch among these roots silently. State `SOURCE_DATASET`, explain why it is selected, and preserve that choice throughout a connected notebook workflow.
-
-The repository no longer has a top-level `analysis/` directory. Paths such as
-`DATA_ROOT/analysis/...` are still valid for large server-side downstream data
-and must not be confused with the repository layout.
 
 
 ## Biological considerations and thresholds
