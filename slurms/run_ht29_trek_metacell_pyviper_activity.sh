@@ -3,8 +3,8 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=120G
 #SBATCH --time=48:00:00
-#SBATCH --output=slurms/ht29-metacell-pyviper-%j.out
-#SBATCH --error=slurms/ht29-metacell-pyviper-%j.err
+#SBATCH --output=/groups/ac2248_gp/pd2853/projects/HT29_TReK/logs/ht29-metacell-pyviper-%j.out
+#SBATCH --error=/groups/ac2248_gp/pd2853/projects/HT29_TReK/logs/ht29-metacell-pyviper-%j.err
 
 set -euo pipefail
 
