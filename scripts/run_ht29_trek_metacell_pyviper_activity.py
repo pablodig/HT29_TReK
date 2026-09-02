@@ -87,7 +87,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output-filename",
         default=DEFAULT_OUTPUT_FILENAME,
-        help="H5AD basename written under the notebook-05b matrix directory.",
+        help="H5AD basename written under DATA_ROOT/VIPER_activity.",
     )
     parser.add_argument(
         "--run-name",
@@ -446,17 +446,18 @@ def combine_group_activities(
 
 def main() -> None:
     args = parse_args()
-    output_root = (
+    matrix_dir = args.data_root / "VIPER_activity"
+    notebook_matrix_dir = (
         args.data_root
         / "analysis"
         / "05b_metacell_viper_activity_inference"
+        / "matrices"
     )
-    matrix_dir = output_root / "matrices"
     activity_path = matrix_dir / args.output_filename
     temporary_path = matrix_dir / args.output_filename.replace(
         ".h5ad", ".tmp.h5ad"
     )
-    protected_activity_path = matrix_dir / PROTECTED_OUTPUT_FILENAME
+    protected_activity_path = notebook_matrix_dir / PROTECTED_OUTPUT_FILENAME
     results_dir = (
         args.project_root
         / "results"
