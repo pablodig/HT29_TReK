@@ -19,6 +19,7 @@ The preprocessing wrappers expose `PREPROCESSING_DATA_ROOT` as `OUT_DIR` or `PRE
 - Use `PROJECT_ROOT/notebooks/` for downstream analysis notebooks.
 - Use `PROJECT_ROOT/scripts/` for downstream analysis utilities and other scripts shared by notebooks.
 - Use `PROJECT_ROOT/slurms/` for `.slurm` files directly related to the project analysis like ARACNE network generation or pyVIPER activity.
+- Use `PROJECT_ROOT/log/` for `.out` and `.err` log files related to the slurm jobs in `PROJECT_ROOT/slurms/` 
 - Use `PROJECT_ROOT/results/` for small figures, summaries, and lightweight result tables that are appropriate for Git and local inspection.
 
 - Use `PROJECT_ROOT/preprocessing/scripts/` for Cell Ranger and guide-assignment preprocessing code, including its `.slurm` files.

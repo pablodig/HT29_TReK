@@ -46,3 +46,4 @@ preprocessing/r_scripts/*_PreProcess.rda
 # Large generated VIPER output files
 results/06b_metacell_manuscript_viper_activity_playground/tables/HT29_TReK_metacell_activity_effect_table.tsv.gz
 results/06b_metacell_manuscript_viper_activity_playground/plot_data/HT29_TReK_metacell_target_viper_activity_timepoint_zscore.tsv.gz
+AGENTS.md
