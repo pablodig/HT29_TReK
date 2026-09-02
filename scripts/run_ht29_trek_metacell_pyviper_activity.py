@@ -34,6 +34,10 @@ DEFAULT_INTERACTOME_FILENAME = (
 DEFAULT_OUTPUT_FILENAME = (
     "HT29_TReK_metacell_matched_interactome_pyviper_activity.h5ad"
 )
+DEFAULT_CENTERED_OUTPUT_FILENAME = (
+    "HT29_TReK_metacell_timepoint_centered_"
+    "integrated_interactome_pyviper_activity.h5ad"
+)
 PROTECTED_OUTPUT_FILENAME = "HT29_TReK_metacell_viper_activity.h5ad"
 
 
@@ -83,8 +87,16 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--output-filename",
-        default=DEFAULT_OUTPUT_FILENAME,
+        default=None,
         help="H5AD basename written under DATA_ROOT/VIPER_activity.",
+    )
+    parser.add_argument(
+        "--timepoint-center",
+        action="store_true",
+        help=(
+            "Subtract each gene's mean log2FC across guide signatures "
+            "independently within each timepoint."
+        ),
     )
     parser.add_argument(
         "--run-name",
@@ -115,7 +127,18 @@ def parse_args() -> argparse.Namespace:
     if args.batch_size < 1:
         parser.error("--batch-size must be at least 1.")
     if args.run_name is None:
-        args.run_name = f"{args.source_dataset}_1d_4d_integrated_top100"
+        analysis_label = (
+            "timepoint_centered_1d_4d_integrated_top100"
+            if args.timepoint_center
+            else "1d_4d_integrated_top100"
+        )
+        args.run_name = f"{args.source_dataset}_{analysis_label}"
+    if args.output_filename is None:
+        args.output_filename = (
+            DEFAULT_CENTERED_OUTPUT_FILENAME
+            if args.timepoint_center
+            else DEFAULT_OUTPUT_FILENAME
+        )
     if not args.run_name.replace("_", "").replace("-", "").isalnum():
         parser.error("--run-name may contain only letters, numbers, _ and -.")
 
@@ -204,6 +227,86 @@ def interactome_name_from_path(interactome_path: Path) -> str:
     prefix = "pyviper_interactome_"
     name = interactome_path.stem
     return name[len(prefix) :] if name.startswith(prefix) else name
+
+
+def prepare_signature(
+    adata_signature: ad.AnnData,
+    timepoint_center: bool,
+) -> tuple[ad.AnnData, pd.DataFrame | None, pd.DataFrame | None]:
+    """Prepare the log2FC matrix and optionally center it by timepoint."""
+    values = (
+        adata_signature.X.toarray()
+        if sparse.issparse(adata_signature.X)
+        else np.asarray(adata_signature.X)
+    )
+    values = np.asarray(values, dtype=np.float32).copy()
+
+    if not timepoint_center:
+        prepared = ad.AnnData(
+            X=values,
+            obs=adata_signature.obs.copy(),
+            var=adata_signature.var.copy(),
+        )
+        return prepared, None, None
+
+    timepoints = sorted(pd.unique(adata_signature.obs[GROUPING_COL]))
+    if set(timepoints) != {"1d", "4d"}:
+        raise ValueError(
+            "Timepoint centering requires exactly the 1d and 4d groups; "
+            f"found {timepoints}."
+        )
+
+    centroid_table = pd.DataFrame(index=adata_signature.var_names.astype(str))
+    centroid_table.index.name = "gene"
+    summary_records = []
+
+    # Give every guide-level perturbation signature equal weight. For each
+    # gene, subtract only the mean from signatures at the same timepoint.
+    for timepoint in timepoints:
+        group_positions = np.flatnonzero(
+            adata_signature.obs[GROUPING_COL].eq(timepoint).to_numpy()
+        )
+        if group_positions.size == 0:
+            raise ValueError(f"No signatures were found for timepoint {timepoint}.")
+
+        centroid = values[group_positions, :].mean(axis=0, dtype=np.float64)
+        values[group_positions, :] -= centroid.astype(np.float32)
+        residual_gene_mean = values[group_positions, :].mean(
+            axis=0,
+            dtype=np.float64,
+        )
+
+        centroid_table[
+            f"{timepoint}_mean_control_referenced_log2fc"
+        ] = centroid
+        max_absolute_residual_mean = float(
+            np.max(np.abs(residual_gene_mean))
+        )
+        if max_absolute_residual_mean > 1e-5:
+            raise ValueError(
+                f"Timepoint {timepoint} was not centered within tolerance."
+            )
+
+        summary_records.append(
+            {
+                GROUPING_COL: str(timepoint),
+                "n_guide_signatures": int(group_positions.size),
+                "centroid_min": float(centroid.min()),
+                "centroid_max": float(centroid.max()),
+                "centroid_mean_absolute": float(np.mean(np.abs(centroid))),
+                "max_absolute_residual_gene_mean": max_absolute_residual_mean,
+            }
+        )
+
+    if not np.isfinite(values).all():
+        raise ValueError("The timepoint-centered signature is not finite.")
+
+    prepared = ad.AnnData(
+        X=values,
+        obs=adata_signature.obs.copy(),
+        var=adata_signature.var.copy(),
+    )
+    return prepared, centroid_table, pd.DataFrame(summary_records)
 
 
 def load_interactome(
@@ -347,6 +450,8 @@ def main() -> None:
     )
     overlap_path = results_dir / "interactome_overlap_summary.tsv"
     run_summary_path = results_dir / "pyviper_run_summary.tsv"
+    centroid_path = results_dir / "timepoint_log2fc_centroids.tsv.gz"
+    centroid_summary_path = results_dir / "timepoint_centroid_summary.tsv"
 
     if activity_path.is_file() and activity_path.stat().st_size > 0:
         if not args.force:
@@ -354,19 +459,23 @@ def main() -> None:
             return
 
     adata_signature = load_signature(args.signature_path)
+    adata_prepared, centroid_table, centroid_summary = prepare_signature(
+        adata_signature,
+        timepoint_center=args.timepoint_center,
+    )
     interactome, overlap = load_interactome(
         interactome_path=args.interactome_path,
-        expression_genes=adata_signature.var_names,
+        expression_genes=adata_prepared.var_names,
     )
 
-    input_genes = adata_signature.n_vars
+    input_genes = adata_prepared.n_vars
     target_set = set(interactome.net_table["target"].astype(str))
     retained_genes = [
-        gene for gene in adata_signature.var_names.astype(str) if gene in target_set
+        gene for gene in adata_prepared.var_names.astype(str) if gene in target_set
     ]
-    adata_viper = adata_signature[:, retained_genes].copy()
+    adata_viper = adata_prepared[:, retained_genes].copy()
 
-    overlap["input_signatures"] = adata_signature.n_obs
+    overlap["input_signatures"] = adata_prepared.n_obs
     overlap["input_genes"] = input_genes
     overlap["pyviper_input_genes"] = adata_viper.n_vars
     overlap["signature_genes_dropped"] = input_genes - adata_viper.n_vars
@@ -379,6 +488,14 @@ def main() -> None:
     print(f"Metacell signature: {args.signature_path}")
     print(f"Integrated interactome: {args.interactome_path}")
     print("Interactome mode: one shared 1d/4d integrated top-100 network")
+    print(
+        "Signature centering: "
+        + (
+            "gene-wise mean log2FC within each timepoint"
+            if args.timepoint_center
+            else "none"
+        )
+    )
     print(f"Signatures: {adata_viper.n_obs:,}")
     print(f"Timepoints: {overlap['timepoints']}")
     print(
@@ -400,6 +517,23 @@ def main() -> None:
     print(f"Workers: {args.njobs}")
     print(f"Batch size: {args.batch_size:,}")
 
+    signature_description = (
+        "notebook-02b control-referenced log2FC centered by gene within timepoint"
+        if args.timepoint_center
+        else "notebook-02b control-referenced log2FC"
+    )
+    activity_orientation = (
+        "negative values indicate lower inferred activity than the average "
+        "perturbation at the same timepoint; positive values indicate higher "
+        "inferred activity than that timepoint-specific average"
+        if args.timepoint_center
+        else (
+            "negative values indicate reduced inferred activity after "
+            "perturbation; positive values indicate increased inferred activity"
+        )
+    )
+    print(f"Activity interpretation: {activity_orientation}")
+
     adata_activity = infer_activity(
         adata_signature=adata_viper,
         interactome=interactome,
@@ -416,6 +550,16 @@ def main() -> None:
         "interactome_mode": "one shared 1d/4d integrated top-100 interactome",
         "interactome_run_label": interactome_name,
         "timepoints": sorted(pd.unique(adata_signature.obs[GROUPING_COL])),
+        "signature_centering": (
+            "gene-wise mean control-referenced log2FC within each timepoint"
+            if args.timepoint_center
+            else "none"
+        ),
+        "centroid_weighting": (
+            "equal weight per guide-level signature"
+            if args.timepoint_center
+            else "not applicable"
+        ),
         "enrichment": ENRICHMENT,
         "method": "precomputed (method=None)",
         "eset_filter": ESET_FILTER,
@@ -423,11 +567,8 @@ def main() -> None:
         "njobs": args.njobs,
         "batch_size": args.batch_size,
         "store_input_data": False,
-        "signature_matrix": "notebook-02b signed log2FC from X",
-        "activity_orientation": (
-            "negative values indicate reduced inferred activity after "
-            "perturbation; positive values indicate increased inferred activity"
-        ),
+        "signature_matrix": signature_description,
+        "activity_orientation": activity_orientation,
     }
 
     # Write atomically so --force never leaves a partially replaced H5AD.
@@ -439,6 +580,9 @@ def main() -> None:
 
     output_size_mib = activity_path.stat().st_size / (1024**2)
     pd.DataFrame([overlap]).to_csv(overlap_path, sep="\t", index=False)
+    if centroid_table is not None and centroid_summary is not None:
+        centroid_table.to_csv(centroid_path, sep="\t", compression="gzip")
+        centroid_summary.to_csv(centroid_summary_path, sep="\t", index=False)
     run_summary = pd.DataFrame(
         [
             {
@@ -447,6 +591,16 @@ def main() -> None:
                 "data_root": str(args.data_root),
                 "interactome_path": str(args.interactome_path),
                 "interactome_mode": "shared_1d_4d_integrated_top100",
+                "signature_centering": (
+                    "gene_mean_log2fc_within_timepoint"
+                    if args.timepoint_center
+                    else "none"
+                ),
+                "centroid_weighting": (
+                    "equal_per_guide_signature"
+                    if args.timepoint_center
+                    else "not_applicable"
+                ),
                 "activity_output_h5ad": str(activity_path),
                 "activity_output_size_mib": output_size_mib,
                 "n_signatures": adata_activity.n_obs,
@@ -459,10 +613,7 @@ def main() -> None:
                 "min_targets": MIN_TARGETS,
                 "njobs": args.njobs,
                 "batch_size": args.batch_size,
-                "sign_convention": (
-                    "negative=reduced inferred activity after perturbation; "
-                    "positive=increased inferred activity after perturbation"
-                ),
+                "sign_convention": activity_orientation,
             }
         ]
     )
@@ -475,6 +626,9 @@ def main() -> None:
     print(f"Protein activity: {activity_path}")
     print(f"Compressed H5AD size: {output_size_mib:.2f} MiB")
     print(f"Interactome overlap: {overlap_path}")
+    if centroid_table is not None:
+        print(f"Timepoint centroids: {centroid_path}")
+        print(f"Centroid QC: {centroid_summary_path}")
     print(f"Run summary: {run_summary_path}")
 
 
