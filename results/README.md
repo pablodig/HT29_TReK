@@ -51,7 +51,7 @@ are then z-scored against the same baseline.
 06_manuscript_viper_activity_playground/
 06b_colon_cancer_pathway_perturbation/
 07_viper_protein_activity_gene_silencing_validation/
-07b_metacell_viper_protein_activity_gene_silencing_validation/
+05b_metacell_viper_protein_activity_inference/
 ```
 
 Notebook 03 prepares ARACNe3 inputs and run manifests on the cluster, but it
@@ -412,15 +412,15 @@ Selected figures:
 
 ![4d MYC/MAX modulators](07_viper_protein_activity_gene_silencing_validation/myc_max_activity_modulators_4d.png)
 
-## 07b Metacell Gene-Silencing And VIPER Validation
+## 05b Metacell Protein-Activity Validation
 
 Notebook:
 
 ```text
-notebooks/07b_ht29_trek_metacell_viper_protein_activity_gene_silencing_validation.ipynb
+notebooks/05b_metacell_viper_protein_activity_inference.ipynb
 ```
 
-Notebook 07b adapts notebook 07 to the metacell VIPER lineage. The default
+This notebook adapts notebook 07 to the metacell VIPER lineage. The default
 `INPUT_MODE = "guide"` pairs the notebook-02b guide-level expression signatures
 with the matched-timepoint activity matrix at
 `DATA_ROOT/VIPER_activity/HT29_TReK_metacell_matched_interactome_pyviper_activity.h5ad`.
@@ -450,7 +450,7 @@ focused self-inactivation hits.
 Small figures are written to a dataset- and mode-specific subfolder under:
 
 ```text
-results/07b_metacell_viper_protein_activity_gene_silencing_validation/
+results/05b_metacell_viper_protein_activity_inference/
     HT29_TReK_AJ065G_salvaged/
         guide/
 ```
