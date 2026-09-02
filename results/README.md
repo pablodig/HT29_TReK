@@ -420,12 +420,19 @@ Notebook:
 notebooks/07b_ht29_trek_metacell_viper_protein_activity_gene_silencing_validation.ipynb
 ```
 
-Notebook 07b adapts notebook 07 to the metacell VIPER lineage. `INPUT_MODE`
-selects either the matched guide-level expression/activity objects or the
-matched concordant-guide consensus objects from notebooks 02b and 05b. The
-notebook requires identical row IDs and metadata within the selected pair.
+Notebook 07b adapts notebook 07 to the metacell VIPER lineage. The default
+`INPUT_MODE = "guide"` pairs the notebook-02b guide-level expression signatures
+with the matched-timepoint activity matrix at
+`DATA_ROOT/VIPER_activity/HT29_TReK_metacell_matched_interactome_pyviper_activity.h5ad`.
+This is the 4,053-signature by 5,239-regulator output recorded by pyVIPER job
+287545. The earlier concordant-guide consensus pair remains available through
+`INPUT_MODE = "consensus"`.
+
+The notebook requires identical row IDs and metadata within the selected pair.
 Guide rows are summarized to target-gene rows; consensus rows are used directly
-because notebook 02b already produced one target-level row per timepoint.
+because notebook 02b already produced one target-level row per timepoint. Guide
+mode also checks the activity object's recorded dataset, signature source,
+timepoints, and aREA enrichment before continuing.
 
 The identity matrices are plotted as z-scores against the same-timepoint
 target-level perturbation background, because the metacell objects do not carry
@@ -440,15 +447,17 @@ decreases and reuses that ranked gene set for the paired expression matrix.
 Together, these sections separate the broad identity-matrix structure from the
 focused self-inactivation hits.
 
-Small figures are written to a mode-specific subfolder under:
+Small figures are written to a dataset- and mode-specific subfolder under:
 
 ```text
-07b_metacell_viper_protein_activity_gene_silencing_validation/
+results/07b_metacell_viper_protein_activity_gene_silencing_validation/
+    HT29_TReK_AJ065G_salvaged/
+        guide/
 ```
 
-The default `INPUT_MODE = "consensus"` writes to `consensus/`. Set it to
-`"guide"` to reproduce the guide-level branch in `guide/` without mixing the
-two target-background distributions or overwriting the other mode's figures.
+Set `INPUT_MODE = "consensus"` to write the earlier consensus analysis to the
+parallel `consensus/` folder without mixing the two target-background
+distributions or overwriting guide-mode figures.
 
 ## Manuscript Context
 
