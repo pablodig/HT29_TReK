@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Infer HT29 TReK metacell activity with one integrated interactome."""
+"""Infer HT29 TReK pseudobulk activity with one integrated interactome."""
 
 from __future__ import annotations
 
@@ -26,16 +26,17 @@ MIN_TARGETS = 30
 
 DEFAULT_SIGNATURE_FILENAME = (
     "HT29_TReK_legacy_assigned_feature_name_"
-    "pyviper_metacell_log2fc_signature.h5ad"
+    "pyviper_absolute_expression_pseudobulk.h5ad"
 )
 DEFAULT_INTERACTOME_FILENAME = (
     "pyviper_interactome_HT29_TReK_1d_4d_integrated_top100.tsv"
 )
 DEFAULT_OUTPUT_FILENAME = (
-    "HT29_TReK_metacell_matched_interactome_pyviper_activity.h5ad"
+    "HT29_TReK_absolute_expression_pseudobulk_"
+    "integrated_interactome_pyviper_activity.h5ad"
 )
 DEFAULT_CENTERED_OUTPUT_FILENAME = (
-    "HT29_TReK_metacell_timepoint_centered_"
+    "HT29_TReK_absolute_expression_pseudobulk_timepoint_centered_"
     "integrated_interactome_pyviper_activity.h5ad"
 )
 PROTECTED_OUTPUT_FILENAME = "HT29_TReK_metacell_viper_activity.h5ad"
@@ -94,8 +95,8 @@ def parse_args() -> argparse.Namespace:
         "--timepoint-center",
         action="store_true",
         help=(
-            "Subtract each gene's mean log2FC across guide signatures "
-            "independently within each timepoint."
+            "Optionally subtract each gene's mean log1p(CP10K) expression "
+            "across guide pseudobulks independently within each timepoint."
         ),
     )
     parser.add_argument(
@@ -128,9 +129,10 @@ def parse_args() -> argparse.Namespace:
         parser.error("--batch-size must be at least 1.")
     if args.run_name is None:
         analysis_label = (
-            "timepoint_centered_1d_4d_integrated_top100"
+            "absolute_expression_pseudobulk_timepoint_centered_"
+            "1d_4d_integrated_top100"
             if args.timepoint_center
-            else "1d_4d_integrated_top100"
+            else "absolute_expression_pseudobulk_1d_4d_integrated_top100"
         )
         args.run_name = f"{args.source_dataset}_{analysis_label}"
     if args.output_filename is None:
@@ -191,14 +193,26 @@ def parse_args() -> argparse.Namespace:
 
 
 def load_signature(signature_path: Path) -> ad.AnnData:
-    """Load and validate the signed notebook-02b metacell signature."""
+    """Load and validate the notebook-02b absolute-expression pseudobulks."""
     if not signature_path.is_file() or signature_path.stat().st_size == 0:
-        raise FileNotFoundError(f"Missing metacell signature: {signature_path}")
+        raise FileNotFoundError(
+            f"Missing pseudobulk expression input: {signature_path}"
+        )
 
     adata_signature = ad.read_h5ad(signature_path)
-    require_columns(adata_signature.obs, {GROUPING_COL}, "signature obs")
+    require_columns(
+        adata_signature.obs,
+        {GROUPING_COL, "metacell_role", "is_control"},
+        "signature obs",
+    )
     if adata_signature.n_obs == 0 or adata_signature.n_vars == 0:
-        raise ValueError("The metacell signature matrix is empty.")
+        raise ValueError("The pseudobulk expression matrix is empty.")
+    if adata_signature.uns.get("x_matrix") != "log1p_normalized_counts_per_10k":
+        raise ValueError(
+            "Expected .X to contain notebook-02b log1p(CP10K) expression."
+        )
+    if bool(adata_signature.uns.get("contrast_applied", True)):
+        raise ValueError("Expected an expression matrix without a control contrast.")
     if not adata_signature.obs_names.is_unique:
         raise ValueError("Metacell signature identifiers must be unique.")
     if not adata_signature.var_names.is_unique:
@@ -210,11 +224,21 @@ def load_signature(signature_path: Path) -> ad.AnnData:
         else np.asarray(adata_signature.X)
     )
     if not np.isfinite(signature_values).all():
-        raise ValueError("The metacell signature matrix contains non-finite values.")
-    if not np.any(signature_values < 0) or not np.any(signature_values > 0):
         raise ValueError(
-            "Expected a signed signature with both negative and positive values."
+            "The pseudobulk expression matrix contains non-finite values."
         )
+    if np.any(signature_values < 0):
+        raise ValueError(
+            "Expected non-negative absolute log1p(CP10K) expression values."
+        )
+    if not np.any(signature_values > 0):
+        raise ValueError("The absolute-expression pseudobulk matrix is all zero.")
+    if not pd.api.types.is_bool_dtype(adata_signature.obs["is_control"]):
+        raise ValueError("The is_control metadata column must contain booleans.")
+    if not adata_signature.obs["is_control"].any():
+        raise ValueError("The pseudobulk matrix does not contain control rows.")
+    if adata_signature.obs["is_control"].all():
+        raise ValueError("The pseudobulk matrix does not contain targeting rows.")
 
     adata_signature.obs[GROUPING_COL] = (
         adata_signature.obs[GROUPING_COL].astype(str)
@@ -233,7 +257,7 @@ def prepare_signature(
     adata_signature: ad.AnnData,
     timepoint_center: bool,
 ) -> tuple[ad.AnnData, pd.DataFrame | None, pd.DataFrame | None]:
-    """Prepare the log2FC matrix and optionally center it by timepoint."""
+    """Prepare absolute expression and optionally center it by timepoint."""
     values = (
         adata_signature.X.toarray()
         if sparse.issparse(adata_signature.X)
@@ -276,9 +300,7 @@ def prepare_signature(
             dtype=np.float64,
         )
 
-        centroid_table[
-            f"{timepoint}_mean_control_referenced_log2fc"
-        ] = centroid
+        centroid_table[f"{timepoint}_mean_log1p_cp10k"] = centroid
         max_absolute_residual_mean = float(
             np.max(np.abs(residual_gene_mean))
         )
@@ -354,7 +376,8 @@ def load_interactome(
     edges_after = interactome.net_table.shape[0]
     if edges_after == 0:
         raise ValueError(
-            "No integrated-interactome edges overlap the metacell signature."
+            "No integrated-interactome edges overlap the pseudobulk "
+            "expression matrix."
         )
 
     summary = {
@@ -450,7 +473,7 @@ def main() -> None:
     )
     overlap_path = results_dir / "interactome_overlap_summary.tsv"
     run_summary_path = results_dir / "pyviper_run_summary.tsv"
-    centroid_path = results_dir / "timepoint_log2fc_centroids.tsv.gz"
+    centroid_path = results_dir / "timepoint_log1p_cp10k_centroids.tsv.gz"
     centroid_summary_path = results_dir / "timepoint_centroid_summary.tsv"
 
     if activity_path.is_file() and activity_path.stat().st_size > 0:
@@ -491,7 +514,7 @@ def main() -> None:
     print(
         "Signature centering: "
         + (
-            "gene-wise mean log2FC within each timepoint"
+            "gene-wise mean log1p(CP10K) within each timepoint"
             if args.timepoint_center
             else "none"
         )
@@ -518,9 +541,9 @@ def main() -> None:
     print(f"Batch size: {args.batch_size:,}")
 
     signature_description = (
-        "notebook-02b control-referenced log2FC centered by gene within timepoint"
+        "notebook-02b absolute log1p(CP10K) centered by gene within timepoint"
         if args.timepoint_center
-        else "notebook-02b control-referenced log2FC"
+        else "notebook-02b absolute log1p(CP10K) pseudobulk expression"
     )
     activity_orientation = (
         "negative values indicate lower inferred activity than the average "
@@ -528,8 +551,8 @@ def main() -> None:
         "inferred activity than that timepoint-specific average"
         if args.timepoint_center
         else (
-            "negative values indicate reduced inferred activity after "
-            "perturbation; positive values indicate increased inferred activity"
+            "values are single-sample inferred protein activities; perturbation "
+            "effects require a downstream comparison with matched control rows"
         )
     )
     print(f"Activity interpretation: {activity_orientation}")
@@ -551,7 +574,7 @@ def main() -> None:
         "interactome_run_label": interactome_name,
         "timepoints": sorted(pd.unique(adata_signature.obs[GROUPING_COL])),
         "signature_centering": (
-            "gene-wise mean control-referenced log2FC within each timepoint"
+            "gene-wise mean log1p(CP10K) within each timepoint"
             if args.timepoint_center
             else "none"
         ),
@@ -592,7 +615,7 @@ def main() -> None:
                 "interactome_path": str(args.interactome_path),
                 "interactome_mode": "shared_1d_4d_integrated_top100",
                 "signature_centering": (
-                    "gene_mean_log2fc_within_timepoint"
+                    "gene_mean_log1p_cp10k_within_timepoint"
                     if args.timepoint_center
                     else "none"
                 ),
