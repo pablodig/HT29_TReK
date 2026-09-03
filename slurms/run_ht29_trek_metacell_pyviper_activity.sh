@@ -9,7 +9,7 @@
 set -euo pipefail
 
 PROJECT_ROOT="${PROJECT_ROOT:-/groups/ac2248_gp/pd2853/projects/HT29_TReK}"
-SOURCE_DATASET="${SOURCE_DATASET:-HT29_TReK_AJ065G_salvaged}"
+SOURCE_DATASET="${SOURCE_DATASET:-HT29_TReK_xt2171}"
 DATA_ROOT="${DATA_ROOT:-/groups/ac2248_gp/pd2853/data/${SOURCE_DATASET}}"
 CONDA_ENV="${CONDA_ENV:-ht29_trek}"
 INTERACTOME_DIR="${DATA_ROOT}/analysis/04_viper_interactome_generation/interactomes"

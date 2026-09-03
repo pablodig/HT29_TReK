@@ -7,8 +7,8 @@ WNT/beta-catenin	AXIN1	True	True	False	True
 WNT/beta-catenin	AXIN2	True	True	False	True
 WNT/beta-catenin	GSK3B	True	True	False	True
 WNT/beta-catenin	RNF43	True	True	False	True
-WNT/beta-catenin	SOX9	True	True	False	True
-WNT/beta-catenin	MYC	True	True	False	True
+WNT/beta-catenin	SOX9	True	True	True	True
+WNT/beta-catenin	MYC	True	True	True	True
 EGFR-RAS-MAPK	EGFR	True	True	False	True
 EGFR-RAS-MAPK	ERBB2	True	True	False	True
 EGFR-RAS-MAPK	GRB2	True	True	False	True
