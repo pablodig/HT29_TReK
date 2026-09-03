@@ -235,29 +235,32 @@ whose inferred activity varies strongly across the plotted single-cell activity
 landscape. Many are associated with chromatin regulation, RNA processing,
 proliferation, or mitotic/cell-cycle state.
 
-## 05b Metacell VIPER Activity Inference
+## 05b Control-Referenced Metacell VIPER Activity Inference
 
-Notebook:
+Runner:
 
 ```text
-notebooks/05b_ht29_trek_metacell_viper_activity_inference.ipynb
+slurms/run_ht29_trek_metacell_pyviper_activity.sh
+scripts/run_ht29_trek_metacell_pyviper_activity.py
 ```
 
-This notebook runs pyVIPER on the notebook-02b signed `log2FC` metacell
-signature AnnData. Rows remain perturbation metacell signatures rather than
-single cells, and the default run keeps `1d` and `4d` signatures matched to the
-corresponding timepoint interactomes.
+The runner subtracts the selected representative control-guide expression
+pseudobulk separately at `1d` and `4d`, then runs aREA with the shared
+integrated top-100 interactome. The selected all-zero reference row from each
+timepoint is excluded before inference; other control guides remain available
+as QC observations.
 
-Small figures are written under:
+Lightweight run summaries and control-reference QC tables are written under:
 
 ```text
-05b_metacell_viper_activity_inference/
+results/05b_metacell_viper_activity_inference/
+    HT29_TReK_AJ065G_salvaged_absolute_expression_pseudobulk_timepoint_control_referenced_1d_4d_integrated_top100/
 ```
 
-The full metacell activity AnnData is written on the cluster under:
+The full activity AnnData is written on the cluster under:
 
 ```text
-/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/05b_metacell_viper_activity_inference/matrices/
+/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/VIPER_activity/HT29_TReK_absolute_expression_pseudobulk_timepoint_control_referenced_integrated_interactome_pyviper_activity.h5ad
 ```
 
 ## 06 Manuscript-Inspired VIPER Activity Playground
@@ -420,32 +423,26 @@ Notebook:
 notebooks/05b_metacell_viper_protein_activity_inference.ipynb
 ```
 
-This notebook adapts notebook 07 to the metacell VIPER lineage. The default
-`INPUT_MODE = "guide"` pairs the notebook-02b guide-level expression signatures
-with the matched-timepoint activity matrix at
-`DATA_ROOT/VIPER_activity/HT29_TReK_metacell_matched_interactome_pyviper_activity.h5ad`.
-This is the 4,053-signature by 5,239-regulator output recorded by pyVIPER job
-287545. The earlier concordant-guide consensus pair remains available through
-`INPUT_MODE = "consensus"`.
+The default `INPUT_MODE = "guide"` pairs notebook 02b's absolute
+`log1p(CP10K)` guide-by-timepoint pseudobulks with the 4,111-signature by
+5,590-regulator control-referenced activity output recorded by pyVIPER job
+300299. The notebook validates the activity provenance, allows the two selected
+control-reference expression rows to be absent from activity, and aligns all
+remaining observations by signature ID. The earlier concordant-guide consensus
+pair remains available through `INPUT_MODE = "consensus"`.
 
-The notebook requires identical row IDs and metadata within the selected pair.
-Guide rows are summarized to target-gene rows; consensus rows are used directly
-because notebook 02b already produced one target-level row per timepoint. Guide
-mode also checks the activity object's recorded dataset, signature source,
-timepoints, and aREA enrichment before continuing.
+Guide rows are summarized to target-gene rows by median. Each activity identity
+view compares the raw NES relative to the selected same-timepoint control with
+a second scale that z-scores each regulator across all eligible target-level
+perturbations at that timepoint. Controls are excluded from the z-score
+background. The raw zero retains the control interpretation; the z-score shows
+how unusual an effect is among perturbations.
 
-The identity matrices are plotted as z-scores against the same-timepoint
-target-level perturbation background, because the metacell objects do not carry
-explicit control rows. Raw expression `log2FC` and raw VIPER activity are kept
-in displayed summaries for auditability. Negative z-scores keep the same
-biological interpretation: reduced expression or reduced inferred activity
-after perturbation.
-
-Section 5 shows an all-perturbation overview across every testable target gene
-at each timepoint. Section 6 then focuses on the strongest VIPER self-activity
-decreases and reuses that ranked gene set for the paired expression matrix.
-Together, these sections separate the broad identity-matrix structure from the
-focused self-inactivation hits.
+Section 5 shows expression, raw pyVIPER, and standardized pyVIPER identity
+matrices for all testable target genes. Section 6 selects the strongest raw
+control-referenced self-inactivation hits and compares the same three views.
+Section 9.1 calculates the 50% and 80% target-expression reduction strata from
+the normalized CP10K layer relative to the exact selected control pseudobulk.
 
 Small figures are written to a dataset- and mode-specific subfolder under:
 
@@ -453,11 +450,12 @@ Small figures are written to a dataset- and mode-specific subfolder under:
 results/05b_metacell_viper_protein_activity_inference/
     HT29_TReK_AJ065G_salvaged/
         guide/
+            control_referenced_job_300299/
 ```
 
 Set `INPUT_MODE = "consensus"` to write the earlier consensus analysis to the
-parallel `consensus/` folder without mixing the two target-background
-distributions or overwriting guide-mode figures.
+parallel `consensus/legacy_consensus/` folder without mixing normalization
+backgrounds or overwriting control-referenced guide figures.
 
 ## Manuscript Context
 
