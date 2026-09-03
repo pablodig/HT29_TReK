@@ -323,12 +323,12 @@ across roots. Guide signatures are aligned and aggregated to median
 `timepoint x perturbed target` summaries.
 
 The notebook first requires at least 50% target-RNA reduction (`log2FC <= -1`)
-and reduced self-VIPER activity at both 1d and 4d. It then ranks the top three
-eligible paired perturbations independently at 1d and 4d within each pathway
-and evaluates their union at both timepoints. A union
-contains up to six unique targets; overlap between the two top-three lists
-reduces that count. These efficacy cutoffs are directional filters rather than
-significance tests. Network edges always represent
+and reduced self-VIPER activity at both 1d and 4d. It then builds two temporal
+cohorts: the top five perturbations per pathway selected at 4d and the top five
+selected at 1d. Each cohort retains its strongest pathway-protein endpoint at
+the selection timepoint and retrieves that exact perturbation-to-endpoint pair
+at the other timepoint. These efficacy cutoffs are directional filters rather
+than significance tests. Network edges always represent
 perturbation-associated VIPER responses; solid edges additionally have a direct
 ARACNe regulator-to-target edge, while dotted edges may be indirect. Negative
 values consistently mean reduced expression or reduced inferred activity after
@@ -337,13 +337,15 @@ perturbation.
 Section 9 traces candidate regulator-to-regulator paths through the matching
 ARACNe interactome. Targets without a retained path remain visible through a
 gray dotted fallback edge and are not interpreted as ARACNe-supported. Section
-10 then plots the complete pathway-gene universe using the same paired union
-target set as the pathway-specific plots. Perturbed targets retain the same
-group and order at 1d and 4d. Edge width is normalized to the largest absolute
-VIPER response displayed in each timepoint panel.
+10 plots the complete pathway-gene universe twice: first for the 4d-selected
+cohort traced back to 1d, then for the 1d-selected cohort traced forward to 4d.
+Perturbed targets and pathway endpoints remain fixed within each comparison.
+Edge width is normalized to the largest absolute VIPER response across both
+timepoint panels within each anchored comparison.
 
-Section 11 annotates the retained paths. Sections 12-14 draw one network per
-pathway and timepoint. Gray activation and inhibition edges are
+Section 11 annotates the retained paths. Sections 12-14 use only the 4d-selected
+cohort and draw one network per pathway and timepoint. Gray activation and
+inhibition edges are
 literature-curated pathway scaffolds; red and blue edges are ARACNe-derived
 perturbation traces. Canonical pathway nodes remain neutral, while
 perturbation-specific branch nodes are colored by VIPER activity and labeled

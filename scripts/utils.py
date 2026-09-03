@@ -306,6 +306,7 @@ def _plot_pathway_overview_panel(
     target_col,
     timepoint_col,
     expression_norm,
+    edge_scale,
 ):
     """Draw one timepoint of the perturbation-to-pathway overview."""
     panel_edges = edges.loc[edges[timepoint_col] == timepoint].copy()
@@ -329,17 +330,12 @@ def _plot_pathway_overview_panel(
     )
     target_y = _evenly_spaced_positions(target_order)
 
-    # Normalize arrow widths to the strongest displayed effect in this panel.
-    panel_edge_scale = float(panel_edges["abs_viper_activity"].max())
-    if not np.isfinite(panel_edge_scale) or panel_edge_scale == 0:
-        panel_edge_scale = 1.0
-
     # Draw effect edges first so nodes and labels remain readable.
     for row in panel_edges.itertuples(index=False):
         source_gene = str(getattr(row, target_col))
         target_gene = str(row.pathway_gene)
         color = "#2166AC" if row.viper_activity < 0 else "#B2182B"
-        relative_activity = row.abs_viper_activity / panel_edge_scale
+        relative_activity = row.abs_viper_activity / edge_scale
         linewidth = 0.8 + 3.2 * relative_activity
         linestyle = "-" if row.interaction_supported else ":"
         ax.add_patch(
@@ -460,7 +456,7 @@ def _plot_pathway_overview_panel(
             weight="bold",
         )
 
-    ax.set_title(f"{timepoint} perturbations", pad=30, fontsize=13)
+    ax.set_title(f"{timepoint} response", pad=30, fontsize=13)
     ax.text(0.04, 1.005, "Perturbed target", ha="center", weight="bold")
     ax.text(0.96, 1.005, "Pathway proteins", ha="center", weight="bold")
     ax.set_xlim(-0.58, 1.56)
@@ -476,6 +472,7 @@ def plot_pathway_activity_overview(
     timepoint_order,
     target_col,
     timepoint_col,
+    figure_title=None,
 ):
     """Return the complete perturbation-to-pathway activity overview figure."""
     expression_limit = float(
@@ -487,6 +484,9 @@ def plot_pathway_activity_overview(
         vmin=-expression_limit,
         vmax=expression_limit,
     )
+    edge_scale = float(edges["abs_viper_activity"].max())
+    if not np.isfinite(edge_scale) or edge_scale == 0:
+        edge_scale = 1.0
 
     fig, axes = plt.subplots(1, len(timepoint_order), figsize=(25, 19))
     for ax, timepoint in zip(axes, timepoint_order, strict=False):
@@ -500,6 +500,7 @@ def plot_pathway_activity_overview(
             target_col=target_col,
             timepoint_col=timepoint_col,
             expression_norm=expression_norm,
+            edge_scale=edge_scale,
         )
 
     legend_handles = [
@@ -535,11 +536,11 @@ def plot_pathway_activity_overview(
         orientation="horizontal",
     )
     colorbar.set_label("Perturbed target expression log2FC")
-    fig.suptitle(
-        "HT29 TReK perturbation effects on colorectal-cancer pathway activity",
-        fontsize=17,
-        y=0.995,
-    )
+    if figure_title is None:
+        figure_title = (
+            "HT29 TReK perturbation effects on colorectal-cancer pathway activity"
+        )
+    fig.suptitle(figure_title, fontsize=17, y=0.995)
     fig.subplots_adjust(
         left=0.03,
         right=0.98,
