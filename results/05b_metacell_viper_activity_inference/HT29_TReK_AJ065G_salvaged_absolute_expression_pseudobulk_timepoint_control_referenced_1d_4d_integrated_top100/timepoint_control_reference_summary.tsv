@@ -1,0 +1,3 @@
+timepoint	control_reference_signature_id	control_reference_guide	control_reference_n_cells	n_input_pseudobulks	n_pyviper_signatures	centroid_min	centroid_max	centroid_mean_absolute	max_absolute_reference_residual
+1d	1d__CONTROL-26	CONTROL-26	35	1833	1832	0.0	5.252654552459717	0.13853399455547333	0.0
+4d	4d__CONTROL-26	CONTROL-26	32	2280	2279	0.0	5.040310382843018	0.1367746889591217	0.0
