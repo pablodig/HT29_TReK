@@ -938,7 +938,7 @@ def plot_pathway_perturbation_network(
     ax.text(
         max(x_values) + 3.8,
         max(y_values) + 0.55,
-        "Perturbation-specific ARACNe traces",
+        "Perturbed genes",
         ha="center",
         va="bottom",
         fontsize=10,
@@ -947,7 +947,7 @@ def plot_pathway_perturbation_network(
     ax.text(
         (min(x_values) + max(x_values)) / 2,
         max(y_values) + 0.55,
-        "Literature-curated pathway scaffold",
+        "Pathway",
         ha="center",
         va="bottom",
         fontsize=10,
