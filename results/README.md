@@ -312,7 +312,7 @@ Important tables:
 Notebook:
 
 ```text
-notebooks/06b_colon_cancer_pathway_perturbation.ipynb
+notebooks/06b_metacells_colon_cancer_pathway_perturbation.ipynb
 ```
 
 Notebook 06b reads the notebook-02b signed `log2FC` metacell signatures,
@@ -322,10 +322,13 @@ explicitly selected `SOURCE_DATASET`. The allowed roots are `HT29_TReK_xt2171`,
 across roots. Guide signatures are aligned and aggregated to median
 `timepoint x perturbed target` summaries.
 
-The notebook ranks the top three paired perturbations independently at 1d and
-4d within each pathway, then evaluates the union of those targets at both
-timepoints. A union contains up to six unique targets; overlap between the two
-top-three lists reduces that count. Network edges always represent
+The notebook first requires at least 50% target-RNA reduction (`log2FC <= -1`)
+and negative self-VIPER activity at the timepoint used for selection. It then
+ranks the top three eligible paired perturbations independently at 1d and 4d
+within each pathway and evaluates their union at both timepoints. A union
+contains up to six unique targets; overlap between the two top-three lists
+reduces that count. These efficacy cutoffs are directional filters rather than
+significance tests. Network edges always represent
 perturbation-associated VIPER responses; solid edges additionally have a direct
 ARACNe regulator-to-target edge, while dotted edges may be indirect. Negative
 values consistently mean reduced expression or reduced inferred activity after
