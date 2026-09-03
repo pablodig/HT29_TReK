@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Infer HT29 TReK pseudobulk activity with one integrated interactome."""
+"""Infer control-referenced HT29 TReK pseudobulk protein activity."""
 
 from __future__ import annotations
 
@@ -17,6 +17,10 @@ from viper_activity_utils import require_columns
 
 
 GROUPING_COL = "timepoint"
+GUIDE_COL = "legacy_assigned_feature_name"
+REFERENCE_GUIDE_COL = "representative_control_guide"
+REFERENCE_FLAG_COL = "is_representative_control"
+EXPECTED_TIMEPOINTS = {"1d", "4d"}
 
 # Match the aREA settings used by the reference SLURM workflow.
 ENRICHMENT = "area"
@@ -32,11 +36,7 @@ DEFAULT_INTERACTOME_FILENAME = (
     "pyviper_interactome_HT29_TReK_1d_4d_integrated_top100.tsv"
 )
 DEFAULT_OUTPUT_FILENAME = (
-    "HT29_TReK_absolute_expression_pseudobulk_"
-    "integrated_interactome_pyviper_activity.h5ad"
-)
-DEFAULT_CENTERED_OUTPUT_FILENAME = (
-    "HT29_TReK_absolute_expression_pseudobulk_timepoint_centered_"
+    "HT29_TReK_absolute_expression_pseudobulk_timepoint_control_referenced_"
     "integrated_interactome_pyviper_activity.h5ad"
 )
 PROTECTED_OUTPUT_FILENAME = "HT29_TReK_metacell_viper_activity.h5ad"
@@ -92,14 +92,6 @@ def parse_args() -> argparse.Namespace:
         help="H5AD basename written under DATA_ROOT/VIPER_activity.",
     )
     parser.add_argument(
-        "--timepoint-center",
-        action="store_true",
-        help=(
-            "Optionally subtract each gene's mean log1p(CP10K) expression "
-            "across guide pseudobulks independently within each timepoint."
-        ),
-    )
-    parser.add_argument(
         "--run-name",
         default=None,
         help="Filesystem-safe result-summary label; defaults to the dataset name.",
@@ -128,19 +120,12 @@ def parse_args() -> argparse.Namespace:
     if args.batch_size < 1:
         parser.error("--batch-size must be at least 1.")
     if args.run_name is None:
-        analysis_label = (
-            "absolute_expression_pseudobulk_timepoint_centered_"
-            "1d_4d_integrated_top100"
-            if args.timepoint_center
-            else "absolute_expression_pseudobulk_1d_4d_integrated_top100"
+        args.run_name = (
+            f"{args.source_dataset}_absolute_expression_pseudobulk_"
+            "timepoint_control_referenced_1d_4d_integrated_top100"
         )
-        args.run_name = f"{args.source_dataset}_{analysis_label}"
     if args.output_filename is None:
-        args.output_filename = (
-            DEFAULT_CENTERED_OUTPUT_FILENAME
-            if args.timepoint_center
-            else DEFAULT_OUTPUT_FILENAME
-        )
+        args.output_filename = DEFAULT_OUTPUT_FILENAME
     if not args.run_name.replace("_", "").replace("-", "").isalnum():
         parser.error("--run-name may contain only letters, numbers, _ and -.")
 
@@ -202,7 +187,15 @@ def load_signature(signature_path: Path) -> ad.AnnData:
     adata_signature = ad.read_h5ad(signature_path)
     require_columns(
         adata_signature.obs,
-        {GROUPING_COL, "metacell_role", "is_control"},
+        {
+            GROUPING_COL,
+            GUIDE_COL,
+            "metacell_role",
+            "is_control",
+            "n_cells",
+            REFERENCE_GUIDE_COL,
+            REFERENCE_FLAG_COL,
+        },
         "signature obs",
     )
     if adata_signature.n_obs == 0 or adata_signature.n_vars == 0:
@@ -235,6 +228,12 @@ def load_signature(signature_path: Path) -> ad.AnnData:
         raise ValueError("The absolute-expression pseudobulk matrix is all zero.")
     if not pd.api.types.is_bool_dtype(adata_signature.obs["is_control"]):
         raise ValueError("The is_control metadata column must contain booleans.")
+    if not pd.api.types.is_bool_dtype(
+        adata_signature.obs[REFERENCE_FLAG_COL]
+    ):
+        raise ValueError(
+            f"The {REFERENCE_FLAG_COL} metadata column must contain booleans."
+        )
     if not adata_signature.obs["is_control"].any():
         raise ValueError("The pseudobulk matrix does not contain control rows.")
     if adata_signature.obs["is_control"].all():
@@ -253,11 +252,10 @@ def interactome_name_from_path(interactome_path: Path) -> str:
     return name[len(prefix) :] if name.startswith(prefix) else name
 
 
-def prepare_signature(
+def prepare_control_referenced_signature(
     adata_signature: ad.AnnData,
-    timepoint_center: bool,
-) -> tuple[ad.AnnData, pd.DataFrame | None, pd.DataFrame | None]:
-    """Prepare absolute expression and optionally center it by timepoint."""
+) -> tuple[ad.AnnData, pd.DataFrame, pd.DataFrame]:
+    """Subtract the selected same-timepoint control from every pseudobulk."""
     values = (
         adata_signature.X.toarray()
         if sparse.issparse(adata_signature.X)
@@ -265,67 +263,116 @@ def prepare_signature(
     )
     values = np.asarray(values, dtype=np.float32).copy()
 
-    if not timepoint_center:
-        prepared = ad.AnnData(
-            X=values,
-            obs=adata_signature.obs.copy(),
-            var=adata_signature.var.copy(),
-        )
-        return prepared, None, None
-
     timepoints = sorted(pd.unique(adata_signature.obs[GROUPING_COL]))
-    if set(timepoints) != {"1d", "4d"}:
+    if set(timepoints) != EXPECTED_TIMEPOINTS:
         raise ValueError(
-            "Timepoint centering requires exactly the 1d and 4d groups; "
+            "Control referencing requires exactly the 1d and 4d groups; "
             f"found {timepoints}."
         )
 
     centroid_table = pd.DataFrame(index=adata_signature.var_names.astype(str))
     centroid_table.index.name = "gene"
     summary_records = []
+    reference_mask = np.zeros(adata_signature.n_obs, dtype=bool)
+    control_reference_ids = pd.Series(
+        index=adata_signature.obs_names,
+        dtype="string",
+    )
 
-    # Give every guide-level perturbation signature equal weight. For each
-    # gene, subtract only the mean from signatures at the same timepoint.
+    # Notebook 02b selects one representative control guide independently at
+    # each timepoint. Its expression vector is the requested centroid.
     for timepoint in timepoints:
         group_positions = np.flatnonzero(
             adata_signature.obs[GROUPING_COL].eq(timepoint).to_numpy()
         )
-        if group_positions.size == 0:
-            raise ValueError(f"No signatures were found for timepoint {timepoint}.")
-
-        centroid = values[group_positions, :].mean(axis=0, dtype=np.float64)
-        values[group_positions, :] -= centroid.astype(np.float32)
-        residual_gene_mean = values[group_positions, :].mean(
-            axis=0,
-            dtype=np.float64,
+        selected_positions = np.flatnonzero(
+            adata_signature.obs[GROUPING_COL]
+            .eq(timepoint)
+            .to_numpy()
+            & adata_signature.obs[REFERENCE_FLAG_COL].to_numpy()
         )
-
-        centroid_table[f"{timepoint}_mean_log1p_cp10k"] = centroid
-        max_absolute_residual_mean = float(
-            np.max(np.abs(residual_gene_mean))
-        )
-        if max_absolute_residual_mean > 1e-5:
+        if selected_positions.size != 1:
             raise ValueError(
-                f"Timepoint {timepoint} was not centered within tolerance."
+                f"Expected exactly one selected control for {timepoint}; "
+                f"found {selected_positions.size}."
             )
 
+        reference_position = int(selected_positions[0])
+        reference_observation = adata_signature.obs.iloc[reference_position]
+        if not bool(reference_observation["is_control"]):
+            raise ValueError(
+                f"The selected {timepoint} reference is not marked as a control."
+            )
+
+        reference_guide = str(reference_observation[GUIDE_COL])
+        expected_reference_guide = str(
+            reference_observation[REFERENCE_GUIDE_COL]
+        )
+        if reference_guide != expected_reference_guide:
+            raise ValueError(
+                f"Selected {timepoint} control {reference_guide} does not match "
+                f"the recorded representative guide {expected_reference_guide}."
+            )
+
+        reference_id = str(adata_signature.obs_names[reference_position])
+        centroid = values[reference_position, :].copy()
+        recorded_reference_guides = set(
+            adata_signature.obs.iloc[group_positions][REFERENCE_GUIDE_COL]
+            .astype(str)
+        )
+        if recorded_reference_guides != {reference_guide}:
+            raise ValueError(
+                f"The recorded {timepoint} representative-control guide is "
+                f"inconsistent across pseudobulks: {recorded_reference_guides}."
+            )
+        values[group_positions, :] -= centroid.astype(np.float32)
+        reference_mask[reference_position] = True
+        control_reference_ids.iloc[group_positions] = reference_id
+
+        max_absolute_reference_residual = float(
+            np.max(np.abs(values[reference_position, :]))
+        )
+        if max_absolute_reference_residual > 1e-7:
+            raise ValueError(
+                f"The {timepoint} selected-control residual is not zero."
+            )
+
+        centroid_table[
+            f"{timepoint}_{reference_guide}_log1p_cp10k"
+        ] = centroid
         summary_records.append(
             {
                 GROUPING_COL: str(timepoint),
-                "n_guide_signatures": int(group_positions.size),
+                "control_reference_signature_id": reference_id,
+                "control_reference_guide": reference_guide,
+                "control_reference_n_cells": int(reference_observation["n_cells"]),
+                "n_input_pseudobulks": int(group_positions.size),
+                "n_pyviper_signatures": int(group_positions.size - 1),
                 "centroid_min": float(centroid.min()),
                 "centroid_max": float(centroid.max()),
                 "centroid_mean_absolute": float(np.mean(np.abs(centroid))),
-                "max_absolute_residual_gene_mean": max_absolute_residual_mean,
+                "max_absolute_reference_residual": (
+                    max_absolute_reference_residual
+                ),
             }
         )
 
     if not np.isfinite(values).all():
-        raise ValueError("The timepoint-centered signature is not finite.")
+        raise ValueError("The control-referenced signature is not finite.")
 
+    # The selected control minus itself is all zero and has no ranked gene
+    # information for aREA. Retain all other control guides as negative controls.
+    retained_mask = ~reference_mask
+    prepared_obs = adata_signature.obs.loc[retained_mask].copy()
+    prepared_obs["control_reference_signature_id"] = control_reference_ids.loc[
+        retained_mask
+    ].to_numpy()
+    prepared_obs["signature_matrix"] = (
+        "log1p_cp10k_difference_vs_timepoint_representative_control"
+    )
     prepared = ad.AnnData(
-        X=values,
-        obs=adata_signature.obs.copy(),
+        X=values[retained_mask, :],
+        obs=prepared_obs,
         var=adata_signature.var.copy(),
     )
     return prepared, centroid_table, pd.DataFrame(summary_records)
@@ -473,8 +520,10 @@ def main() -> None:
     )
     overlap_path = results_dir / "interactome_overlap_summary.tsv"
     run_summary_path = results_dir / "pyviper_run_summary.tsv"
-    centroid_path = results_dir / "timepoint_log1p_cp10k_centroids.tsv.gz"
-    centroid_summary_path = results_dir / "timepoint_centroid_summary.tsv"
+    centroid_path = (
+        results_dir / "timepoint_selected_control_log1p_cp10k_centroids.tsv.gz"
+    )
+    centroid_summary_path = results_dir / "timepoint_control_reference_summary.tsv"
 
     if activity_path.is_file() and activity_path.stat().st_size > 0:
         if not args.force:
@@ -482,9 +531,8 @@ def main() -> None:
             return
 
     adata_signature = load_signature(args.signature_path)
-    adata_prepared, centroid_table, centroid_summary = prepare_signature(
-        adata_signature,
-        timepoint_center=args.timepoint_center,
+    adata_prepared, centroid_table, centroid_summary = (
+        prepare_control_referenced_signature(adata_signature)
     )
     interactome, overlap = load_interactome(
         interactome_path=args.interactome_path,
@@ -498,7 +546,11 @@ def main() -> None:
     ]
     adata_viper = adata_prepared[:, retained_genes].copy()
 
-    overlap["input_signatures"] = adata_prepared.n_obs
+    overlap["notebook_input_pseudobulks"] = adata_signature.n_obs
+    overlap["pyviper_input_signatures"] = adata_prepared.n_obs
+    overlap["selected_control_references_excluded"] = (
+        adata_signature.n_obs - adata_prepared.n_obs
+    )
     overlap["input_genes"] = input_genes
     overlap["pyviper_input_genes"] = adata_viper.n_vars
     overlap["signature_genes_dropped"] = input_genes - adata_viper.n_vars
@@ -512,14 +564,19 @@ def main() -> None:
     print(f"Integrated interactome: {args.interactome_path}")
     print("Interactome mode: one shared 1d/4d integrated top-100 network")
     print(
-        "Signature centering: "
-        + (
-            "gene-wise mean log1p(CP10K) within each timepoint"
-            if args.timepoint_center
-            else "none"
-        )
+        "Signature reference: selected same-timepoint control guide from "
+        "notebook 02b"
     )
+    for reference in centroid_summary.itertuples(index=False):
+        print(
+            f"  {reference.timepoint}: {reference.control_reference_signature_id} "
+            f"({reference.control_reference_n_cells:,} cells)"
+        )
     print(f"Signatures: {adata_viper.n_obs:,}")
+    print(
+        "Selected all-zero reference rows excluded from aREA: "
+        f"{overlap['selected_control_references_excluded']:,}"
+    )
     print(f"Timepoints: {overlap['timepoints']}")
     print(
         "Interactome edges retained after signature filtering: "
@@ -541,19 +598,13 @@ def main() -> None:
     print(f"Batch size: {args.batch_size:,}")
 
     signature_description = (
-        "notebook-02b absolute log1p(CP10K) centered by gene within timepoint"
-        if args.timepoint_center
-        else "notebook-02b absolute log1p(CP10K) pseudobulk expression"
+        "notebook-02b log1p(CP10K) pseudobulk expression minus the selected "
+        "same-timepoint representative-control expression vector"
     )
     activity_orientation = (
-        "negative values indicate lower inferred activity than the average "
-        "perturbation at the same timepoint; positive values indicate higher "
-        "inferred activity than that timepoint-specific average"
-        if args.timepoint_center
-        else (
-            "values are single-sample inferred protein activities; perturbation "
-            "effects require a downstream comparison with matched control rows"
-        )
+        "negative values indicate lower inferred activity than the selected "
+        "same-timepoint control; positive values indicate higher inferred "
+        "activity than that control"
     )
     print(f"Activity interpretation: {activity_orientation}")
 
@@ -574,15 +625,20 @@ def main() -> None:
         "interactome_run_label": interactome_name,
         "timepoints": sorted(pd.unique(adata_signature.obs[GROUPING_COL])),
         "signature_centering": (
-            "gene-wise mean log1p(CP10K) within each timepoint"
-            if args.timepoint_center
-            else "none"
+            "selected representative-control log1p(CP10K) pseudobulk within "
+            "each timepoint"
         ),
-        "centroid_weighting": (
-            "equal weight per guide-level signature"
-            if args.timepoint_center
-            else "not applicable"
-        ),
+        "control_reference_1d": centroid_summary.loc[
+            centroid_summary[GROUPING_COL].eq("1d"),
+            "control_reference_signature_id",
+        ].item(),
+        "control_reference_4d": centroid_summary.loc[
+            centroid_summary[GROUPING_COL].eq("4d"),
+            "control_reference_signature_id",
+        ].item(),
+        "selected_control_rows_in_pyviper": False,
+        "notebook_input_pseudobulks": adata_signature.n_obs,
+        "pyviper_input_signatures": adata_prepared.n_obs,
         "enrichment": ENRICHMENT,
         "method": "precomputed (method=None)",
         "eset_filter": ESET_FILTER,
@@ -603,9 +659,8 @@ def main() -> None:
 
     output_size_mib = activity_path.stat().st_size / (1024**2)
     pd.DataFrame([overlap]).to_csv(overlap_path, sep="\t", index=False)
-    if centroid_table is not None and centroid_summary is not None:
-        centroid_table.to_csv(centroid_path, sep="\t", compression="gzip")
-        centroid_summary.to_csv(centroid_summary_path, sep="\t", index=False)
+    centroid_table.to_csv(centroid_path, sep="\t", compression="gzip")
+    centroid_summary.to_csv(centroid_summary_path, sep="\t", index=False)
     run_summary = pd.DataFrame(
         [
             {
@@ -615,15 +670,19 @@ def main() -> None:
                 "interactome_path": str(args.interactome_path),
                 "interactome_mode": "shared_1d_4d_integrated_top100",
                 "signature_centering": (
-                    "gene_mean_log1p_cp10k_within_timepoint"
-                    if args.timepoint_center
-                    else "none"
+                    "selected_representative_control_log1p_cp10k_within_timepoint"
                 ),
-                "centroid_weighting": (
-                    "equal_per_guide_signature"
-                    if args.timepoint_center
-                    else "not_applicable"
-                ),
+                "control_reference_1d": centroid_summary.loc[
+                    centroid_summary[GROUPING_COL].eq("1d"),
+                    "control_reference_signature_id",
+                ].item(),
+                "control_reference_4d": centroid_summary.loc[
+                    centroid_summary[GROUPING_COL].eq("4d"),
+                    "control_reference_signature_id",
+                ].item(),
+                "selected_control_rows_in_pyviper": False,
+                "notebook_input_pseudobulks": adata_signature.n_obs,
+                "pyviper_input_signatures": adata_prepared.n_obs,
                 "activity_output_h5ad": str(activity_path),
                 "activity_output_size_mib": output_size_mib,
                 "n_signatures": adata_activity.n_obs,
@@ -649,9 +708,8 @@ def main() -> None:
     print(f"Protein activity: {activity_path}")
     print(f"Compressed H5AD size: {output_size_mib:.2f} MiB")
     print(f"Interactome overlap: {overlap_path}")
-    if centroid_table is not None:
-        print(f"Timepoint centroids: {centroid_path}")
-        print(f"Centroid QC: {centroid_summary_path}")
+    print(f"Selected-control centroids: {centroid_path}")
+    print(f"Control-reference QC: {centroid_summary_path}")
     print(f"Run summary: {run_summary_path}")
 
 
