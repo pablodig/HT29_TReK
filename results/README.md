@@ -323,9 +323,9 @@ across roots. Guide signatures are aligned and aggregated to median
 `timepoint x perturbed target` summaries.
 
 The notebook first requires at least 50% target-RNA reduction (`log2FC <= -1`)
-and negative self-VIPER activity at the timepoint used for selection. It then
-ranks the top three eligible paired perturbations independently at 1d and 4d
-within each pathway and evaluates their union at both timepoints. A union
+and reduced self-VIPER activity at both 1d and 4d. It then ranks the top three
+eligible paired perturbations independently at 1d and 4d within each pathway
+and evaluates their union at both timepoints. A union
 contains up to six unique targets; overlap between the two top-three lists
 reduces that count. These efficacy cutoffs are directional filters rather than
 significance tests. Network edges always represent
