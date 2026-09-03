@@ -35,6 +35,87 @@ def require_columns(
         )
 
 
+def calculate_cell_silencing_vs_control_mean(
+    X,
+    obs: pd.DataFrame,
+    var_names: Sequence[str],
+    targeting_mask: pd.Series,
+    control_mask: pd.Series,
+    timepoint_col: str,
+    target_col: str,
+    normalized_target_sum: float = 1e4,
+) -> tuple[pd.Series, pd.DataFrame]:
+    """Estimate each targeting cell's target-gene reduction versus controls."""
+    if X.shape != (len(obs), len(var_names)):
+        raise ValueError("X dimensions do not match obs and var_names.")
+
+    targeting_mask = targeting_mask.reindex(obs.index, fill_value=False).astype(bool)
+    control_mask = control_mask.reindex(obs.index, fill_value=False).astype(bool)
+    var_positions = {str(gene): position for position, gene in enumerate(var_names)}
+    library_totals = np.asarray(X.sum(axis=1)).ravel().astype(float)
+    silencing = pd.Series(np.nan, index=obs.index, dtype=float)
+    summary_records = []
+
+    # Reproduce notebook 01's same-timepoint mean-control reference.
+    for (timepoint, target_gene), group in obs.loc[targeting_mask].groupby(
+        [timepoint_col, target_col],
+        observed=True,
+    ):
+        target_positions = obs.index.get_indexer(group.index)
+        control_index = obs.index[
+            control_mask & obs[timepoint_col].astype(str).eq(str(timepoint))
+        ]
+        control_positions = obs.index.get_indexer(control_index)
+        gene_position = var_positions.get(str(target_gene))
+
+        control_mean = np.nan
+        if gene_position is not None and len(control_positions) > 0:
+            control_counts = X[control_positions, gene_position]
+            target_counts = X[target_positions, gene_position]
+            if sparse.issparse(control_counts):
+                control_counts = control_counts.toarray()
+            if sparse.issparse(target_counts):
+                target_counts = target_counts.toarray()
+            control_counts = np.asarray(control_counts).ravel().astype(float)
+            target_counts = np.asarray(target_counts).ravel().astype(float)
+
+            valid_control = library_totals[control_positions] > 0
+            valid_target = library_totals[target_positions] > 0
+            control_norm = (
+                control_counts[valid_control]
+                / library_totals[control_positions][valid_control]
+                * normalized_target_sum
+            )
+            control_mean = float(np.mean(control_norm)) if control_norm.size else np.nan
+
+            if np.isfinite(control_mean) and control_mean > 0:
+                target_norm = np.full(len(target_positions), np.nan, dtype=float)
+                target_norm[valid_target] = (
+                    target_counts[valid_target]
+                    / library_totals[target_positions][valid_target]
+                    * normalized_target_sum
+                )
+                silencing.iloc[target_positions] = 100 * (
+                    1 - target_norm / control_mean
+                )
+
+        summary_records.append(
+            {
+                timepoint_col: str(timepoint),
+                target_col: str(target_gene),
+                "n_target_cells": len(target_positions),
+                "n_control_cells": len(control_positions),
+                "target_gene_present": gene_position is not None,
+                "control_mean_norm_per_10k": control_mean,
+                "n_cells_with_silencing_estimate": int(
+                    silencing.iloc[target_positions].notna().sum()
+                ),
+            }
+        )
+
+    return silencing, pd.DataFrame(summary_records)
+
+
 def save_current_figure(path: str | Path, dpi: int = 300) -> Path:
     """Save the current matplotlib figure and return the written path."""
     import matplotlib.pyplot as plt
