@@ -1,3 +1,0 @@
-reference_source	quality_rule	n_reference_genes_before_quality_filter	n_reference_genes_after_quality_filter
-Mathieson 2018 primary human cells	n_human_cell_types >= 2	6855	4774
-Ly 2018 MCF10A basal epithelial cells	mcf10a_basal_median_fit_r_squared >= 0.80	6955	5389

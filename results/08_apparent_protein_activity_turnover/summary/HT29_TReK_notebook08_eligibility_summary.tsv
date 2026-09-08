@@ -1,7 +1,0 @@
-filter_step	n_targets
-targets_with_any_retained_timepoint	794
-complete_1d_4d_expression_activity_pairs	580
-at_least_2_signatures_at_both_timepoints	578
-at_least_30%_mrna_reduction_at_1d	398
-at_least_30%_mrna_reduction_at_both_timepoints	374
-also_nonincreasing_median_self_viper_at_both_timepoints	108
