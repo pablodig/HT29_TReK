@@ -380,6 +380,465 @@ def build_grouped_pathway_effects(
     return edges, perturbations, selected_endpoints
 
 
+def plot_turnover_effect_heatmap(
+    effects,
+    pathway_genes,
+    pathway_colors,
+    group_colors,
+    group_order,
+    timepoint_order,
+    group_col,
+    target_col,
+    timepoint_col,
+):
+    """Plot all perturbation-by-protein VIPER responses at both timepoints."""
+    gene_order = [gene for genes in pathway_genes.values() for gene in genes]
+    pathway_rank = {
+        pathway: rank for rank, pathway in enumerate(pathway_genes)
+    }
+    group_rank = {group: rank for rank, group in enumerate(group_order)}
+
+    # Sort targets within each group by their strongest pathway at the last timepoint.
+    final_effects = effects.loc[
+        effects[timepoint_col] == timepoint_order[-1]
+    ].copy()
+    final_effects["_absolute_activity"] = final_effects["viper_activity"].abs()
+    target_scores = (
+        final_effects.groupby(
+            [group_col, target_col, "pathway"], observed=True
+        )["_absolute_activity"]
+        .mean()
+        .rename("mean_absolute_activity")
+        .reset_index()
+    )
+    target_scores["_pathway_rank"] = target_scores["pathway"].map(pathway_rank)
+    target_scores = (
+        target_scores.sort_values(
+            [group_col, target_col, "mean_absolute_activity", "_pathway_rank"],
+            ascending=[True, True, False, True],
+        )
+        .drop_duplicates([group_col, target_col])
+    )
+    target_scores["_group_rank"] = target_scores[group_col].map(group_rank)
+    target_scores = target_scores.sort_values(
+        ["_group_rank", "_pathway_rank", "mean_absolute_activity", target_col],
+        ascending=[True, True, False, True],
+    )
+    target_order = target_scores[target_col].tolist()
+    target_groups = target_scores.set_index(target_col)[group_col]
+
+    # Align both timepoints to identical row and pathway-protein orders.
+    column_order = [
+        (timepoint, gene)
+        for timepoint in timepoint_order
+        for gene in gene_order
+    ]
+    matrix = effects.pivot(
+        index=target_col,
+        columns=[timepoint_col, "pathway_gene"],
+        values="viper_activity",
+    ).reindex(
+        index=target_order,
+        columns=pd.MultiIndex.from_tuples(column_order),
+    )
+    values = matrix.to_numpy(dtype=float)
+    activity_limit = float(np.nanmax(np.abs(values)))
+    if not np.isfinite(activity_limit) or activity_limit == 0:
+        activity_limit = 1.0
+
+    figure_width = max(20, 0.26 * matrix.shape[1])
+    figure_height = max(18, 0.18 * matrix.shape[0])
+    fig, ax = plt.subplots(figsize=(figure_width, figure_height))
+    image = ax.imshow(
+        np.ma.masked_invalid(values),
+        aspect="auto",
+        cmap="coolwarm",
+        vmin=-activity_limit,
+        vmax=activity_limit,
+        interpolation="nearest",
+    )
+    ax.set_xticks(np.arange(matrix.shape[1]))
+    ax.set_xticklabels(
+        [gene for _, gene in matrix.columns], rotation=90, fontsize=7
+    )
+    ax.set_yticks(np.arange(matrix.shape[0]))
+    ax.set_yticklabels(matrix.index, fontsize=6.5)
+    ax.set_xlabel("Pathway protein, repeated within each timepoint")
+    ax.set_ylabel("Perturbed target")
+
+    # Mark pathway and timepoint blocks above the matrix.
+    block_start = 0
+    for timepoint in timepoint_order:
+        timepoint_start = block_start
+        for pathway, genes in pathway_genes.items():
+            block_end = block_start + len(genes)
+            ax.axvline(block_start - 0.5, color="white", linewidth=1.2)
+            ax.plot(
+                [block_start - 0.45, block_end - 0.55],
+                [1.012, 1.012],
+                transform=ax.get_xaxis_transform(),
+                color=pathway_colors[pathway],
+                linewidth=6,
+                solid_capstyle="butt",
+                clip_on=False,
+            )
+            ax.text(
+                (block_start + block_end - 1) / 2,
+                1.022,
+                pathway,
+                transform=ax.get_xaxis_transform(),
+                ha="center",
+                va="bottom",
+                fontsize=9,
+                color=pathway_colors[pathway],
+                weight="bold",
+            )
+            block_start = block_end
+        ax.text(
+            (timepoint_start + block_start - 1) / 2,
+            1.062,
+            timepoint,
+            transform=ax.get_xaxis_transform(),
+            ha="center",
+            va="bottom",
+            fontsize=12,
+            weight="bold",
+        )
+        ax.axvline(block_start - 0.5, color="black", linewidth=1.5)
+
+    # Add one group strip without replacing the gene-level row labels.
+    for group in group_order:
+        row_numbers = np.flatnonzero(
+            target_groups.reindex(matrix.index).eq(group).to_numpy()
+        )
+        if not len(row_numbers):
+            continue
+        start, end = row_numbers.min() - 0.5, row_numbers.max() + 0.5
+        ax.add_patch(
+            mpl.patches.Rectangle(
+                (matrix.shape[1] + 0.15, start),
+                0.65,
+                end - start,
+                facecolor=group_colors[group],
+                edgecolor="none",
+                clip_on=False,
+            )
+        )
+        ax.text(
+            matrix.shape[1] + 1.05,
+            (start + end) / 2,
+            group,
+            ha="left",
+            va="center",
+            fontsize=9,
+            color=group_colors[group],
+            weight="bold",
+            clip_on=False,
+        )
+        ax.axhline(end, color="black", linewidth=1.0)
+
+    colorbar = fig.colorbar(image, ax=ax, orientation="horizontal", pad=0.08)
+    colorbar.set_label("Signed pyVIPER activity after perturbation")
+    fig.suptitle(
+        "All turnover-group perturbations across CRC pathway proteins",
+        fontsize=15,
+        y=0.995,
+    )
+    fig.subplots_adjust(left=0.11, right=0.79, top=0.91, bottom=0.13)
+    return fig
+
+
+def summarize_group_protein_effects(
+    effects,
+    group_col,
+    target_col,
+    timepoint_col,
+    timepoint_order,
+    effect_threshold,
+):
+    """Summarize per-protein group effects at each time and their paired change."""
+    index_columns = [group_col, target_col, "pathway", "pathway_gene"]
+    paired = effects.pivot(
+        index=index_columns,
+        columns=timepoint_col,
+        values="viper_activity",
+    ).dropna(subset=timepoint_order)
+
+    contrast_frames = []
+    for timepoint in timepoint_order:
+        contrast_frames.append(
+            paired[timepoint].rename("response").reset_index().assign(
+                contrast=timepoint
+            )
+        )
+    change_label = f"{timepoint_order[-1]} - {timepoint_order[0]}"
+    contrast_frames.append(
+        (paired[timepoint_order[-1]] - paired[timepoint_order[0]])
+        .rename("response")
+        .reset_index()
+        .assign(contrast=change_label)
+    )
+    contrasts = pd.concat(contrast_frames, ignore_index=True)
+    contrasts["visible_effect"] = contrasts["response"].abs().ge(
+        effect_threshold
+    )
+
+    return (
+        contrasts.groupby(
+            [group_col, "pathway", "pathway_gene", "contrast"],
+            observed=True,
+        )
+        .agg(
+            median_viper_activity=("response", "median"),
+            visible_effect_fraction=("visible_effect", "mean"),
+            n_targets=(target_col, "nunique"),
+        )
+        .reset_index()
+    )
+
+
+def plot_group_protein_dotplot(
+    summary,
+    pathway_genes,
+    pathway_colors,
+    group_order,
+    contrast_order,
+    group_col,
+    effect_threshold,
+):
+    """Plot group-median protein responses and the fraction with visible effects."""
+    gene_order = [gene for genes in pathway_genes.values() for gene in genes]
+    gene_positions = {gene: index for index, gene in enumerate(gene_order)}
+    group_positions = {
+        group: len(group_order) - index - 1
+        for index, group in enumerate(group_order)
+    }
+    activity_limit = float(summary["median_viper_activity"].abs().max())
+    if not np.isfinite(activity_limit) or activity_limit == 0:
+        activity_limit = 1.0
+    activity_norm = mpl.colors.Normalize(-activity_limit, activity_limit)
+
+    fig, axes = plt.subplots(
+        1,
+        len(contrast_order),
+        figsize=(36, 7),
+        sharex=True,
+        sharey=True,
+    )
+    for ax, contrast in zip(axes, contrast_order, strict=False):
+        panel = summary.loc[summary["contrast"] == contrast].copy()
+        x_values = panel["pathway_gene"].map(gene_positions)
+        y_values = panel[group_col].map(group_positions)
+        sizes = 30 + 260 * panel["visible_effect_fraction"]
+        ax.scatter(
+            x_values,
+            y_values,
+            s=sizes,
+            c=panel["median_viper_activity"],
+            cmap="coolwarm",
+            norm=activity_norm,
+            edgecolor="#333333",
+            linewidth=0.4,
+        )
+        ax.axhline(-0.5, color="#777777", linewidth=0.8)
+        ax.set_xlim(-0.5, len(gene_order) - 0.5)
+        ax.set_ylim(-0.5, len(group_order) - 0.5)
+        ax.set_xticks(np.arange(len(gene_order)))
+        ax.set_xticklabels(gene_order, rotation=90, fontsize=7.5)
+        ax.set_yticks(list(group_positions.values()))
+        ax.set_yticklabels(group_order, fontsize=8.5)
+        ax.set_title(contrast, fontsize=13, pad=42)
+        ax.grid(axis="x", color="#E2E2E2", linewidth=0.5)
+
+        # Use a subtle background and a top bar to show pathway provenance.
+        start = 0
+        for pathway, genes in pathway_genes.items():
+            end = start + len(genes)
+            ax.axvspan(
+                start - 0.5,
+                end - 0.5,
+                color=pathway_colors[pathway],
+                alpha=0.055,
+                zorder=0,
+            )
+            ax.plot(
+                [start - 0.45, end - 0.55],
+                [1.015, 1.015],
+                transform=ax.get_xaxis_transform(),
+                color=pathway_colors[pathway],
+                linewidth=6,
+                solid_capstyle="butt",
+                clip_on=False,
+            )
+            ax.text(
+                (start + end - 1) / 2,
+                1.04,
+                pathway,
+                transform=ax.get_xaxis_transform(),
+                ha="center",
+                va="bottom",
+                fontsize=9,
+                color=pathway_colors[pathway],
+                weight="bold",
+            )
+            start = end
+
+    size_handles = [
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            linestyle="none",
+            markerfacecolor="#BBBBBB",
+            markeredgecolor="#333333",
+            markersize=np.sqrt(30 + 260 * fraction),
+            label=f"{fraction:.0%}",
+        )
+        for fraction in [0.25, 0.50, 1.00]
+    ]
+    fig.legend(
+        handles=size_handles,
+        title=f"Fraction |activity| >= {effect_threshold:g}",
+        loc="lower center",
+        ncol=3,
+        frameon=False,
+        bbox_to_anchor=(0.42, 0.0),
+    )
+    colorbar = fig.colorbar(
+        mpl.cm.ScalarMappable(norm=activity_norm, cmap="coolwarm"),
+        ax=axes,
+        orientation="horizontal",
+        fraction=0.035,
+        pad=0.28,
+    )
+    colorbar.set_label("Median signed pyVIPER activity")
+    fig.suptitle(
+        "Turnover-group effects across individual CRC pathway proteins",
+        fontsize=16,
+        y=0.98,
+    )
+    fig.subplots_adjust(left=0.12, right=0.99, top=0.78, bottom=0.30, wspace=0.08)
+    return fig
+
+
+def summarize_downstream_responses(
+    effects,
+    output_proteins,
+    group_col,
+    target_col,
+    timepoint_col,
+):
+    """Return per-target and group summaries over named downstream readouts."""
+    output_pairs = pd.DataFrame(
+        [
+            {"pathway": pathway, "pathway_gene": gene}
+            for pathway, genes in output_proteins.items()
+            for gene in genes
+        ]
+    )
+    selected = effects.merge(
+        output_pairs,
+        on=["pathway", "pathway_gene"],
+        how="inner",
+        validate="many_to_one",
+    )
+
+    # First summarize proteins within a perturbation, then perturbations in a group.
+    target_scores = (
+        selected.groupby(
+            [group_col, target_col, "pathway", timepoint_col],
+            observed=True,
+        )
+        .agg(
+            downstream_response=("viper_activity", "median"),
+            n_output_proteins=("pathway_gene", "nunique"),
+        )
+        .reset_index()
+    )
+    group_summary = (
+        target_scores.groupby(
+            [group_col, "pathway", timepoint_col], observed=True
+        )["downstream_response"]
+        .agg(
+            median_response="median",
+            q25=lambda values: values.quantile(0.25),
+            q75=lambda values: values.quantile(0.75),
+            n_targets="size",
+        )
+        .reset_index()
+    )
+    return target_scores, group_summary
+
+
+def plot_downstream_response_timecourse(
+    summary,
+    pathway_colors,
+    group_order,
+    group_labels,
+    timepoint_order,
+    group_col,
+    timepoint_col,
+):
+    """Plot paired group-median downstream responses with interquartile ranges."""
+    y_limit = float(summary[["q25", "q75"]].abs().to_numpy().max())
+    if not np.isfinite(y_limit) or y_limit == 0:
+        y_limit = 1.0
+    y_limit *= 1.08
+    time_positions = {timepoint: index for index, timepoint in enumerate(timepoint_order)}
+
+    fig, axes = plt.subplots(2, 2, figsize=(13, 10), sharex=True, sharey=True)
+    for ax, group in zip(axes.flat, group_order, strict=False):
+        panel = summary.loc[summary[group_col] == group]
+        for pathway, color in pathway_colors.items():
+            line = (
+                panel.loc[panel["pathway"] == pathway]
+                .set_index(timepoint_col)
+                .reindex(timepoint_order)
+            )
+            x_values = np.array([time_positions[item] for item in timepoint_order])
+            y_values = line["median_response"].to_numpy(dtype=float)
+            lower = y_values - line["q25"].to_numpy(dtype=float)
+            upper = line["q75"].to_numpy(dtype=float) - y_values
+            ax.errorbar(
+                x_values,
+                y_values,
+                yerr=np.vstack([lower, upper]),
+                color=color,
+                marker="o",
+                markersize=7,
+                linewidth=2.2,
+                capsize=4,
+                label=pathway,
+            )
+        ax.axhline(0, color="#555555", linewidth=1, linestyle="--")
+        ax.set_xlim(-0.15, len(timepoint_order) - 0.85)
+        ax.set_ylim(-y_limit, y_limit)
+        ax.set_xticks(np.arange(len(timepoint_order)))
+        ax.set_xticklabels(timepoint_order)
+        ax.set_title(group_labels[group], fontsize=12)
+        ax.grid(axis="y", color="#E1E1E1", linewidth=0.7)
+
+    for ax in axes[:, 0]:
+        ax.set_ylabel("Median downstream-response pyVIPER activity")
+    for ax in axes[-1, :]:
+        ax.set_xlabel("Time after perturbation")
+    handles, labels = axes.flat[0].get_legend_handles_labels()
+    fig.legend(
+        handles,
+        labels,
+        loc="lower center",
+        ncol=len(pathway_colors),
+        frameon=False,
+    )
+    fig.suptitle(
+        "Descriptive downstream protein-activity response across time",
+        fontsize=16,
+        y=0.98,
+    )
+    fig.subplots_adjust(left=0.10, right=0.98, top=0.90, bottom=0.10, hspace=0.28)
+    return fig
+
+
 def _grouped_source_positions(panel_perturbations, pathway_order, target_col):
     """Position perturbations in pathway groups separated by a small gap."""
     labels_and_slots = []
