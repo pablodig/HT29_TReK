@@ -1,0 +1,5 @@
+activity_pattern	n_targets	fraction_of_eligible_targets	biological_hypothesis
+Delayed activity reduction (+/-)	34	0.23943661971830985	Delayed functional response; compatible with longer active-protein persistence
+Early and sustained reduction (-/-)	49	0.34507042253521125	Rapid and sustained functional response; compatible with shorter active-protein persistence
+Sustained non-negative activity (+/+)	32	0.22535211267605634	Early and sustained compensation or no detectable self-activity loss
+Late compensatory sign switch (-/+)	27	0.19014084507042253	Delayed compensation or recovery of inferred activity

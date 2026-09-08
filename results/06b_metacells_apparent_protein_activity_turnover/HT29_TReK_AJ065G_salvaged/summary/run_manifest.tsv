@@ -8,6 +8,7 @@ MIN_SIGNATURES_PER_TARGET_TIMEPOINT	2
 MRNA_THRESHOLD_OPERATOR	>
 ACTIVITY_SIGN_FILTER	none
 MIN_ACTIVITY_DIRECTION_SUPPORT_FRACTION	0.6666666666666666
+N_ACTIVITY_PATTERNS	4
 TARGET_AGGREGATION_METHOD	median
 TOP_N_RANKED	20
 SAVE_OUTPUTS	True
@@ -16,6 +17,7 @@ expression_signature_path	/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvage
 viper_activity_path	/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/VIPER_activity/HT29_TReK_metacell_matched_interactome_pyviper_activity.h5ad
 activity_file_mtime_ns	1788465763629060787
 activity_file_bytes	231920318
+activity_pattern_zero_rule	zero is classified as non-negative
 extreme_abs_expression_log2fc	10.0
 viper_activity_orientation	negative values indicate reduced inferred activity after perturbation; positive values indicate increased inferred activity
 viper_batch_size	2000
