@@ -97,9 +97,9 @@ notebooks/02b_ht29_trek_pyviper_metacell_signature_generation.ipynb
 notebooks/03_ht29_trek_aracne3_network_inputs.ipynb
 notebooks/04_ht29_trek_viper_interactome_generation.ipynb
 notebooks/05_ht29_trek_viper_activity_inference.ipynb
-notebooks/06b_metacells_colon_cancer_pathway_perturbation.ipynb
 notebooks/05b_metacell_viper_protein_activity_inference.ipynb
-notebooks/08_ht29_trek_apparent_protein_activity_turnover.ipynb
+notebooks/06b_metacells_apparent_protein_activity_turnover.ipynb
+notebooks/07b_metacells_colon_cancer_pathway_perturbation.ipynb
 ```
 
 After notebook 03 writes its ARACNe3 manifest on the cluster, submit network

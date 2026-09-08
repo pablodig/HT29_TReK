@@ -271,6 +271,115 @@ def _evenly_spaced_positions(labels):
     return dict(zip(labels, values, strict=False))
 
 
+def build_grouped_pathway_effects(
+    pathway_effects,
+    cohort_membership,
+    group_col,
+    target_col,
+    timepoint_col,
+    pathway_order,
+):
+    """Return paired pathway effects and node metadata for named target groups."""
+    membership = cohort_membership[[target_col, group_col]].drop_duplicates()
+    cohort_effects = pathway_effects.merge(
+        membership,
+        on=target_col,
+        how="inner",
+        validate="many_to_one",
+    )
+
+    # Choose one pathway endpoint using both timepoints, then keep it fixed.
+    endpoint_scores = (
+        cohort_effects.groupby(
+            [group_col, "pathway", target_col, "pathway_gene"],
+            observed=True,
+        )["abs_viper_activity"]
+        .max()
+        .rename("max_abs_viper_activity_across_time")
+        .reset_index()
+    )
+    selected_endpoints = (
+        endpoint_scores.sort_values(
+            [group_col, "pathway", target_col,
+             "max_abs_viper_activity_across_time", "pathway_gene"],
+            ascending=[True, True, True, False, True],
+        )
+        .groupby(
+            [group_col, "pathway", target_col],
+            observed=True,
+            group_keys=False,
+        )
+        .head(1)
+    )
+    edges = cohort_effects.merge(
+        selected_endpoints,
+        on=[group_col, "pathway", target_col, "pathway_gene"],
+        how="inner",
+        validate="many_to_one",
+    )
+
+    # Assign each target to the pathway containing its strongest paired effect.
+    pathway_rank = {pathway: rank for rank, pathway in enumerate(pathway_order)}
+    display_assignments = selected_endpoints.copy()
+    display_assignments["_pathway_order"] = display_assignments["pathway"].map(
+        pathway_rank
+    )
+    display_assignments = (
+        display_assignments.sort_values(
+            [group_col, target_col, "max_abs_viper_activity_across_time",
+             "_pathway_order"],
+            ascending=[True, True, False, True],
+        )
+        .drop_duplicates([group_col, target_col], keep="first")
+        .rename(columns={"pathway": "display_pathway"})
+    )
+    display_assignments = display_assignments.sort_values(
+        [group_col, "_pathway_order", target_col]
+    )
+    display_assignments["pathway_rank"] = (
+        display_assignments.groupby(
+            [group_col, "display_pathway"], observed=True
+        ).cumcount()
+        + 1
+    )
+
+    # Keep one source node per target and timepoint in each group.
+    metadata_columns = [
+        group_col,
+        timepoint_col,
+        target_col,
+        "n_guides",
+        "source_self_expression_log2fc",
+        "source_self_viper_activity",
+    ]
+    perturbations = cohort_effects[metadata_columns].drop_duplicates(
+        [group_col, timepoint_col, target_col]
+    )
+    perturbations = perturbations.merge(
+        display_assignments[
+            [group_col, target_col, "display_pathway", "pathway_rank"]
+        ],
+        on=[group_col, target_col],
+        how="left",
+        validate="many_to_one",
+    )
+    perturbations["_pathway_order"] = perturbations["display_pathway"].map(
+        pathway_rank
+    )
+    perturbations = (
+        perturbations.sort_values(
+            [group_col, timepoint_col, "_pathway_order", "pathway_rank"]
+        )
+        .drop(columns="_pathway_order")
+        .reset_index(drop=True)
+    )
+    perturbations["perturbation_rank"] = (
+        perturbations.groupby([group_col, timepoint_col], observed=True).cumcount()
+        + 1
+    )
+    return edges, perturbations, selected_endpoints
+
+
 def _grouped_source_positions(panel_perturbations, pathway_order, target_col):
     """Position perturbations in pathway groups separated by a small gap."""
     labels_and_slots = []
@@ -488,7 +597,13 @@ def plot_pathway_activity_overview(
     if not np.isfinite(edge_scale) or edge_scale == 0:
         edge_scale = 1.0
 
-    fig, axes = plt.subplots(1, len(timepoint_order), figsize=(25, 19))
+    n_sources = perturbations[target_col].nunique()
+    figure_height = max(19, 0.42 * n_sources)
+    fig, axes = plt.subplots(
+        1,
+        len(timepoint_order),
+        figsize=(25, figure_height),
+    )
     for ax, timepoint in zip(axes, timepoint_order, strict=False):
         _plot_pathway_overview_panel(
             ax=ax,
