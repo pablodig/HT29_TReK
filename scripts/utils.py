@@ -721,6 +721,367 @@ def plot_group_protein_dotplot(
     return fig
 
 
+def build_paired_regulator_activity_changes(
+    effects,
+    activity_pattern,
+    regulators,
+    timepoint_order,
+    group_col,
+    target_col,
+    timepoint_col,
+):
+    """Return paired regulator activities for one perturbation group."""
+    selected = effects.loc[
+        effects[group_col].eq(activity_pattern)
+        & effects["pathway_gene"].isin(regulators),
+        [target_col, "pathway_gene", timepoint_col, "viper_activity"],
+    ]
+    early = selected.loc[
+        selected[timepoint_col].eq(timepoint_order[0])
+    ].rename(columns={"viper_activity": "viper_activity_1d"})
+    late = selected.loc[
+        selected[timepoint_col].eq(timepoint_order[-1])
+    ].rename(columns={"viper_activity": "viper_activity_4d"})
+    paired = early.merge(
+        late,
+        on=[target_col, "pathway_gene"],
+        how="inner",
+        validate="one_to_one",
+    )
+    paired["viper_activity_change_4d_minus_1d"] = (
+        paired["viper_activity_4d"] - paired["viper_activity_1d"]
+    )
+    return paired.sort_values(
+        ["pathway_gene", "viper_activity_change_4d_minus_1d", target_col]
+    ).reset_index(drop=True)
+
+
+def plot_paired_regulator_activity_changes(
+    activity_changes,
+    regulators,
+    target_col,
+):
+    """Plot paired 1d and 4d activities for each perturbation and regulator."""
+    activity_limit = float(
+        activity_changes[["viper_activity_1d", "viper_activity_4d"]]
+        .abs()
+        .to_numpy()
+        .max()
+    )
+    if not np.isfinite(activity_limit) or activity_limit == 0:
+        activity_limit = 1.0
+    activity_limit *= 1.08
+    n_targets = activity_changes[target_col].nunique()
+
+    fig, axes = plt.subplots(
+        1,
+        len(regulators),
+        figsize=(17, max(10, 0.34 * n_targets)),
+        sharex=True,
+    )
+    for ax, regulator in zip(axes, regulators, strict=False):
+        panel = (
+            activity_changes.loc[
+                activity_changes["pathway_gene"].eq(regulator)
+            ]
+            .sort_values(
+                ["viper_activity_change_4d_minus_1d", target_col]
+            )
+            .reset_index(drop=True)
+        )
+        y_values = np.arange(len(panel))
+        ax.hlines(
+            y_values,
+            panel["viper_activity_1d"],
+            panel["viper_activity_4d"],
+            color="#9A9A9A",
+            linewidth=1.4,
+            zorder=1,
+        )
+        ax.scatter(
+            panel["viper_activity_1d"],
+            y_values,
+            color="#2166AC",
+            s=42,
+            label="1d",
+            zorder=2,
+        )
+        ax.scatter(
+            panel["viper_activity_4d"],
+            y_values,
+            color="#B2182B",
+            s=42,
+            label="4d",
+            zorder=2,
+        )
+        ax.axvline(0, color="#444444", linewidth=1, linestyle="--")
+        ax.set_xlim(-activity_limit, activity_limit)
+        ax.set_ylim(-0.8, len(panel) - 0.2)
+        ax.set_yticks(y_values)
+        ax.set_yticklabels(panel[target_col], fontsize=8)
+        ax.set_xlabel("Signed pyVIPER activity after perturbation")
+        median_change = panel["viper_activity_change_4d_minus_1d"].median()
+        ax.set_title(
+            f"{regulator}\nmedian 4d - 1d = {median_change:+.2f}",
+            fontsize=13,
+        )
+        ax.grid(axis="x", color="#E1E1E1", linewidth=0.7)
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False)
+    fig.suptitle(
+        "Late compensatory sign-switch perturbations",
+        fontsize=16,
+        y=0.99,
+    )
+    fig.subplots_adjust(
+        left=0.15,
+        right=0.98,
+        top=0.90,
+        bottom=0.09,
+        wspace=0.34,
+    )
+    return fig
+
+
+def build_regulon_support_changes(
+    target_expression,
+    regulon_edges,
+    cohort_targets,
+    timepoint_order,
+    target_col,
+    timepoint_col,
+):
+    """Calculate a transparent expression-based proxy for regulon support."""
+    expression = target_expression.reset_index()
+    expression = expression.loc[expression[target_col].isin(cohort_targets)]
+    expression = expression.melt(
+        id_vars=[timepoint_col, target_col],
+        var_name="regulon_target",
+        value_name="expression_log2fc",
+    )
+
+    edges = regulon_edges[
+        ["regulator", "target", "mor", "likelihood"]
+    ].rename(columns={"target": "regulon_target"})
+    support = expression.merge(
+        edges,
+        on="regulon_target",
+        how="inner",
+        validate="many_to_many",
+    )
+    support["weighted_support_proxy"] = (
+        support["expression_log2fc"]
+        * support["mor"]
+        * support["likelihood"]
+    )
+
+    keys = [target_col, "regulator", "regulon_target", "mor", "likelihood"]
+    early = support.loc[
+        support[timepoint_col].eq(timepoint_order[0]),
+        keys + ["expression_log2fc", "weighted_support_proxy"],
+    ].rename(
+        columns={
+            "expression_log2fc": "expression_log2fc_1d",
+            "weighted_support_proxy": "weighted_support_proxy_1d",
+        }
+    )
+    late = support.loc[
+        support[timepoint_col].eq(timepoint_order[-1]),
+        keys + ["expression_log2fc", "weighted_support_proxy"],
+    ].rename(
+        columns={
+            "expression_log2fc": "expression_log2fc_4d",
+            "weighted_support_proxy": "weighted_support_proxy_4d",
+        }
+    )
+    paired = early.merge(late, on=keys, how="inner", validate="one_to_one")
+    paired["expression_change_4d_minus_1d"] = (
+        paired["expression_log2fc_4d"] - paired["expression_log2fc_1d"]
+    )
+    paired["weighted_support_change_4d_minus_1d"] = (
+        paired["weighted_support_proxy_4d"]
+        - paired["weighted_support_proxy_1d"]
+    )
+
+    # Summaries rank targets for display but retain every pair in the table.
+    summary = (
+        paired.groupby(
+            ["regulator", "regulon_target", "mor", "likelihood"],
+            observed=True,
+        )
+        .agg(
+            group_median_expression_1d=("expression_log2fc_1d", "median"),
+            group_median_expression_4d=("expression_log2fc_4d", "median"),
+            group_median_expression_change=(
+                "expression_change_4d_minus_1d",
+                "median",
+            ),
+            group_median_support_change=(
+                "weighted_support_change_4d_minus_1d",
+                "median",
+            ),
+            fraction_positive_support_change=(
+                "weighted_support_change_4d_minus_1d",
+                lambda values: values.gt(0).mean(),
+            ),
+            n_perturbations=(target_col, "nunique"),
+        )
+        .reset_index()
+    )
+    summary["absolute_group_median_support_change"] = summary[
+        "group_median_support_change"
+    ].abs()
+    return paired.merge(
+        summary,
+        on=["regulator", "regulon_target", "mor", "likelihood"],
+        how="left",
+        validate="many_to_one",
+    )
+
+
+def plot_regulon_support_changes(
+    support_changes,
+    activity_changes,
+    regulators,
+    top_targets,
+    target_col,
+):
+    """Plot top regulon support changes across late-switch perturbations."""
+    selected_targets = {}
+    for regulator in regulators:
+        regulator_summary = (
+            support_changes.loc[support_changes["regulator"].eq(regulator)]
+            .drop_duplicates("regulon_target")
+            .nlargest(top_targets, "absolute_group_median_support_change")
+            .sort_values("group_median_support_change")
+        )
+        selected_targets[regulator] = regulator_summary
+
+    selected_rows = pd.concat(
+        [
+            support_changes.loc[
+                support_changes["regulator"].eq(regulator)
+                & support_changes["regulon_target"].isin(
+                    summary["regulon_target"]
+                )
+            ]
+            for regulator, summary in selected_targets.items()
+        ],
+        ignore_index=True,
+    )
+    heat_limit = float(
+        selected_rows["weighted_support_change_4d_minus_1d"].abs().max()
+    )
+    bar_limit = float(
+        selected_rows["group_median_support_change"].abs().max()
+    )
+    if not np.isfinite(heat_limit) or heat_limit == 0:
+        heat_limit = 1.0
+    if not np.isfinite(bar_limit) or bar_limit == 0:
+        bar_limit = 1.0
+
+    fig, axes = plt.subplots(
+        len(regulators),
+        2,
+        figsize=(22, 8 * len(regulators)),
+        gridspec_kw={"width_ratios": [1.7, 5.2]},
+        squeeze=False,
+    )
+    images = []
+    for row_index, regulator in enumerate(regulators):
+        bar_ax, heat_ax = axes[row_index]
+        summary = selected_targets[regulator]
+        regulon_target_order = summary["regulon_target"].tolist()
+        perturbation_order = (
+            activity_changes.loc[
+                activity_changes["pathway_gene"].eq(regulator)
+            ]
+            .sort_values("viper_activity_change_4d_minus_1d")[target_col]
+            .tolist()
+        )
+        panel = support_changes.loc[
+            support_changes["regulator"].eq(regulator)
+            & support_changes["regulon_target"].isin(regulon_target_order)
+        ]
+        matrix = panel.pivot(
+            index="regulon_target",
+            columns=target_col,
+            values="weighted_support_change_4d_minus_1d",
+        ).reindex(index=regulon_target_order, columns=perturbation_order)
+        y_values = np.arange(len(regulon_target_order))
+
+        bar_colors = np.where(
+            summary["group_median_support_change"].ge(0),
+            "#B2182B",
+            "#2166AC",
+        )
+        bar_ax.barh(
+            y_values,
+            summary["group_median_support_change"],
+            color=bar_colors,
+            alpha=0.85,
+        )
+        bar_ax.axvline(0, color="#444444", linewidth=1)
+        bar_ax.set_xlim(-bar_limit * 1.08, bar_limit * 1.08)
+        bar_ax.set_yticks(y_values)
+        bar_ax.set_yticklabels(
+            [
+                f"{item.regulon_target}  MoR {item.mor:+.2f}"
+                for item in summary.itertuples(index=False)
+            ],
+            fontsize=8,
+        )
+        bar_ax.set_xlabel("Group median support-proxy change")
+        bar_ax.set_title(f"{regulator} regulon targets", fontsize=13)
+        bar_ax.grid(axis="x", color="#E1E1E1", linewidth=0.7)
+
+        image = heat_ax.imshow(
+            matrix.to_numpy(dtype=float),
+            aspect="auto",
+            cmap="coolwarm",
+            vmin=-heat_limit,
+            vmax=heat_limit,
+            interpolation="nearest",
+        )
+        images.append(image)
+        heat_ax.set_xticks(np.arange(len(perturbation_order)))
+        heat_ax.set_xticklabels(
+            perturbation_order,
+            rotation=90,
+            fontsize=7.5,
+        )
+        heat_ax.set_yticks(y_values)
+        heat_ax.set_yticklabels([])
+        heat_ax.set_xlabel(
+            "Perturbed target, ordered by the regulator's VIPER change"
+        )
+        heat_ax.set_title(
+            "Perturbation-specific support-proxy change (4d - 1d)",
+            fontsize=12,
+        )
+
+    colorbar_ax = fig.add_axes([0.49, 0.035, 0.30, 0.012])
+    colorbar = fig.colorbar(images[0], cax=colorbar_ax, orientation="horizontal")
+    colorbar.set_label(
+        "Likelihood x MoR x expression change (support proxy)"
+    )
+    fig.suptitle(
+        "Regulon changes associated with late compensatory activity",
+        fontsize=16,
+        y=0.99,
+    )
+    fig.subplots_adjust(
+        left=0.15,
+        right=0.98,
+        top=0.94,
+        bottom=0.14,
+        hspace=0.45,
+        wspace=0.04,
+    )
+    return fig
+
+
 def summarize_downstream_responses(
     effects,
     output_proteins,

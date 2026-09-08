@@ -338,22 +338,30 @@ Section 10 creates one paired overview per activity group. Edge width is
 normalized to the largest absolute VIPER response across both timepoint panels
 within that group, so widths are directly comparable between 1d and 4d.
 
-Sections 11-13 provide complementary views without ranking out any turnover
+Sections 11-12 provide complementary views without ranking out any turnover
 target. Section 11 shows every perturbation-by-pathway-protein response in one
 paired heatmap. Section 12 summarizes each protein by group at 1d, 4d, and
 `4d - 1d`; dot color is the median signed pyVIPER response and dot area is the
 fraction with absolute activity at least 1. This threshold is a display metric,
-not a filter or significance cutoff. Section 13 summarizes named downstream
-effectors/readouts using a median within each perturbation followed by a group
-median and interquartile range. It is a descriptive response index, not a
-validated pathway-activation score.
+not a filter or significance cutoff.
+
+Section 13 investigates TGFBR1 and SMAD7 in the late compensatory sign-switch
+group. It retains every group member in a paired activity plot, audits regulon
+overlap, and uses the exact shared integrated interactome recorded by the
+pyVIPER activity object. Its target-level `likelihood x MoR x expression`
+quantity is a transparent directional support proxy rather than an exact
+additive decomposition of rank-based aREA. All represented regulon targets are
+saved; only the figure is limited to the top 15 per regulator. Section 14 then
+summarizes named downstream effectors/readouts using a median within each
+perturbation followed by a group median and interquartile range. It is a
+descriptive response index, not a validated pathway-activation score.
 
 Section 9 separately traces a stringent top-five-per-pathway cohort selected at
 4d through the matching timepoint-specific ARACNe interactomes. Targets without
 a retained path remain visible through a gray dotted fallback edge and are not
 interpreted as ARACNe-supported.
 
-Section 14 annotates the retained paths. Sections 15-17 use only the 4d-selected
+Section 15 annotates the retained paths. Sections 16-18 use only the 4d-selected
 cohort and draw one network per pathway and timepoint. Gray activation and
 inhibition edges are
 literature-curated pathway scaffolds; red and blue edges are ARACNe-derived
@@ -381,6 +389,10 @@ Outputs:
 07b_metacells_colon_cancer_pathway_perturbation/metacell_crc_turnover_group_activity_heatmap.png
 07b_metacells_colon_cancer_pathway_perturbation/metacell_crc_turnover_group_protein_dotplot.png
 07b_metacells_colon_cancer_pathway_perturbation/metacell_crc_turnover_group_downstream_timecourse.png
+07b_metacells_colon_cancer_pathway_perturbation/late_switch_tgfbr1_smad7_activity_changes.tsv
+07b_metacells_colon_cancer_pathway_perturbation/late_switch_tgfbr1_smad7_regulon_support_changes.tsv
+07b_metacells_colon_cancer_pathway_perturbation/late_switch_tgfbr1_smad7_activity_dumbbell.png
+07b_metacells_colon_cancer_pathway_perturbation/late_switch_tgfbr1_smad7_regulon_support_heatmap.png
 07b_metacells_colon_cancer_pathway_perturbation/HT29_TReK_crc_pathway_aracne_trace_edges.tsv
 07b_metacells_colon_cancer_pathway_perturbation/metacell_crc_wnt_beta_catenin_aracne_trace_network_1d.png
 07b_metacells_colon_cancer_pathway_perturbation/metacell_crc_wnt_beta_catenin_aracne_trace_network_4d.png
