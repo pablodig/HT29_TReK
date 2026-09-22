@@ -53,11 +53,13 @@ intermediate object.
 | `07_ht29_trek_viper_protein_activity_gene_silencing_validation.ipynb` | Build compact expression/VIPER identity matrices and MYC/MAX activity-modulator plots. | Focused figures in `results/07_viper_protein_activity_gene_silencing_validation/`. |
 | `07b_metacells_colon_cancer_pathway_perturbation.ipynb` | Compare colorectal-cancer pathway effects across the four temporal activity groups, investigate late-switch TGFBR1/SMAD7 regulons, and trace a stringent 4d-selected cohort through ARACNe. | Pathway and trace tables, four group networks, three group summaries, two focused TGFBR1/SMAD7 figures, and six pathway-by-timepoint PNGs in `results/07b_metacells_colon_cancer_pathway_perturbation/`. |
 
-`08b_metacells_perturbation_activity_networks.ipynb` is a draft template for
-guide-supported perturbation-to-activity networks at 1d and 4d, with separate
-ARACNe mechanism annotations. It preserves the current 05b salvaged-dataset
-lineage. Only settings and path checks run; analysis, confidence thresholds,
-and output generation remain to be implemented.
+`08b_metacells_perturbation_activity_networks.ipynb` starts perturbation-to-activity
+networks from the same signature, activity, interactome-summary, and temporal-group
+inputs as 07b. It preserves the salvaged-dataset lineage, audits provenance,
+summarizes distinct-guide evidence, and annotates exploratory edge tables with
+timepoint-specific ARACNe connections across all shared expression/VIPER regulators.
+Run on the server in the existing analysis environment.
+No outputs are saved; confidence calibration and figures remain to be implemented.
 
 ## Core Parameters And Conventions
 

@@ -1940,3 +1940,68 @@ def plot_pathway_perturbation_network(
     colorbar.set_label("Perturbation-specific VIPER protein activity")
     fig.subplots_adjust(left=0.03, right=0.98, top=0.90, bottom=0.17)
     return fig
+
+
+def summarize_perturbation_activity_edges(
+    activity, expression, metadata, response_genes,
+    target_col="legacy_silenced_gene", guide_col="legacy_assigned_feature_name",
+):
+    """Summarize one timepoint's distinct-guide responses; return edges and self-QC.
+
+    Matrices share guide-signature indices and paired expression/activity columns.
+    Scores remain control-referenced; guide concordance is descriptive, not a test.
+    """
+    if metadata.empty:
+        raise ValueError("No eligible guide signatures at this timepoint.")
+    if not activity.index.equals(metadata.index) or not expression.index.equals(metadata.index):
+        raise ValueError("Matrices and metadata must have identical row order.")
+    if not activity.columns.equals(expression.columns):
+        raise ValueError("Expression and activity must use identical features.")
+    if metadata[guide_col].isna().any() or metadata[guide_col].duplicated().any():
+        raise ValueError("Expected one non-missing row per distinct guide at one timepoint.")
+
+    parts, qc_rows = [], []
+    # Summarize one source at a time to avoid a full guide-by-regulator long table.
+    for source, group in metadata.groupby(target_col, observed=True, sort=True):
+        scores = activity.loc[group.index, response_genes]
+        rna = expression.loc[group.index, response_genes]
+        median = scores.median()
+        negative, positive = scores.lt(0).sum(), scores.gt(0).sum()
+        n_measured = scores.notna().sum()
+        agreement = negative.where(median.lt(0), positive).div(n_measured.replace(0, np.nan))
+        agreement = agreement.where(median.notna() & median.ne(0))
+        source_rna = expression.loc[group.index, source].median() if source in expression else np.nan
+        source_activity = activity.loc[group.index, source].median() if source in activity else np.nan
+        qc_rows.append({
+            "source_target": source, "n_guides": len(group),
+            "source_expression_log2fc": source_rna, "source_self_activity": source_activity,
+        })
+        # Retain missing scores and discordant signs rather than discarding weak pairs.
+        edges = pd.DataFrame({
+            "responding_regulator": scores.columns,
+            "activity_change_after_knockdown": median.to_numpy(),
+            "response_expression_log2fc": rna.median().to_numpy(),
+            "n_guides": len(group), "n_measured_guides": n_measured.to_numpy(),
+            "n_negative": negative.to_numpy(), "n_positive": positive.to_numpy(),
+            "n_zero": scores.eq(0).sum().to_numpy(),
+            "n_missing": scores.isna().sum().to_numpy(),
+            "guide_sign_agreement": agreement.to_numpy(),
+        })
+        edges.insert(0, "source_target", source)
+        edges["source_expression_log2fc"] = source_rna
+        edges["source_self_activity"] = source_activity
+        # A median sign alone is insufficient to assign a supported regulatory influence.
+        edges["inferred_influence"] = "unresolved"
+        edges["evidence_status"] = "descriptive_uncalibrated"
+        for column in ("effect_ci_low", "effect_ci_high", "empirical_p", "q_value"):
+            edges[column] = np.nan
+        parts.append(edges.loc[edges["responding_regulator"].ne(source)])
+
+    edges = pd.concat(parts, ignore_index=True)
+    # Rank for inspection only; absolute magnitude is not a significance threshold.
+    edges["abs_activity_change"] = edges["activity_change_after_knockdown"].abs()
+    edges = edges.sort_values(
+        ["abs_activity_change", "source_target", "responding_regulator"],
+        ascending=[False, True, True], na_position="last",
+    ).reset_index(drop=True)
+    return edges, pd.DataFrame(qc_rows)
