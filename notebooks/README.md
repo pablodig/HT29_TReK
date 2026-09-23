@@ -59,7 +59,11 @@ inputs as 07b. It preserves the salvaged-dataset lineage, audits provenance,
 summarizes distinct-guide evidence, and annotates exploratory edge tables with
 timepoint-specific ARACNe connections across all shared expression/VIPER regulators.
 Run on the server in the existing analysis environment.
-No outputs are saved; confidence calibration and figures remain to be implemented.
+Section 8 shows matched 1d/4d network overviews, a configurable single-perturbation
+network (initially PHB2), and individual-guide activity responses. Pair limits are
+for display only; biological filters and effect signs are unchanged. Figures show
+inline, with optional PNG export that refuses to overwrite files. Confidence
+calibration remains to be implemented.
 
 ## Core Parameters And Conventions
 

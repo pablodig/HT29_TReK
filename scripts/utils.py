@@ -2005,3 +2005,114 @@ def summarize_perturbation_activity_edges(
         ascending=[False, True, True], na_position="last",
     ).reset_index(drop=True)
     return edges, pd.DataFrame(qc_rows)
+
+
+def select_activity_network_view(effect_tables, n_edges=20, source=None):
+    """Select display pairs by maximum absolute effect across available endpoints."""
+    keys = ["source_target", "responding_regulator"]
+    candidates = []
+    # Select a union of strongest pairs, then retrieve both timepoints unchanged.
+    for timepoint, table in effect_tables.items():
+        subset = table if source is None else table.loc[table.source_target.eq(source)]
+        subset = subset.loc[np.isfinite(subset.activity_change_after_knockdown)]
+        ranked = subset.nlargest(n_edges, "abs_activity_change")
+        candidates.append(ranked[keys + ["abs_activity_change"]])
+    ranks = pd.concat(candidates).groupby(keys, as_index=False)["abs_activity_change"].max()
+    pairs = ranks.sort_values(
+        ["abs_activity_change", *keys], ascending=[False, True, True]
+    ).head(n_edges)[keys]
+    if pairs.empty:
+        raise ValueError(f"No measured responses for display (source={source!r}).")
+    parts = []
+    for timepoint, table in effect_tables.items():
+        selected = pairs.merge(table.drop(columns="timepoint", errors="ignore"), on=keys, how="left")
+        selected.insert(0, "timepoint", timepoint)
+        parts.append(selected)
+    return pd.concat(parts, ignore_index=True)
+
+
+def plot_activity_network_view(view, title, source=None, label_edges=False):
+    """Plot matched circular activity-response graphs; arrows represent interventions."""
+    timepoints = list(view.timepoint.unique())
+    nodes = sorted(set(view.source_target) | set(view.responding_regulator))
+    outer = [node for node in nodes if node != source]
+    angles = np.linspace(0, 2 * np.pi, len(outer), endpoint=False) + np.pi / 2
+    positions = {node: np.array([np.cos(a), np.sin(a)]) for node, a in zip(outer, angles)}
+    if source is not None:
+        positions[source] = np.array([0., 0.])
+    measured = view.loc[np.isfinite(view.activity_change_after_knockdown)]
+    limit = max(float(measured.activity_change_after_knockdown.abs().max()), 1e-9)
+    norm = mpl.colors.Normalize(-limit, limit)
+    cmap = plt.get_cmap("coolwarm")
+    fig, axes = plt.subplots(1, len(timepoints), figsize=(8 * len(timepoints), 8), squeeze=False)
+    # Use one node layout, color scale, edge-width scale, and axis extent for all panels.
+    for ax, timepoint in zip(axes[0], timepoints):
+        panel = view.loc[view.timepoint.eq(timepoint)]
+        drawable = panel.loc[np.isfinite(panel.activity_change_after_knockdown)]
+        pairs = set(zip(drawable.source_target, drawable.responding_regulator))
+        for row in drawable.itertuples():
+            value = row.activity_change_after_knockdown
+            start, end = positions[row.source_target], positions[row.responding_regulator]
+            reciprocal = (row.responding_regulator, row.source_target) in pairs
+            arc = 0.15 if reciprocal else 0.0
+            # Solid/dashed describes an ARACNe annotation, never statistical significance.
+            supported = getattr(row, "aracne_edge_present", False) == True
+            arrow = FancyArrowPatch(
+                start, end, arrowstyle="-|>", mutation_scale=15,
+                connectionstyle=f"arc3,rad={arc}", shrinkA=18, shrinkB=18,
+                linewidth=0.8 + 3 * abs(value) / limit, color=cmap(norm(value)),
+                linestyle="solid" if supported else "dashed", alpha=0.85, zorder=1,
+            )
+            ax.add_patch(arrow)
+            if label_edges:
+                count = row.n_negative if value < 0 else row.n_positive if value > 0 else row.n_zero
+                midpoint = start * 0.42 + end * 0.58
+                ax.text(*midpoint, f"{value:+.1f}\n{int(count)}/{int(row.n_measured_guides)} guides",
+                        fontsize=8, ha="center", va="center", zorder=4,
+                        bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1))
+        for node, position in positions.items():
+            ax.scatter(*position, s=650 if node == source else 380,
+                       color="#ddd3ed" if node in set(view.source_target) else "#e2e8ed",
+                       edgecolor="#334155", zorder=3)
+            label_position = position * 1.16 if node != source else position + [0, -0.18]
+            alignment = "center" if abs(position[0]) < 0.1 else "left" if position[0] > 0 else "right"
+            ax.text(*label_position, node, ha=alignment, va="center", fontsize=9, fontweight="bold")
+        missing = len(panel) - len(drawable)
+        ax.set(title=f"{timepoint} | {len(drawable)} measured pairs; {missing} unavailable",
+               xlim=(-1.45, 1.45), ylim=(-1.45, 1.45), aspect="equal")
+        ax.set_axis_off()
+    fig.suptitle(title, fontsize=15, y=0.98)
+    legend = [Line2D([0], [0], color="#555", lw=2, label="ARACNe connection present"),
+              Line2D([0], [0], color="#555", lw=2, ls="--", label="No ARACNe annotation")]
+    fig.legend(handles=legend, loc="lower center", bbox_to_anchor=(0.5, 0.16), ncol=2, frameon=False)
+    cax = fig.add_axes([0.34, 0.125, 0.32, 0.018])
+    fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation="horizontal").set_label(
+        "VIPER activity after knockdown: decrease (blue) / increase (red)"
+    )
+    fig.text(0.5, 0.015, "Arrow: source knockdown → responding activity. Width: |effect|. Layout has no biological units.\n"
+             "Top pairs by maximum |effect| across 1d/4d; exploratory selection, not significance or direct regulation.",
+             ha="center", fontsize=9)
+    fig.subplots_adjust(left=0.03, right=0.97, bottom=0.25, top=0.85, wspace=0.08)
+    return fig
+
+
+def plot_perturbation_guide_heatmap(activity, metadata, source, response_genes,
+                                    target_col="legacy_silenced_gene",
+                                    guide_col="legacy_assigned_feature_name"):
+    """Show raw guide-level activity for the same responses used in a focus graph."""
+    rows = metadata.loc[metadata[target_col].eq(source)].sort_values(["timepoint", guide_col])
+    values = activity.loc[rows.index, response_genes]
+    if values.empty:
+        raise ValueError(f"No guide-level activity found for {source}.")
+    limit = max(float(np.nanmax(np.abs(values.to_numpy()))), 1e-9)
+    fig, ax = plt.subplots(figsize=(max(8, len(response_genes) * 0.8), max(4, len(rows) * 0.5)))
+    cmap = plt.get_cmap("coolwarm").copy()
+    cmap.set_bad("#d1d5db")
+    im = ax.imshow(values, cmap=cmap, vmin=-limit, vmax=limit, aspect="auto")
+    ax.set_xticks(range(len(response_genes)), response_genes, rotation=45, ha="right")
+    ax.set_yticks(range(len(rows)), rows["timepoint"].astype(str) + " | " + rows[guide_col].astype(str))
+    ax.set(xlabel="Responding regulator", ylabel="Timepoint | individual guide",
+           title=f"{source} knockdown: guide-level responses for displayed network targets")
+    fig.colorbar(im, ax=ax, label="Control-referenced VIPER activity")
+    fig.tight_layout()
+    return fig
