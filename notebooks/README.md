@@ -63,7 +63,10 @@ Section 8 shows matched 1d/4d network overviews, a configurable single-perturbat
 network (initially PHB2), and individual-guide activity responses. Pair limits are
 for display only; biological filters and effect signs are unchanged. Figures show
 inline, with optional PNG export that refuses to overwrite files. Confidence
-calibration remains to be implemented.
+calibration remains to be implemented. Section 8.1 compares expression and activity
+networks on an identical displayed pair set, selected from both layers, and reports
+all-pair sign concordance with matched 1d/4d density plots. Each layer retains its
+own measurement units and scale.
 
 ## Core Parameters And Conventions
 

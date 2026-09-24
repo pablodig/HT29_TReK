@@ -2031,8 +2031,10 @@ def select_activity_network_view(effect_tables, n_edges=20, source=None):
     return pd.concat(parts, ignore_index=True)
 
 
-def plot_activity_network_view(view, title, source=None, label_edges=False):
-    """Plot matched circular activity-response graphs; arrows represent interventions."""
+def plot_activity_network_view(view, title, source=None, label_edges=False,
+                               metric="activity_change_after_knockdown",
+                               metric_label="VIPER activity", selection_note=None):
+    """Plot matched response graphs for one measurement layer and its own scale."""
     timepoints = list(view.timepoint.unique())
     nodes = sorted(set(view.source_target) | set(view.responding_regulator))
     outer = [node for node in nodes if node != source]
@@ -2040,18 +2042,20 @@ def plot_activity_network_view(view, title, source=None, label_edges=False):
     positions = {node: np.array([np.cos(a), np.sin(a)]) for node, a in zip(outer, angles)}
     if source is not None:
         positions[source] = np.array([0., 0.])
-    measured = view.loc[np.isfinite(view.activity_change_after_knockdown)]
-    limit = max(float(measured.activity_change_after_knockdown.abs().max()), 1e-9)
+    measured = view.loc[np.isfinite(view[metric])]
+    if measured.empty:
+        raise ValueError(f"No finite values for {metric}.")
+    limit = max(float(measured[metric].abs().max()), 1e-9)
     norm = mpl.colors.Normalize(-limit, limit)
     cmap = plt.get_cmap("coolwarm")
     fig, axes = plt.subplots(1, len(timepoints), figsize=(8 * len(timepoints), 8), squeeze=False)
     # Use one node layout, color scale, edge-width scale, and axis extent for all panels.
     for ax, timepoint in zip(axes[0], timepoints):
         panel = view.loc[view.timepoint.eq(timepoint)]
-        drawable = panel.loc[np.isfinite(panel.activity_change_after_knockdown)]
+        drawable = panel.loc[np.isfinite(panel[metric])]
         pairs = set(zip(drawable.source_target, drawable.responding_regulator))
         for row in drawable.itertuples():
-            value = row.activity_change_after_knockdown
+            value = getattr(row, metric)
             start, end = positions[row.source_target], positions[row.responding_regulator]
             reciprocal = (row.responding_regulator, row.source_target) in pairs
             arc = 0.15 if reciprocal else 0.0
@@ -2065,9 +2069,12 @@ def plot_activity_network_view(view, title, source=None, label_edges=False):
             )
             ax.add_patch(arrow)
             if label_edges:
-                count = row.n_negative if value < 0 else row.n_positive if value > 0 else row.n_zero
+                edge_label = f"{value:+.2f}"
+                if metric == "activity_change_after_knockdown":
+                    count = row.n_negative if value < 0 else row.n_positive if value > 0 else row.n_zero
+                    edge_label += f"\n{int(count)}/{int(row.n_measured_guides)} guides"
                 midpoint = start * 0.42 + end * 0.58
-                ax.text(*midpoint, f"{value:+.1f}\n{int(count)}/{int(row.n_measured_guides)} guides",
+                ax.text(*midpoint, edge_label,
                         fontsize=8, ha="center", va="center", zorder=4,
                         bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1))
         for node, position in positions.items():
@@ -2087,10 +2094,11 @@ def plot_activity_network_view(view, title, source=None, label_edges=False):
     fig.legend(handles=legend, loc="lower center", bbox_to_anchor=(0.5, 0.16), ncol=2, frameon=False)
     cax = fig.add_axes([0.34, 0.125, 0.32, 0.018])
     fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation="horizontal").set_label(
-        "VIPER activity after knockdown: decrease (blue) / increase (red)"
+        f"{metric_label} after knockdown: decrease (blue) / increase (red)"
     )
-    fig.text(0.5, 0.015, "Arrow: source knockdown → responding activity. Width: |effect|. Layout has no biological units.\n"
-             "Top pairs by maximum |effect| across 1d/4d; exploratory selection, not significance or direct regulation.",
+    note = selection_note or "Top pairs by maximum |effect| across 1d/4d; exploratory, not significance or direct regulation."
+    fig.text(0.5, 0.015, "Arrow: source knockdown → responding regulator. Width: |effect| within this measurement scale.\n"
+             + note,
              ha="center", fontsize=9)
     fig.subplots_adjust(left=0.03, right=0.97, bottom=0.25, top=0.85, wspace=0.08)
     return fig
@@ -2116,3 +2124,86 @@ def plot_perturbation_guide_heatmap(activity, metadata, source, response_genes,
     fig.colorbar(im, ax=ax, label="Control-referenced VIPER activity")
     fig.tight_layout()
     return fig
+
+
+def select_expression_activity_view(effect_tables, n_per_layer=10, source=None):
+    """Union of top expression and activity pairs, ranked separately for display."""
+    keys = ["source_target", "responding_regulator"]
+    selected_pairs = []
+    for metric in ("response_expression_log2fc", "activity_change_after_knockdown"):
+        candidates = []
+        for table in effect_tables.values():
+            subset = table if source is None else table.loc[table.source_target.eq(source)]
+            # Only copy the ranking columns, not the millions of full edge records.
+            ranked = subset[keys + [metric]].copy()
+            ranked = ranked.loc[np.isfinite(ranked[metric])]
+            ranked["magnitude"] = ranked[metric].abs()
+            candidates.append(ranked.nlargest(n_per_layer, "magnitude"))
+        ranks = pd.concat(candidates).groupby(keys, as_index=False)["magnitude"].max()
+        selected_pairs.append(ranks.sort_values(
+            ["magnitude", *keys], ascending=[False, True, True]
+        ).head(n_per_layer)[keys])
+    pairs = pd.concat(selected_pairs).drop_duplicates()
+    if pairs.empty:
+        raise ValueError("No finite expression or activity effects for this display.")
+    parts = []
+    for timepoint, table in effect_tables.items():
+        part = pairs.merge(table.drop(columns="timepoint", errors="ignore"), on=keys, how="left")
+        part.insert(0, "timepoint", timepoint)
+        parts.append(part)
+    return pd.concat(parts, ignore_index=True)
+
+
+def plot_expression_activity_comparison(effect_tables, source=None):
+    """Compare paired effects and exact sign agreement without a significance cutoff."""
+    timepoints = list(effect_tables)
+    panels, summaries = {}, []
+    xcol, ycol = "response_expression_log2fc", "activity_change_after_knockdown"
+    for timepoint, table in effect_tables.items():
+        subset = table if source is None else table.loc[table.source_target.eq(source)]
+        paired = subset[[xcol, ycol]].copy()
+        finite = np.isfinite(paired).all(axis=1)
+        paired = paired.loc[finite]
+        nonzero = paired[xcol].ne(0) & paired[ycol].ne(0)
+        same = np.sign(paired[xcol]) == np.sign(paired[ycol])
+        summaries.append({
+            "timepoint": timepoint, "candidate_pairs": len(subset),
+            "paired_finite": len(paired), "missing_or_nonfinite": int((~finite).sum()),
+            "same_sign": int((same & nonzero).sum()),
+            "opposite_sign": int((~same & nonzero).sum()),
+            "zero_in_either": int((~nonzero).sum()),
+            "same_sign_fraction_nonzero": float(same.loc[nonzero].mean()),
+        })
+        panels[timepoint] = paired
+    if not any(len(panel) for panel in panels.values()):
+        raise ValueError("No paired finite expression/activity values.")
+    # Each variable has its own units; its axis limits are shared across timepoints.
+    xlim = max([float(p[xcol].abs().max()) for p in panels.values() if len(p)] + [1e-9]) * 1.05
+    ylim = max([float(p[ycol].abs().max()) for p in panels.values() if len(p)] + [1e-9]) * 1.05
+    fig, axes = plt.subplots(1, len(timepoints), figsize=(7 * len(timepoints), 6), squeeze=False)
+    collections = []
+    for ax, timepoint, summary in zip(axes[0], timepoints, summaries):
+        panel = panels[timepoint]
+        if len(panel):
+            # Plot every finite pair as density, with no sampling or new edge filter.
+            collection = ax.hexbin(panel[xcol], panel[ycol], gridsize=45, mincnt=1,
+                                   extent=(-xlim, xlim, -ylim, ylim), cmap="viridis")
+            collections.append(collection)
+        ax.axhline(0, color="#64748b", lw=0.8)
+        ax.axvline(0, color="#64748b", lw=0.8)
+        ax.set(xlim=(-xlim, xlim), ylim=(-ylim, ylim),
+               xticks=np.linspace(-xlim, xlim, 5), yticks=np.linspace(-ylim, ylim, 5),
+               xlabel="Responding-gene expression (log2FC vs control)",
+               ylabel="Responding-protein VIPER activity vs control",
+               title=f"{timepoint}: {len(panel):,} pairs | same sign {summary['same_sign_fraction_nonzero']:.1%}")
+    maximum = max(float(c.get_array().max()) for c in collections)
+    for collection in collections:
+        collection.set_norm(mpl.colors.LogNorm(vmin=1, vmax=max(maximum, 2)))
+    colorbar_ax = fig.add_axes([0.92, 0.20, 0.015, 0.64])
+    fig.colorbar(collections[0], cax=colorbar_ax, label="Pairs per hexagon (log scale)")
+    fig.suptitle(f"Expression–activity response comparison | {source or 'all perturbations'}")
+    fig.text(0.5, 0.015, "Sign agreement is descriptive; exact zeros excluded from percentage. Small effects may have unstable signs.\n"
+             "No significance calls or direct-regulation claims; expression and VIPER are derived from the same transcriptome.",
+             ha="center", fontsize=9)
+    fig.subplots_adjust(left=0.08, right=0.87, bottom=0.19, top=0.86, wspace=0.30)
+    return fig, pd.DataFrame(summaries)
