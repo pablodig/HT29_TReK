@@ -68,6 +68,16 @@ networks on an identical displayed pair set, selected from both layers, and repo
 all-pair sign concordance with matched 1d/4d density plots. Each layer retains its
 own measurement units and scale.
 
+Section 9 exports guide-level expression/activity inputs for four Bonsai trees
+(1d/4d separately), prints commands for `scripts/run_bonsai.py`, and reads completed
+trees for matched-neighborhood plots, guide-recovery diagnostics, and selected-branch
+program summaries. Run sections 1–4 and 9 to use Bonsai without constructing the
+large edge tables. Set `EXPORT_BONSAI_INPUTS=True` once, run the printed commands
+in the dedicated server environment described in section 9.2, then rerun 9.3 onward.
+Inputs/intermediates stay under the selected data root. This first pass assumes
+small measurement error, preserves feature weighting, and is explicitly exploratory;
+it neither estimates calibrated MR programs nor establishes causal tree branches.
+
 ## Core Parameters And Conventions
 
 - Preserve the distinction between `1d`/24h and `4d`/96h.

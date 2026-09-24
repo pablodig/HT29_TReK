@@ -2207,3 +2207,190 @@ def plot_expression_activity_comparison(effect_tables, source=None):
              ha="center", fontsize=9)
     fig.subplots_adjust(left=0.08, right=0.87, bottom=0.19, top=0.86, wspace=0.30)
     return fig, pd.DataFrame(summaries)
+
+
+def audit_bonsai_inputs(expression, activity, metadata, timepoints=("1d", "4d")):
+    """Audit paired guide matrices without dropping, imputing, or scaling features."""
+    if not expression.index.equals(activity.index) or not expression.index.equals(metadata.index):
+        raise ValueError("Expression, activity, and metadata rows must match exactly.")
+    if not expression.columns.equals(activity.columns):
+        raise ValueError("Expression and activity feature order must match exactly.")
+    if not metadata.index.is_unique or not expression.columns.is_unique:
+        raise ValueError("Guide-signature and feature identifiers must be unique.")
+    keys = ["timepoint", "legacy_assigned_feature_name", "legacy_silenced_gene"]
+    if metadata[keys].isna().any().any() or metadata.duplicated(keys[:2]).any():
+        raise ValueError("Expected one complete record per guide and timepoint.")
+    records = []
+    for timepoint in timepoints:
+        rows = metadata.timepoint.astype(str).eq(timepoint)
+        for layer, frame in (("expression", expression), ("activity", activity)):
+            values = frame.loc[rows].to_numpy(dtype=float)
+            finite = np.isfinite(values).all(axis=0)
+            constant = np.ptp(values, axis=0) == 0 if len(values) else np.ones(values.shape[1], dtype=bool)
+            records.append({"timepoint": timepoint, "layer": layer, "n_guides": len(values),
+                            "n_features": values.shape[1], "nonfinite_features": int((~finite).sum()),
+                            "constant_features": int(constant.sum()),
+                            "constant_examples": frame.columns[constant].to_list()[:10],
+                            "nonfinite_examples": frame.columns[~finite].to_list()[:10],
+                            "ready": len(values) >= 3 and finite.all() and not constant.any()})
+    return pd.DataFrame(records)
+
+
+def export_bonsai_inputs(expression, activity, metadata, output_dir, source_dataset,
+                         signature_path, activity_path, timepoints=("1d", "4d")):
+    """Write four paired feature-by-guide inputs and reversible leaf annotations."""
+    import json
+    from pathlib import Path
+
+    audit = audit_bonsai_inputs(expression, activity, metadata, timepoints)
+    if not audit.ready.all():
+        raise ValueError("Bonsai input audit failed; resolve missing/constant features explicitly.\n" + audit.to_string(index=False))
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=False)
+    records = []
+    for timepoint in timepoints:
+        rows = metadata.timepoint.astype(str).eq(timepoint)
+        annotations = metadata.loc[rows].copy()
+        # Opaque Newick-safe IDs preserve the original signature and guide IDs in annotations.
+        annotations.insert(0, "original_signature_id", annotations.index.astype(str))
+        leaf_ids = [f"leaf_{i:06d}" for i in range(len(annotations))]
+        annotations.insert(0, "cellID", leaf_ids)
+        for layer, frame in (("expression", expression), ("activity", activity)):
+            folder = output_dir / f"{timepoint}_{layer}"
+            folder.mkdir()
+            values = frame.loc[rows]
+            values.T.to_csv(folder / "features.txt", sep="\t", index=False, header=False, float_format="%.17g")
+            (folder / "cellID.txt").write_text("\n".join(leaf_ids) + "\n")
+            (folder / "geneID.txt").write_text("\n".join(values.columns.astype(str)) + "\n")
+            annotation_dir = folder / "annotations"
+            annotation_dir.mkdir()
+            annotations.to_csv(annotation_dir / "guides.tsv", sep="\t", index=False)
+            manifest = {"dataset_label": f"{source_dataset}_{timepoint}_{layer}",
+                        "source_dataset": source_dataset, "timepoint": timepoint, "layer": layer,
+                        "signature_path": str(signature_path), "activity_path": str(activity_path),
+                        "n_guides": len(values), "n_features": values.shape[1],
+                        "uncertainty_mode": "exploratory_small_error", "standard_deviations_supplied": False,
+                        "feature_scaling": "none; Bonsai applies only a common scalar with rescale_by_var=False",
+                        "zscore_cutoff": -1, "rescale_by_var": False}
+            (folder / "input_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+            records.append({"timepoint": timepoint, "layer": layer, "input_dir": folder})
+    return pd.DataFrame(records)
+
+
+def read_bonsai_tree(input_dir):
+    """Read and validate one completed Bonsai tree against its exported guide/feature IDs."""
+    import json
+    from pathlib import Path
+
+    folder = Path(input_dir)
+    finals = list((folder / "results").glob("final_bonsai*/edgeInfo.txt"))
+    if len(finals) != 1:
+        raise ValueError(f"Expected one completed Bonsai tree in {folder}; found {len(finals)}.")
+    result_dir = finals[0].parent
+    edges = pd.read_csv(finals[0], sep="\t", header=None, names=["left", "right", "length"])
+    vertices = pd.read_csv(result_dir / "vertInfo.txt", sep="\t", dtype={"vertName": str})
+    annotations = pd.read_csv(folder / "annotations/guides.tsv", sep="\t", dtype={"cellID": str})
+    exported_genes = (folder / "geneID.txt").read_text().splitlines()
+    result_metadata = json.loads((result_dir / "metadata.json").read_text())
+    if result_metadata["geneIds"] != exported_genes:
+        raise ValueError("Bonsai changed the feature universe; resolve before comparing trees.")
+    if not np.isfinite(edges.length).all() or edges.length.lt(0).any():
+        raise ValueError("Tree contains invalid branch lengths.")
+    graph = nx.from_pandas_edgelist(edges, "left", "right", edge_attr="length")
+    if not nx.is_tree(graph):
+        raise ValueError("Bonsai result is not a connected tree.")
+    leaves = vertices.loc[vertices.vertName.isin(annotations.cellID)]
+    if set(leaves.vertName) != set(annotations.cellID) or leaves.vertName.duplicated().any():
+        raise ValueError("Tree leaves do not match exported guide IDs.")
+    if any(graph.degree[node] != 1 for node in leaves.vertInd):
+        raise ValueError("A guide was mapped to an internal node.")
+    annotations = annotations.merge(leaves[["vertInd", "vertName"]], left_on="cellID", right_on="vertName", validate="one_to_one")
+    return graph, annotations, result_dir
+
+
+def bonsai_guide_diagnostics(graph, annotations, frame, k=10):
+    """Compare in-sample guide neighborhoods with Euclidean and linkage baselines."""
+    from scipy.cluster.hierarchy import linkage, cophenet
+    from scipy.spatial.distance import pdist, squareform
+
+    values = frame.loc[annotations.original_signature_id].to_numpy(dtype=float)
+    condensed = pdist(values)
+    distances = squareform(condensed)
+    # Average linkage is a transparent baseline on the same unchanged coordinates.
+    baseline = squareform(cophenet(linkage(condensed, method="average")))
+    nodes = annotations.vertInd.to_list()
+    tree_distances = np.empty_like(distances)
+    for i, node in enumerate(nodes):
+        lengths = nx.single_source_dijkstra_path_length(graph, node, weight="length")
+        tree_distances[i] = [lengths[other] for other in nodes]
+    targets = annotations.legacy_silenced_gene.to_numpy()
+    k = min(k, len(targets) - 1)
+    records = []
+    # Use target sizes to report the random-neighbor expectation; exclude singleton targets from summaries.
+    available = np.array([(targets == target).sum() - 1 for target in targets])
+    for label, matrix in (("Bonsai", tree_distances), ("Euclidean", distances), ("Average linkage", baseline)):
+        np.fill_diagonal(matrix, np.inf)
+        neighbors = np.argsort(matrix, axis=1, kind="stable")[:, :k]
+        fractions = (targets[neighbors] == targets[:, None]).mean(axis=1)
+        eligible = available > 0
+        records.append({"method": label, "k": k, "n_multi_guide_queries": int(eligible.sum()),
+                        "same_target_neighbor_fraction": float(fractions[eligible].mean()),
+                        "random_neighbor_expectation": float((available[eligible] / (len(targets) - 1)).mean())})
+        np.fill_diagonal(matrix, 0)
+    return pd.DataFrame(records), tree_distances
+
+
+def summarize_bonsai_branch(graph, annotations, frame, edge, n_features=15):
+    """Describe both sides of a user-selected undirected branch using observed scores."""
+    left, right = edge
+    if not graph.has_edge(left, right):
+        raise ValueError("Select a real (left, right) edge from edgeInfo.txt.")
+    split = graph.copy()
+    split.remove_edge(left, right)
+    left_nodes = nx.node_connected_component(split, left)
+    membership = annotations.vertInd.isin(left_nodes)
+    if membership.all() or not membership.any():
+        raise ValueError("Both sides must contain measured guide leaves.")
+    values = frame.loc[annotations.original_signature_id]
+    # These are descriptive program differences, not independent marker tests or driver calls.
+    a, b = values.iloc[np.flatnonzero(membership)], values.iloc[np.flatnonzero(~membership)]
+    table = pd.DataFrame({"side_A_median": a.median(), "side_B_median": b.median()})
+    table["A_minus_B"] = table.side_A_median - table.side_B_median
+    table = table.loc[table.A_minus_B.abs().sort_values(ascending=False).index].head(n_features)
+    counts = pd.crosstab(annotations.legacy_silenced_gene, np.where(membership, "A", "B"))
+    return table, counts
+
+
+def plot_bonsai_neighborhood(trees, selected_leaf_ids, title, focus_target):
+    """Compare unrooted subtree topology on matched guide leaves in both layers."""
+    leaf_ids = sorted(selected_leaf_ids)
+    angles = np.linspace(0, 2 * np.pi, len(leaf_ids), endpoint=False)
+    leaf_positions = {leaf: np.array([np.cos(a), np.sin(a)]) for leaf, a in zip(leaf_ids, angles)}
+    fig, axes = plt.subplots(1, len(trees), figsize=(8 * len(trees), 8), squeeze=False)
+    for ax, (layer, (graph, annotations)) in zip(axes[0], trees.items()):
+        selected = annotations.set_index("cellID").loc[leaf_ids]
+        nodes = selected.vertInd.to_list()
+        # Retain real internal vertices along connecting paths; no artificial regulatory edges.
+        retained = set(nodes)
+        for node in nodes[1:]:
+            retained.update(nx.shortest_path(graph, nodes[0], node))
+        subgraph = graph.subgraph(retained).copy()
+        fixed = {int(row.vertInd): leaf_positions[leaf] for leaf, row in selected.iterrows()}
+        positions = nx.spring_layout(subgraph, pos=fixed, fixed=nodes, seed=42, weight=None)
+        nx.draw_networkx_edges(subgraph, positions, ax=ax, edge_color="#94a3b8", width=1)
+        internal = list(retained.difference(nodes))
+        nx.draw_networkx_nodes(subgraph, positions, nodelist=internal, node_size=12, node_color="#64748b", ax=ax)
+        colors = ["#8b5cf6" if target == focus_target else "#cbd5e1" for target in selected.legacy_silenced_gene]
+        nx.draw_networkx_nodes(subgraph, positions, nodelist=nodes, node_size=90, node_color=colors, ax=ax)
+        for leaf, row in selected.iterrows():
+            point = leaf_positions[leaf] * 1.13
+            alignment = "left" if point[0] > 0.1 else "right" if point[0] < -0.1 else "center"
+            ax.text(*point, f"{row.legacy_silenced_gene}\n{row.legacy_assigned_feature_name}",
+                    ha=alignment, va="center", fontsize=7)
+        ax.set(title=f"{layer}: {len(nodes)} matched guides", xlim=(-1.65, 1.65), ylim=(-1.65, 1.65), aspect="equal")
+        ax.set_axis_off()
+    fig.suptitle(title)
+    fig.text(0.5, 0.04, f"Purple: {focus_target} guides. Gray: neighboring guides. Small dots: inferred internal nodes.\n"
+             "Unrooted response-tree topology; drawn edge lengths are not fitted distances or causal directions.", ha="center", fontsize=10)
+    fig.subplots_adjust(left=0.03, right=0.97, bottom=0.13, top=0.91)
+    return fig
