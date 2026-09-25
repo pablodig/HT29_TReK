@@ -24,9 +24,24 @@ dependencies:
   - jupyterlab
   - ipykernel
   - nbformat
+  # Feature counting and pinned Fishash runtime (install Fishash itself per README).
+  - umi_tools=1.1.6
+  - r-base=4.5
+  - r-remotes
+  - r-jsonlite
+  - r-matrix
+  - r-dplyr
+  - r-extradistr
+  - r-ggplot2
+  - r-nnet
+  - r-patchwork
+  - r-rlang
+  - bioconductor-s4vectors
+  - bioconductor-singlecellexperiment
+  - bioconductor-summarizedexperiment
+  - bioconductor-sparsematrixstats
   - pip:
       - session-info
       - scrublet
       - torch
       - viper-in-python
-      - scrublet

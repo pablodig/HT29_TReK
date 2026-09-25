@@ -97,14 +97,19 @@ not proof of a custom feature layout. Standard 3' v2 and v3 commonly use 10- and
 Inspection reports R1/R2 lengths, R2 pattern offsets, known-guide reads and GEX
 barcode overlap without choosing a UMI length. It does not infer chemistry.
 
-On the HPC, use an isolated Python >=3.10 environment:
+On the HPC, update the existing `ht29_trek` Conda environment. The root
+`environment.yml` includes UMI-tools 1.1.6, R 4.5 and Fishash's R/Bioconductor
+dependencies. No separate venv or R module is required. Updating may also resolve
+new versions of existing unpinned packages; do not use `--prune` for this update.
 
 ```bash
 cd /groups/ac2248_gp/pd2853/projects/HT29_TReK
-python3 -m venv /groups/ac2248_gp/pd2853/data/ht29-feature-env
-source /groups/ac2248_gp/pd2853/data/ht29-feature-env/bin/activate
-python -m pip install 'setuptools<81' wheel cython numpy
-python -m pip install --no-build-isolation -r preprocessing/config/feature_requirements.txt
+conda env update -n ht29_trek -f environment.yml
+conda activate ht29_trek
+export PYTHON="$CONDA_PREFIX/bin/python"
+export RSCRIPT="$CONDA_PREFIX/bin/Rscript"
+"$PYTHON" -c 'from umi_tools import UMIClusterer; print("UMI-tools OK")'
+"$RSCRIPT" -e 'print(getRversion())'
 python preprocessing/scripts/validate_feature_reference.py preprocessing/config/TREK_HT29_Feature_ref_xt.csv
 python preprocessing/scripts/count_feature_barcodes.py inspect --library AJ065FA
 ```
@@ -115,9 +120,8 @@ parameters and QC. It writes no matrices. Full counting validates record
 structure, read-ID synchronization and gzip integrity to EOF; sampled inspection
 does not prove whole-file integrity.
 
-UMI-tools 1.1.6 builds a compiled extension and needs a working C compiler.
-The explicit build dependencies avoid its legacy installer incompatibility
-with newer setuptools. Use the HPC's compiler module if installation requires it.
+Conda provides the compiled UMI-tools package; the pip requirements file remains
+available for independently managed Python environments.
 
 ### Submit a pilot, then the remaining libraries
 
@@ -220,14 +224,14 @@ now the counter default. Validate recovery for the remaining libraries too.
 
 #### Counting after diagnostic validation
 
-Activate the Python environment and an HPC R >=4.5.0 environment first. The local
+Activate the updated `ht29_trek` environment first. The local
 Mac has R 4.0.5, so full Fishash execution cannot be validated there. Install the
-pinned upstream Fishash commit once in the HPC R environment:
+pinned upstream Fishash commit once in the Conda R library. Conda's YAML does not
+run arbitrary R installation commands, so this one-time step is still required:
 
-```r
-install.packages(c("BiocManager", "remotes", "jsonlite"), repos = "https://cloud.r-project.org")
-BiocManager::install(c("S4Vectors", "SingleCellExperiment", "SummarizedExperiment", "sparseMatrixStats"), ask = FALSE, update = FALSE)
-remotes::install_github("jackkamm/fishash@9b6eabc11632bc250a5d88f76a6e428b57793386", upgrade = "never")
+```bash
+"$RSCRIPT" -e 'remotes::install_github("jackkamm/fishash@9b6eabc11632bc250a5d88f76a6e428b57793386", lib=file.path(Sys.getenv("CONDA_PREFIX"), "lib", "R", "library"), dependencies=FALSE, upgrade="never", build_vignettes=FALSE)'
+"$RSCRIPT" preprocessing/scripts/run_fishash.R --check
 ```
 
 The launcher checks R, dependencies and the installed Fishash commit before

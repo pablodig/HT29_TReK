@@ -137,8 +137,11 @@ python -m ipykernel install --user --name ht29_trek --display-name "Python (ht29
 Update an existing environment:
 
 ```bash
-conda env update -n ht29_trek -f environment.yml --prune
+conda env update -n ht29_trek -f environment.yml
 ```
+
+The environment includes UMI-tools, R 4.5 and Fishash dependencies. Install the
+pinned Fishash package after updating, following [preprocessing setup](preprocessing/README.md#counting-after-diagnostic-validation).
 
 Quick smoke test:
 
