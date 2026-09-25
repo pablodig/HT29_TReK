@@ -155,6 +155,38 @@ class FeatureCountsTest(unittest.TestCase):
             result = self.run_counter('inspect', '--salvage-invocation', str(invocation))
             self.assertNotEqual(result.returncode, 0)
 
+    def test_mro_trailing_commas_preserve_quoted_paths(self):
+        invocation = self.root / '_invocation'
+        invocation.write_text('''@include "rna/sc_rna_counter_cs.mro"
+call SC_RNA_COUNTER_CS(
+    sample_id = "HT29_4d_AJ065G",
+    sample_def = [
+        {
+            "fastq_id": null,
+            "fastq_mode": "ILMN_BCL2FASTQ",
+            "gem_group": null,
+            "lanes": null,
+            "library_type": "Gene Expression",
+            "read_path": "/fastqs/,]/AJ065G_salvaged_L002_L003_L004",
+            "sample_indices": ["any",],
+            "sample_names": ["AJ065G"],
+            "subsample_rate": null,
+        },
+    ],
+    no_bam = true,
+)
+''')
+        row = counts.read_manifest(self.manifest)[0]
+        result = counts.read_salvage_invocation(invocation, row)
+        self.assertEqual(result['sample_id'], 'HT29_4d_AJ065G')
+        self.assertEqual(result['read_path'], '/fastqs/,]/AJ065G_salvaged_L002_L003_L004')
+        import hashlib
+        self.assertEqual(result['sha256'], hashlib.sha256(invocation.read_bytes()).hexdigest())
+        # Invalid literals must still fail rather than being evaluated as code.
+        invocation.write_text(invocation.read_text().replace('"fastq_id": null,', 'fastq_id: null,'))
+        with self.assertRaises(json.JSONDecodeError):
+            counts.read_salvage_invocation(invocation, row)
+
 
     def test_complete_user_inventory(self):
         indices = {'1d': [2, 5, 1, 7, 16, 3, 4, 6], '4d': [5, 7, 6, 2, 1, 4, 3, 8]}

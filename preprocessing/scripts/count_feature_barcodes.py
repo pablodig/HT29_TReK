@@ -121,9 +121,13 @@ def read_reference(path):
 
 
 def read_salvage_invocation(path, row):
-    """Read JSON-valued fields from a Cell Ranger MRO invocation, never execute it."""
+    """Read MRO literal fields with trailing commas, never execute the invocation."""
     contents = path.read_bytes()
     text = contents.decode()
+    # MRO permits trailing commas in arrays/objects. Protect quoted strings so
+    # comma/bracket characters inside paths or escaped strings remain unchanged.
+    text = re.sub(r'("(?:\\.|[^"\\])*")|,\s*(?=[}\]])',
+                  lambda match: match[1] if match[1] is not None else '', text)
     fields = {}
     for field in ('sample_id', 'sample_def'):
         match = re.search(rf'^\s*{field}\s*=\s*', text, re.MULTILINE)
