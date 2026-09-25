@@ -120,7 +120,30 @@ def read_reference(path):
     return rows, regex
 
 
-def cell_map(data_root, row, barcode_length):
+def read_salvage_invocation(path, row):
+    """Read JSON-valued fields from a Cell Ranger MRO invocation, never execute it."""
+    contents = path.read_bytes()
+    text = contents.decode()
+    fields = {}
+    for field in ('sample_id', 'sample_def'):
+        match = re.search(rf'^\s*{field}\s*=\s*', text, re.MULTILINE)
+        if not match:
+            raise ValueError(f'Missing {field} in {path}')
+        fields[field] = json.JSONDecoder().raw_decode(text[match.end():])[0]
+    definitions = fields['sample_def']
+    if not isinstance(definitions, list) or len(definitions) != 1:
+        raise ValueError('Expected one salvaged GEX library in invocation')
+    definition = definitions[0]
+    if (definition.get('library_type') != 'Gene Expression'
+            or definition.get('sample_names') != [row['gex_sample']]
+            or Path(definition.get('read_path', '')).name != row['gex_provenance']
+            or row['gex_provenance'] != 'AJ065G_salvaged_L002_L003_L004'):
+        raise ValueError('Invocation does not identify the expected salvaged AJ065G FASTQs')
+    return {'path': str(path.resolve()), 'sha256': hashlib.sha256(contents).hexdigest(),
+            'sample_id': fields['sample_id'], 'read_path': definition['read_path']}
+
+
+def cell_map(data_root, row, barcode_length, salvage_evidence=None):
     """Use the actual aggregate order, including salvaged G, never legacy order."""
     outs = data_root / f"HT29_{row['timepoint']}" / 'outs'
     groups = read_aggregation_csv(outs / 'aggregation.csv')
@@ -133,8 +156,10 @@ def cell_map(data_root, row, barcode_length):
         with (outs / 'aggregation.csv').open() as handle:
             entries = list(csv.DictReader(handle))
         entry = next(r for r in entries if r.get('sample_id', r.get('library_id')) == sample)
-        if not any('salvaged' in value for value in entry.values() if value):
-            raise ValueError('AJ065G aggregate entry or molecule path must identify the salvaged run')
+        if salvage_evidence is not None and salvage_evidence['sample_id'] != sample:
+            raise ValueError('Salvage invocation sample_id differs from the aggregate entry')
+        if not any('salvaged' in value for value in entry.values() if value) and salvage_evidence is None:
+            raise ValueError('AJ065G provenance requires a salvaged aggregate path or --salvage-invocation')
     matrix = resolve_matrix_dir(outs)
     barcodes = matrix / 'barcodes.tsv.gz'
     opener = gzip.open
@@ -226,7 +251,10 @@ def write_counts(db, output, mapping, reference, method):
 
 def run_library(args, row):
     pairs = fastq_pairs(args.fastq_root, row)
-    mapping, sample, gem = cell_map(args.data_root, row, args.barcode_length)
+    evidence = None
+    if row['gex_sample'] == 'AJ065G' and args.salvage_invocation:
+        evidence = read_salvage_invocation(args.salvage_invocation, row)
+    mapping, sample, gem = cell_map(args.data_root, row, args.barcode_length, evidence)
     read_mapping = mapping
     translation_hash = None
     if args.barcode_mode == 'nxt-to-tru':
@@ -236,6 +264,7 @@ def run_library(args, row):
     metrics = Counter()
     report = {'mode': args.mode, **row, 'aggregate_sample_id': sample, 'matrix_gem_group': gem,
               'data_root': str(args.data_root), 'gex_cells': len(mapping),
+              'salvage_invocation': evidence,
               'translation_sha256': translation_hash,
               'recognized_feature_barcodes': len(read_mapping),
               'feature_ref_sha256': hashlib.sha256(args.feature_ref.read_bytes()).hexdigest(),
@@ -279,6 +308,8 @@ def main():
     parser.add_argument('--library', help='Feature sample, e.g. AJ065FA; required for count')
     parser.add_argument('--barcode-mode', choices=['nxt-to-tru', 'identity'], default='nxt-to-tru')
     parser.add_argument('--translation-table', type=Path, default=TRANSLATION_TABLE)
+    parser.add_argument('--salvage-invocation', type=Path,
+                        help='Archived AJ065G Cell Ranger _invocation proving salvaged FASTQ input')
     parser.add_argument('--barcode-start', type=int, default=0, help='Zero-based R1 barcode start')
     parser.add_argument('--barcode-length', type=int, default=16)
     parser.add_argument('--umi-start', type=int, default=16, help='Zero-based R1 UMI start')

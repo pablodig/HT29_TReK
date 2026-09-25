@@ -135,6 +135,26 @@ class FeatureCountsTest(unittest.TestCase):
             handle.write('@different/2\nACGGGGTT\n+\nIIIIIIII\n')
         self.assertNotEqual(self.run_counter('inspect').returncode, 0)
 
+    def test_archived_salvage_invocation_with_original_aggregate_name(self):
+        self.lane(2, [('AAAAACGT', 'ACGGGGTT')])
+        (self.outs / 'aggregation.csv').write_text('sample_id,molecule_h5\nHT29_4d_AJ065H,h.h5\nHT29_4d_AJ065G,/old/HT29_4d_AJ065G/outs/molecule_info.h5\n')
+        invocation = self.root / '_invocation'
+        definition = [{'library_type': 'Gene Expression', 'sample_names': ['AJ065G'],
+                       'read_path': '/fastqs/AJ065G_salvaged_L002_L003_L004'}]
+        invocation.write_text('call SC_RNA_COUNTER_CS(\n sample_id = "HT29_4d_AJ065G",\n sample_def = '
+                              + json.dumps(definition) + ',\n)')
+        result = self.run_counter('inspect', '--salvage-invocation', str(invocation))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report['matrix_gem_group'], '2')
+        self.assertEqual(len(report['salvage_invocation']['sha256']), 64)
+        original = invocation.read_text()
+        for invalid in (original.replace('salvaged_L002_L003_L004', 'original'),
+                        original.replace('sample_id = "HT29_4d_AJ065G"', 'sample_id = "HT29_4d_AJ065H"')):
+            invocation.write_text(invalid)
+            result = self.run_counter('inspect', '--salvage-invocation', str(invocation))
+            self.assertNotEqual(result.returncode, 0)
+
 
     def test_complete_user_inventory(self):
         indices = {'1d': [2, 5, 1, 7, 16, 3, 4, 6], '4d': [5, 7, 6, 2, 1, 4, 3, 8]}

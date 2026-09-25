@@ -38,8 +38,27 @@ aggregate `filtered_feature_bc_matrix/barcodes.tsv[.gz]`, including the Cell
 Ranger 9 `outs/count/` layout. It uses the actual aggregate GEM mapping, not
 legacy or alphabetical suffix assumptions. Aggregate `sample_id`/`library_id`
 must contain the GEX token (e.g. AJ065G), and G's entry or molecule path must
-explicitly contain `salvaged`. If naming differs, inspect the metadata and adapt the mapping
-explicitly; the script fails rather than guessing or falling back to old data.
+explicitly contain `salvaged`, or supply `SALVAGE_INVOCATION` pointing to the
+original Cell Ranger `_invocation`. The invocation must identify the same
+aggregate sample and the expected salvaged GEX FASTQ directory. Its path, SHA256
+and read path are recorded in count provenance; it is parsed, never executed.
+This supports archived runs that retained their original sample names.
+
+For the verified archived AJ065G run, retry only failed counting index 14:
+
+```bash
+conda activate ht29_trek
+export UMI_LENGTH=12
+export SALVAGE_INVOCATION=/ifs/archive/c2b2/ac_lab/pd2853/HT29_TReK_cellranger_runs_tmp/HT29_4d_AJ065G/_invocation
+FEATURE_STAGE=count FEATURE_ARRAY=14 bash preprocessing/scripts/submit_feature_preprocessing.sh
+```
+
+After that job completes successfully, run the remaining Fishash libraries
+without recounting (index 8 is the completed pilot):
+
+```bash
+FEATURE_STAGE=fishash FEATURE_ARRAY=0-7,9-15 bash preprocessing/scripts/submit_feature_preprocessing.sh
+```
 
 All available AJ065FG feature lanes are checked independently. Corruption of
 the original GEX lane does not imply corruption of the paired feature lane.
