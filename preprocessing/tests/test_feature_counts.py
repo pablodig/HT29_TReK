@@ -48,6 +48,7 @@ class FeatureCountsTest(unittest.TestCase):
                                '--manifest', str(self.manifest), '--data-root', str(self.data),
                                '--fastq-root', str(self.fastqs.parent), '--feature-ref', str(self.reference),
                                '--library', 'AJ065FG', '--barcode-length', '4', '--umi-start', '4',
+                               '--barcode-mode', 'identity',
                                *extra], text=True, capture_output=True)
 
     def test_inspection_without_umi_and_actual_gem_order(self):
@@ -81,6 +82,29 @@ class FeatureCountsTest(unittest.TestCase):
         self.lane(1, [('AAAAACGT', 'ACGGGGTT')])
         next(self.fastqs.rglob('*R2*')).unlink()
         self.assertNotEqual(self.run_counter('inspect').returncode, 0)
+
+    def test_translation_before_dedup_and_no_identity_fallback(self):
+        table = self.root / 'translation.txt'
+        table.write_text('TTTT AAAA\nTTTC AAAA\nGGGA CCCC\n')
+        self.lane(2, [('TTTTACGT', 'ACGGGGTT'), ('AAAAACGT', 'ACGGGGTT')])
+        self.lane(3, [('TTTCACGT', 'ACGGGGTT')])
+        result = self.run_counter('count', '--umi-length', '4', '--barcode-mode', 'nxt-to-tru',
+                                  '--translation-table', str(table))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report['guide_umis'], 1)
+        self.assertEqual(report['metrics']['gex_cell_and_guide_reads'], 2)
+        self.assertEqual(len(report['translation_sha256']), 64)
+        output = self.data / 'guide_assignment/feature_counts_v2_nxt_tru/4d/AJ065FG'
+        with gzip.open(output / 'barcodes.tsv.gz', 'rt') as handle:
+            self.assertEqual(handle.read(), 'AAAA-2\nCCCC-2\n')
+
+    def test_translation_conflicts_and_invalid_rows(self):
+        table = self.root / 'translation.txt'
+        for content in ('TTTT AAAA\nTTTT CCCC\n', 'TTTT\n', 'NNNN AAAA\n'):
+            table.write_text(content)
+            with self.assertRaises(ValueError):
+                counts.translated_cell_map(table, {'AAAA': 'AAAA-2', 'CCCC': 'CCCC-2'}, 4)
 
     def test_duplicate_basename_rejected(self):
         self.lane(1, [('AAAAACGT', 'ACGGGGTT')])
@@ -139,6 +163,7 @@ class FeatureCountsTest(unittest.TestCase):
                        'DATA_ROOT': str(self.data), 'FEATURE_FASTQ_ROOT': str(self.fastqs.parent),
                        'FEATURE_MANIFEST': str(self.manifest), 'SLURM_ARRAY_TASK_ID': '0',
                        'BARCODE_LENGTH': '4', 'UMI_START': '4', 'UMI_LENGTH': '4',
+                       'BARCODE_MODE': 'identity',
                        'FEATURE_OUTPUT_ROOT': str(self.root / 'wrapper-output'),
                        'PYTHON': sys.executable}
         result = subprocess.run(['bash', str(counts.PROJECT_ROOT / 'preprocessing/scripts/run_feature_counts.slurm')],

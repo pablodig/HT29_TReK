@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Inspect or count guide FASTQs against cells in an existing GEX aggregate.
 
-Draft exact-match extraction: no barcode/guide mismatch correction. UMI-tools
+Exact-match extraction with optional NXT-to-TRU translation, not mismatch correction. UMI-tools
 provides directional UMI deduplication within each library, cell and guide.
 """
 
@@ -26,6 +26,30 @@ from map_legacy_bc_assignments import read_aggregation_csv, resolve_matrix_dir
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = Path('/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged')
 FEATURE_ROOT = Path('/groups/ac2248_gp/pd2853/data/HT29_TReK_features_fastq')
+TRANSLATION_TABLE = Path('/apps/ohpc/pub/apps/cellranger/9.0.0/lib/python/cellranger/barcodes/translation/3M-february-2018_NXT.txt.gz')
+
+
+def translated_cell_map(path, cells, length):
+    """Retain only NXT barcodes whose column-2 TRU identity is a paired GEX cell."""
+    mapping = {}
+    opener = gzip.open if path.suffix == '.gz' else open
+    with opener(path, 'rt') as handle:
+        for line_number, line in enumerate(handle, 1):
+            fields = line.split()
+            if len(fields) != 2 or any(len(s) != length or set(s) - set('ACGT') for s in fields):
+                raise ValueError(f'Invalid translation row {line_number} in {path}')
+            source, target = fields
+            if target in cells:
+                if source in mapping and mapping[source] != cells[target]:
+                    raise ValueError(f'Conflicting translation for {source}')
+                mapping[source] = cells[target]
+    if not mapping:
+        raise ValueError('Translation table has no targets in the paired GEX cells')
+    digest = hashlib.sha256()
+    with path.open('rb') as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b''):
+            digest.update(block)
+    return mapping, digest.hexdigest()
 
 
 def read_manifest(path):
@@ -136,6 +160,7 @@ def extract(r1, r2, mapping, guides, pattern, args, metrics):
     metrics['known_guide_reads'] += guide in guides
     barcode = r1[args.barcode_start:args.barcode_start + args.barcode_length]
     metrics['gex_cell_barcode_reads'] += barcode in mapping
+    metrics['gex_cell_and_guide_reads'] += barcode in mapping and guide in guides
     if guide not in guides or barcode not in mapping:
         return None
     if args.umi_length is None:
@@ -145,7 +170,8 @@ def extract(r1, r2, mapping, guides, pattern, args, metrics):
         metrics['invalid_umi_reads'] += 1
         return None
     metrics['usable_reads'] += 1
-    return barcode, guides[guide], umi
+    # Deduplicate canonical cell identities, including aliases across lanes.
+    return mapping[barcode].rsplit('-', 1)[0], guides[guide], umi
 
 
 def collect(db, pairs, mapping, guides, pattern, args, metrics):
@@ -201,11 +227,17 @@ def write_counts(db, output, mapping, reference, method):
 def run_library(args, row):
     pairs = fastq_pairs(args.fastq_root, row)
     mapping, sample, gem = cell_map(args.data_root, row, args.barcode_length)
+    read_mapping = mapping
+    translation_hash = None
+    if args.barcode_mode == 'nxt-to-tru':
+        read_mapping, translation_hash = translated_cell_map(args.translation_table, mapping, args.barcode_length)
     reference, pattern = read_reference(args.feature_ref)
     guides = {r['sequence']: i for i, r in enumerate(reference)}
     metrics = Counter()
     report = {'mode': args.mode, **row, 'aggregate_sample_id': sample, 'matrix_gem_group': gem,
               'data_root': str(args.data_root), 'gex_cells': len(mapping),
+              'translation_sha256': translation_hash,
+              'recognized_feature_barcodes': len(read_mapping),
               'feature_ref_sha256': hashlib.sha256(args.feature_ref.read_bytes()).hexdigest(),
               'manifest_sha256': hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
               'extractor_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -214,7 +246,7 @@ def run_library(args, row):
               'fastqs': [{'r1': str(a), 'r2': str(b), 'r1_bytes': a.stat().st_size,
                           'r2_bytes': b.stat().st_size} for a, b in pairs]}
     if args.mode == 'inspect':
-        collect(None, pairs, mapping, guides, pattern, args, metrics)
+        collect(None, pairs, read_mapping, guides, pattern, args, metrics)
     else:
         output = args.output_root / row['timepoint'] / row['feature_sample']
         if output.exists():
@@ -225,7 +257,7 @@ def run_library(args, row):
             work = Path(temporary)
             with sqlite3.connect(work / 'molecules.sqlite') as db:
                 db.execute('CREATE TABLE molecules (cell TEXT, guide INTEGER, umi TEXT, reads INTEGER, PRIMARY KEY(cell, guide, umi)) WITHOUT ROWID')
-                collect(db, pairs, mapping, guides, pattern, args, metrics)
+                collect(db, pairs, read_mapping, guides, pattern, args, metrics)
                 report.update(write_counts(db, work, mapping, reference, args.umi_method))
             (work / 'molecules.sqlite').unlink()
             report['umi_tools_version'] = version('umi-tools')
@@ -245,6 +277,8 @@ def main():
     parser.add_argument('--feature-ref', type=Path, default=PROJECT_ROOT / 'preprocessing/config/TREK_HT29_Feature_ref_xt.csv')
     parser.add_argument('--output-root', type=Path)
     parser.add_argument('--library', help='Feature sample, e.g. AJ065FA; required for count')
+    parser.add_argument('--barcode-mode', choices=['nxt-to-tru', 'identity'], default='nxt-to-tru')
+    parser.add_argument('--translation-table', type=Path, default=TRANSLATION_TABLE)
     parser.add_argument('--barcode-start', type=int, default=0, help='Zero-based R1 barcode start')
     parser.add_argument('--barcode-length', type=int, default=16)
     parser.add_argument('--umi-start', type=int, default=16, help='Zero-based R1 UMI start')
@@ -258,7 +292,8 @@ def main():
         parser.error('Invalid read coordinates or inspection limit')
     if args.umi_length and max(args.barcode_start, args.umi_start) < min(args.barcode_start + args.barcode_length, args.umi_start + args.umi_length):
         parser.error('Cell barcode and UMI coordinates overlap')
-    args.output_root = args.output_root or args.data_root / 'guide_assignment/feature_counts_v1'
+    version_dir = 'feature_counts_v2_nxt_tru' if args.barcode_mode == 'nxt-to-tru' else 'feature_counts_v1'
+    args.output_root = args.output_root or args.data_root / 'guide_assignment' / version_dir
     if args.mode == 'count':
         # Fail before streaming large FASTQs when the environment is incomplete.
         from umi_tools import UMIClusterer

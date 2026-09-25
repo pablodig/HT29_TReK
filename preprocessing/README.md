@@ -2,8 +2,9 @@
 
 ## New: feature counting against salvaged GEX cells
 
-The current draft generates **guide x cell UMI counts** for a later Fishash
-benchmark, without rerunning GEX alignment or replacing legacy guide calls.
+The feature workflow generates **guide x cell UMI counts**, translates NXT cell
+barcodes to TRU identities, and runs Fishash separately per library. It does not
+rerun GEX alignment or replace legacy guide calls.
 The historical GEX workflow is documented below and is not the entry point for
 this feature-counting workflow.
 
@@ -19,8 +20,9 @@ FEATURE_FASTQ_ROOT=/groups/ac2248_gp/pd2853/data/HT29_TReK_features_fastq
 ```
 
 Keep the existing dataset intact. New counts go in
-`DATA_ROOT/guide_assignment/feature_counts_v1/<timepoint>/<feature_sample>/`.
-Future Fishash calls should use a separate sibling directory. Changed counting
+`DATA_ROOT/guide_assignment/feature_counts_v2_nxt_tru/<timepoint>/<feature_sample>/`.
+Fishash calls use `DATA_ROOT/guide_assignment/fishash_v1/<timepoint>/<feature_sample>/`.
+The earlier `feature_counts_v1` unmodified-barcode baseline is not used by Fishash. Changed counting
 parameters require a new versioned output directory; existing outputs are never
 overwritten. Existing expression objects and legacy assignments remain the
 comparison baseline.
@@ -58,7 +60,7 @@ The differing `_S<number>` values do not affect sample pairing. Lane reads are
 pooled within each library before UMI deduplication. This layout is covered by a
 synthetic inventory test; file contents and integrity still require HPC checks.
 
-### Draft counting method
+### Counting method
 
 1. Discover paired compressed FASTQs recursively under `1d/` and `4d/`, using
    exact sample tokens. Expected naming:
@@ -68,7 +70,9 @@ synthetic inventory test; file contents and integrity still require HPC checks.
    UMI start 16, but **UMI length must be supplied after chemistry verification**.
 3. Match literal forward R2 flanks and guide sequences from the feature CSV
    (3,051 entries). Reject unknown guides and multiple pattern occurrences.
-4. Retain exact matches to existing GEX cell barcodes. Keep all those cells,
+4. Translate R1 cell barcodes using column 1 -> column 2 of the installed
+   `3M-february-2018_NXT.txt.gz` table, then retain exact paired GEX cell matches.
+   Unmapped barcodes are rejected, with no identity fallback. Keep all GEX cells,
    including columns with zero guide counts, and all guide rows/control IDs.
 5. Pool lanes before UMI-tools directional deduplication (distance 1), within
    each library/cell/guide. No guide-count threshold is applied. `unique` is an
@@ -121,7 +125,8 @@ with newer setuptools. Use the HPC's compiler module if installation requires it
 
 The first AJ065FA server inspection found 22.65% known-guide reads but only
 0.95% exact matches between R1 bases 1-16 and the paired GEX cell barcodes.
-This is unresolved; do not treat it as evidence of low guide capture alone.
+This was resolved by barcode translation (see below), not by changing read orientation.
+The following diagnostics remain available for troubleshooting other libraries.
 
 Run the read-only diagnostic (Python standard library only, no UMI length needed):
 
@@ -199,25 +204,46 @@ It checks resulting sequences against the TRU whitelist and existing GEX cells
 in both timepoints, retaining joint guide/cell counts and distinct matched cells.
 The table is streamed once and only mappings relevant to sampled barcodes are
 retained; the full whitelist is also streamed, avoiding millions of stored keys.
-There is no fuzzy correction, reverse-complement operation, UMI inference, or
-change to the production counter. Unmapped inputs stay unmatched rather than
+The diagnostic performs no fuzzy correction, reverse-complement operation, UMI inference,
+or file modification. Unmapped inputs stay unmatched rather than
 silently falling back to the raw sequence. Shared cell barcodes can match more
 than one library; inspect the intended-library enrichment across all lanes.
 
 `--translation-table` and `--gex-whitelist` override installation paths;
 `--json` includes all library comparisons and input file hashes. Compare mapping
 direction, TRU membership, and joint matches before selecting a counting method.
-If translation restores substantial guide-positive overlap with the intended
-library, validate the remaining feature read layout before adding translation
-to the production counter. The current counter still uses unmodified barcodes.
+AJ065FA recovered 2,299/2,415, 2,255/2,334 and 2,143/2,234 guide-positive
+pairs in the intended AJ065A GEX cells across L002-L004: 95.9% combined,
+versus zero joint matches without translation. This supports column 1 -> column 2,
+now the counter default. Validate recovery for the remaining libraries too.
+`--barcode-mode identity` is only for reproducing the old baseline, not Fishash input.
 
 #### Counting after diagnostic validation
 
-After chemistry confirmation, **export `UMI_LENGTH` with the verified integer**.
-It is intentionally not guessed in these commands. Activate the environment first.
+Activate the Python environment and an HPC R >=4.5.0 environment first. The local
+Mac has R 4.0.5, so full Fishash execution cannot be validated there. Install the
+pinned upstream Fishash commit once in the HPC R environment:
+
+```r
+install.packages(c("BiocManager", "remotes", "jsonlite"), repos = "https://cloud.r-project.org")
+BiocManager::install(c("S4Vectors", "SingleCellExperiment", "SummarizedExperiment", "sparseMatrixStats"), ask = FALSE, update = FALSE)
+remotes::install_github("jackkamm/fishash@9b6eabc11632bc250a5d88f76a6e428b57793386", upgrade = "never")
+```
+
+The launcher checks R, dependencies and the installed Fishash commit before
+submitting any jobs. `RSCRIPT` can select the HPC Rscript executable. Do not use
+the old GEX submission script for this workflow.
+
+The v3 GEX reports and translated barcode recovery support a standard v3 feature
+layout: R1 bases 1-16 cell barcode, 17-28 UMI. **12-base UMI length remains an
+explicit library-layout assumption**, not something established by 150-base read
+length or the translation test. Confirm with the library preparation record before
+treating pilot assignments as final. It is not silently selected by the code.
 
 ```bash
 # Row index 8 is AJ065FA in the checked-in manifest.
+export UMI_LENGTH=12
+Rscript preprocessing/scripts/run_fishash.R --check
 FEATURE_ARRAY=8 bash preprocessing/scripts/submit_feature_preprocessing.sh
 
 # After validating the pilot, submit the other 15 libraries.
@@ -228,8 +254,15 @@ Without `FEATURE_ARRAY`, all rows are submitted (currently `0-15`). Scheduler
 options may be passed as arguments, e.g. `--partition=<name>`. Export overrides
 only when needed: `DATA_ROOT`, `FEATURE_FASTQ_ROOT`, `FEATURE_OUTPUT_ROOT`,
 `FEATURE_MANIFEST`, `BARCODE_START`, `BARCODE_LENGTH`, `UMI_START`, `UMI_METHOD`,
-and `PYTHON`. No GEX or Fishash jobs are launched. Default new-job resources are
-one CPU, 16 GB and 24 hours; measure pilot runtime and disk use before scaling.
+`BARCODE_TRANSLATION_TABLE`, `FISHASH_OUTPUT_ROOT`, `RSCRIPT`, and `PYTHON`.
+The default submits a count array, then a Fishash array dependent on successful
+completion of the entire count array. No GEX jobs are launched. Both job types
+request one CPU, 16 GB and 24 hours; measure the pilot before scaling.
+Use `FEATURE_STAGE=count` for counts only or `FEATURE_STAGE=fishash` to call
+already completed counts without recounting. Failed outputs are not published;
+successful outputs are never overwritten. Select only unfinished indices on retry.
+If counting failed and canceled the dependent array, finish those counts with
+`FEATURE_STAGE=count`, then submit `FEATURE_STAGE=fishash` for the original indices.
 
 Each output contains `matrix.mtx.gz` (integer guide x cell counts),
 `features.tsv.gz` (ID/name/type), `barcodes.tsv.gz` (existing aggregate barcodes),
@@ -240,12 +273,28 @@ under the output parent and may require substantial disk; they are removed after
 successful counting. Only complete outputs are published.
 
 Review guide/pattern recovery, barcode overlap, zero-count cells and guide depth
-for every library. Then run Fishash separately per library and compare explicit
-unassigned/single/multiple calls to legacy assignments on matched cells.
-**Fishash calling and concordance are the next stage and are not implemented
-here.** Do not tune extraction toward a desired singlet percentage.
+for every library. Fishash uses raw guide UMI counts, with explicit upstream
+defaults: FDR 0.05, GS correction, minimum count 2, minimum fraction 0, up to
+10 refits and exclusion of empty rows/columns from multiple-testing correction.
+Zero-count GEX cells remain in the exported table as UNASSIGNED. Each library is
+fit independently; no background is pooled across libraries or timepoints.
+These are benchmark settings, not an established biological filtering rule.
+Do not tune extraction toward a desired singlet percentage.
+
+Each Fishash output has `assignments.tsv`, `status_counts.tsv`, and
+`fishash_result.rds`. The table preserves timepoint, library, aggregate cell barcode,
+guide IDs/names, total guide UMI depth and SINGLET/MULTIPLE_GUIDES/UNASSIGNED status.
+MULTIPLE_GUIDES means multiple detected guides, not proof of a physical doublet.
+The RDS preserves statistical assays, input hashes, count provenance, settings,
+feature metadata and package/session versions. Join cells using timepoint and
+aggregate barcode, never the barcode alone across timepoints.
+No legacy RDA or expression object is replaced. Legacy concordance and downstream
+adoption remain a subsequent analysis after pilot QC; no comparison is claimed yet.
 
 Local synthetic checks: `python -m unittest discover -s preprocessing/tests -v`.
+Export-only R check: `Rscript preprocessing/tests/test_fishash_export.R`.
+The export test does not execute Fishash's statistical model. Real-data execution
+and resource validation require the HPC pilot.
 
 ### Cleanup and method references
 
