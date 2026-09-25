@@ -154,6 +154,21 @@ candidate recovery supports investigating first-cycle read quality, not simply
 dropping that base. Resolving the layout does not by itself establish UMI length.
 No expression matrices, FASTQs, guide reference or counting parameters are modified.
 
+AJ065FA's follow-up diagnostic found 252 exact baseline AJ065A barcode matches
+but no known-guide pairs among them, despite 6,983 guide-positive pairs across
+three 10,000-pair samples. Ns were rare (0.03-0.06% of baseline barcodes).
+The next check ranks layouts specifically by joint guide/barcode matches,
+reports distinct cells supporting those matches, and prints two guide-positive
+R1/R2 examples per lane. Run the updated script across the entire 150-base read:
+
+```bash
+python preprocessing/scripts/diagnose_feature_barcodes.py --library AJ065FA --max-offset 134
+```
+
+Both forward and reverse-complement barcode windows are tested. The joint
+ranking uses known guides in forward R2; it does not change counting orientation
+or infer a new library pairing. `--examples 0` suppresses sequence examples.
+
 #### Counting after diagnostic validation
 
 After chemistry confirmation, **export `UMI_LENGTH` with the verified integer**.

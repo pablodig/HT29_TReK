@@ -78,12 +78,16 @@ def summarize_lane(r1_path, r2_path, index, libraries, pattern, guides, args):
     profiles = {read: [Counter() for _ in range(args.profile_bases)] for read in ('R1', 'R2')}
     hits, joint = Counter(), Counter()
     distinct = defaultdict(set)
+    joint_distinct = defaultdict(set)
+    examples = []
     rescue = defaultdict(Counter)
     lengths = {read: Counter() for read in profiles}
     for r1, r2 in paired_reads(r1_path, r2_path, args.reads_per_pair):
         metrics['read_pairs'] += 1
         matches = list(pattern.finditer(r2))
         known = len(matches) == 1 and matches[0][1] in guides
+        if known and len(examples) < args.examples:
+            examples.append({'guide_sequence': matches[0][1], 'r1': r1, 'r2': r2})
         barcode = r1[:args.barcode_length]
         metrics['baseline_barcode_contains_N'] += 'N' in barcode
         metrics['baseline_barcode_starts_N'] += barcode.startswith('N')
@@ -104,24 +108,32 @@ def summarize_lane(r1_path, r2_path, index, libraries, pattern, guides, args):
                         hits[key] += 1
                         joint[key] += known
                         distinct[key].add(candidate)
+                        if known:
+                            joint_distinct[key].add(candidate)
             for orientation, oriented in (('forward', sequence), ('reverse_complement', reverse_complement(sequence))):
                 found = list(pattern.finditer(oriented))
                 metrics[f'pattern_{read}_{orientation}'] += bool(found)
                 metrics[f'known_guide_{read}_{orientation}'] += len(found) == 1 and found[0][1] in guides
     rankings = []
-    for (read, orientation, offset, library), value in hits.most_common(args.top):
+    for (read, orientation, offset, library), value in hits.most_common():
         key = (read, orientation, offset, library)
         rankings.append({'read': read, 'orientation': orientation, 'offset_0based': offset,
                          'library': library, 'sample': libraries[library]['sample'],
                          'matched_reads': value, 'pct_all_pairs': round(100 * value / metrics['read_pairs'], 3),
                          'distinct_cell_barcodes': len(distinct[key]),
+                         'distinct_cells_with_known_guide': len(joint_distinct[key]),
                          'also_known_guide_R2_forward': joint[key]})
+    guide_rankings = sorted((r for r in rankings if r['also_known_guide_R2_forward']),
+                           key=lambda r: (r['also_known_guide_R2_forward'], r['distinct_cells_with_known_guide']),
+                           reverse=True)
     baseline = []
     for library, details in libraries.items():
         baseline.append({'library': library, **details, **rescue[library],
                          'also_known_guide_R2_forward': joint['R1', 'forward', 0, library]})
     return {'r1': str(r1_path), 'r2': str(r2_path), 'metrics': dict(metrics),
-            'read_lengths': lengths, 'top_exact_layouts': rankings,
+            'read_lengths': lengths, 'top_exact_layouts': rankings[:args.top],
+            'top_guide_positive_layouts': guide_rankings[:args.top],
+            'guide_positive_examples': examples,
             'baseline_R1_offset0_by_library': baseline,
             'base_counts_by_cycle_1based': {read: [{'cycle': i + 1, **c} for i, c in enumerate(values)]
                                            for read, values in profiles.items()}}
@@ -147,6 +159,7 @@ def print_summary(report):
             print(f"    {row['read']} {row['orientation']} {row['offset_0based']} {row['sample']} "
                   f"{row['matched_reads']} {row['distinct_cell_barcodes']} {row['also_known_guide_R2_forward']}")
         baseline = sorted(lane['baseline_R1_offset0_by_library'],
+                          # Exact and candidate matches remain diagnostic, not assignments.
                           key=lambda r: r.get('exact', 0) + r.get('unique_one_N_candidate', 0) + r.get('unique_one_substitution_candidate', 0),
                           reverse=True)
         selected = baseline[:5]
@@ -156,6 +169,12 @@ def print_summary(report):
             values = [row.get(k, 0) for k in ('exact', 'unique_one_N_candidate', 'unique_one_substitution_candidate',
                                             'ambiguous_candidates', 'unmatched', 'also_known_guide_R2_forward')]
             print(f"    {row['sample']} " + ' '.join(map(str, values)))
+        print('  Top GUIDE-POSITIVE layouts: read orientation offset sample joint_reads distinct_joint_cells')
+        for row in lane['top_guide_positive_layouts'][:5]:
+            print(f"    {row['read']} {row['orientation']} {row['offset_0based']} {row['sample']} "
+                  f"{row['also_known_guide_R2_forward']} {row['distinct_cells_with_known_guide']}")
+        for example in lane['guide_positive_examples']:
+            print(f"  Guide-positive pair ({example['guide_sequence']}):\n    R1 {example['r1']}\n    R2 {example['r2']}")
     print('\nCandidate recovery is not applied correction. No UMI length or chemistry is inferred.')
     print('Use --json for every library, full cycle profiles and provenance.')
 
@@ -172,9 +191,10 @@ def main():
     parser.add_argument('--max-offset', type=int, default=40)
     parser.add_argument('--profile-bases', type=int, default=60)
     parser.add_argument('--top', type=int, default=20)
+    parser.add_argument('--examples', type=int, default=2, help='Guide-positive paired sequences per lane/chunk; 0 disables')
     parser.add_argument('--json', action='store_true', help='Print the full machine-readable report instead of a compact summary')
     args = parser.parse_args()
-    if min(args.reads_per_pair, args.barcode_length, args.profile_bases, args.top) < 1 or args.max_offset < 0:
+    if min(args.reads_per_pair, args.barcode_length, args.profile_bases, args.top) < 1 or args.max_offset < 0 or args.examples < 0:
         parser.error('Invalid sample size or coordinate limits')
     rows = [r for r in read_manifest(args.manifest) if r['feature_sample'] == args.library]
     if len(rows) != 1:

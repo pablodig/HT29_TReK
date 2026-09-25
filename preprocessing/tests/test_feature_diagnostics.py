@@ -58,6 +58,9 @@ class DiagnosticTests(unittest.TestCase):
             lane = report['lanes'][0]
             self.assertEqual(lane['metrics']['read_pairs'], 3)
             self.assertEqual(lane['metrics']['known_guide_R2_forward'], 3)
+            self.assertEqual(len(lane['guide_positive_examples']), 2)
+            self.assertTrue(lane['top_guide_positive_layouts'])
+            self.assertTrue(all(r['also_known_guide_R2_forward'] > 0 for r in lane['top_guide_positive_layouts']))
             self.assertEqual(lane['metrics']['baseline_barcode_starts_N'], 2)
             self.assertEqual(lane['base_counts_by_cycle_1based']['R1'][0]['N'], 2)
             layouts = {(r['read'], r['orientation'], r['offset_0based'], r['library']): r
@@ -66,6 +69,7 @@ class DiagnosticTests(unittest.TestCase):
                 match = layouts['R1', orientation, 2, '4d:1']
                 self.assertEqual(match['matched_reads'], 1)
                 self.assertEqual(match['also_known_guide_R2_forward'], 1)
+                self.assertEqual(match['distinct_cells_with_known_guide'], 1)
             # Shared sequences count in both libraries, without forced assignment.
             self.assertEqual({r['exact'] for r in lane['baseline_R1_offset0_by_library']}, {1})
             self.assertFalse((root / 'data/guide_assignment').exists())
