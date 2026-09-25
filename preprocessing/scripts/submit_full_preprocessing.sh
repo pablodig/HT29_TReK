@@ -14,7 +14,7 @@ CELLRANGER_RUN_ROOT="${CELLRANGER_RUN_ROOT:-/groups/ac2248_gp/shares/HT29_TReK_c
 LEGACY_GEM_MAP="${LEGACY_GEM_MAP:-${PREPROCESSING_DIR}/config/legacy_gem_groups.tsv}"
 LOG_DIR="${LOG_DIR:-${PREPROCESSING_DIR}/logs}"
 CREATE_BAM="${CREATE_BAM:-false}"
-CLEAN_LOGS="${CLEAN_LOGS:-true}"
+CLEAN_LOGS="${CLEAN_LOGS:-false}"
 PARTITION="${PARTITION:-}"
 ACCOUNT="${ACCOUNT:-}"
 QOS="${QOS:-}"
@@ -67,8 +67,7 @@ check_for_incomplete_count_dirs() {
     if [[ "${#incomplete[@]}" -gt 0 ]]; then
         printf 'ERROR: existing incomplete Cell Ranger count directories were found:\n' >&2
         printf '  %s\n' "${incomplete[@]}" >&2
-        printf '\nMove/remove them before submitting, or run:\n' >&2
-        printf '  CELLRANGER_RUN_ROOT=%q bash preprocessing/scripts/cleanup_failed_cellranger_runs.sh --yes\n' "${CELLRANGER_RUN_ROOT}" >&2
+        printf '\nInspect these runs and their downstream dependencies before any manual cleanup.\n' >&2
         exit 1
     fi
 }

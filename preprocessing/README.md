@@ -1,5 +1,174 @@
 # HT29 TReK Raw Data Preprocessing
 
+## New: feature counting against salvaged GEX cells
+
+The current draft generates **guide x cell UMI counts** for a later Fishash
+benchmark, without rerunning GEX alignment or replacing legacy guide calls.
+The historical GEX workflow is documented below and is not the entry point for
+this feature-counting workflow.
+
+### Storage and sample identity
+
+Explicitly selected dataset: `HT29_TReK_AJ065G_salvaged`, because it contains
+the current expression cells, including the salvaged 4d G batch.
+
+```text
+PROJECT_ROOT=/groups/ac2248_gp/pd2853/projects/HT29_TReK
+DATA_ROOT=/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged
+FEATURE_FASTQ_ROOT=/groups/ac2248_gp/pd2853/data/HT29_TReK_features_fastq
+```
+
+Keep the existing dataset intact. New counts go in
+`DATA_ROOT/guide_assignment/feature_counts_v1/<timepoint>/<feature_sample>/`.
+Future Fishash calls should use a separate sibling directory. Changed counting
+parameters require a new versioned output directory; existing outputs are never
+overwritten. Existing expression objects and legacy assignments remain the
+comparison baseline.
+
+`config/feature_samples.tsv` describes **16 feature libraries**: FA-FH for
+AJ066 (1d) and AJ065 (4d). It is separate from the historical 15-library GEX
+`samples.tsv`. AJ065F pairs with AJ065FF; AJ065G pairs with AJ065FG and has GEX
+provenance `AJ065G_salvaged_L002_L003_L004`. These are two sequencing libraries
+from the same captured cells, not additional GEM groups.
+
+The counter reads each existing `HT29_<timepoint>/outs/aggregation.csv` and
+aggregate `filtered_feature_bc_matrix/barcodes.tsv[.gz]`, including the Cell
+Ranger 9 `outs/count/` layout. It uses the actual aggregate GEM mapping, not
+legacy or alphabetical suffix assumptions. Aggregate `sample_id`/`library_id`
+must contain the GEX token (e.g. AJ065G), and G's entry or molecule path must
+explicitly contain `salvaged`. If naming differs, inspect the metadata and adapt the mapping
+explicitly; the script fails rather than guessing or falling back to old data.
+
+All available AJ065FG feature lanes are checked independently. Corruption of
+the original GEX lane does not imply corruption of the paired feature lane.
+The scripts neither read the damaged GEX FASTQ nor recreate the salvage step.
+
+The supplied server inventory (2026-09-25) has this nested layout:
+
+```text
+HT29_TReK_features_fastq/
+  1d/AJ066FA/ ... 1d/AJ066FH/
+  4d/AJ065FA/ ... 4d/AJ065FH/
+```
+
+Each sample has lanes L002, L003 and L004, with R1, R2 and I1 files per lane:
+144 files total. The counter discovers **48 R1/R2 pairs (96 files)** and ignores
+the 48 I1 files, which are sample-index reads from already demultiplexed libraries.
+The differing `_S<number>` values do not affect sample pairing. Lane reads are
+pooled within each library before UMI deduplication. This layout is covered by a
+synthetic inventory test; file contents and integrity still require HPC checks.
+
+### Draft counting method
+
+1. Discover paired compressed FASTQs recursively under `1d/` and `4d/`, using
+   exact sample tokens. Expected naming:
+   `AJ065FA[_S<number>]_L<number>_R1_<chunk>.fastq.gz` and corresponding R2
+   (`.fq.gz` also accepted). Duplicate basenames or missing mates cause failure.
+2. Extract the cell barcode and UMI from R1. Defaults are barcode `[0,16)` and
+   UMI start 16, but **UMI length must be supplied after chemistry verification**.
+3. Match literal forward R2 flanks and guide sequences from the feature CSV
+   (3,051 entries). Reject unknown guides and multiple pattern occurrences.
+4. Retain exact matches to existing GEX cell barcodes. Keep all those cells,
+   including columns with zero guide counts, and all guide rows/control IDs.
+5. Pool lanes before UMI-tools directional deduplication (distance 1), within
+   each library/cell/guide. No guide-count threshold is applied. `unique` is an
+   explicit sensitivity option, not the default.
+
+**This is an exact-match extraction baseline, not a reproduction of Cell
+Ranger's error correction or the original caller.** Cell-barcode and guide
+mismatches are rejected, not corrected; flanking errors, truncated patterns or
+reverse orientation will lower recovery. There is no quality-score correction.
+UMI-tools corrects UMI errors only. Validate the pilot's recovery before scaling
+or interpreting counts; low recovery requires revisiting extraction.
+
+This processes the F libraries only. It does not establish that both historical
+guide-detection channels are represented or reproduce channel consolidation.
+
+### Chemistry and inspection
+
+Check the original feature-library preparation record or sequencing-core sample
+sheet. The paired GEX `web_summary.html` chemistry field is corroborating evidence,
+not proof of a custom feature layout. Standard 3' v2 and v3 commonly use 10- and
+12-base UMIs, respectively; read length alone cannot distinguish them reliably.
+Inspection reports R1/R2 lengths, R2 pattern offsets, known-guide reads and GEX
+barcode overlap without choosing a UMI length. It does not infer chemistry.
+
+On the HPC, use an isolated Python >=3.10 environment:
+
+```bash
+cd /groups/ac2248_gp/pd2853/projects/HT29_TReK
+python3 -m venv /groups/ac2248_gp/pd2853/data/ht29-feature-env
+source /groups/ac2248_gp/pd2853/data/ht29-feature-env/bin/activate
+python -m pip install 'setuptools<81' wheel cython numpy
+python -m pip install --no-build-isolation -r preprocessing/config/feature_requirements.txt
+python preprocessing/scripts/validate_feature_reference.py preprocessing/config/TREK_HT29_Feature_ref_xt.csv
+python preprocessing/scripts/count_feature_barcodes.py inspect --library AJ065FA
+```
+
+Omit `--library` to inspect all 16. Inspection samples up to 100,000 pairs per
+lane/chunk pair and prints JSON with files, aggregate identity, reference hash,
+parameters and QC. It writes no matrices. Full counting validates record
+structure, read-ID synchronization and gzip integrity to EOF; sampled inspection
+does not prove whole-file integrity.
+
+UMI-tools 1.1.6 builds a compiled extension and needs a working C compiler.
+The explicit build dependencies avoid its legacy installer incompatibility
+with newer setuptools. Use the HPC's compiler module if installation requires it.
+
+### Submit a pilot, then the remaining libraries
+
+After chemistry confirmation, **export `UMI_LENGTH` with the verified integer**.
+It is intentionally not guessed in these commands. Activate the environment first.
+
+```bash
+# Row index 8 is AJ065FA in the checked-in manifest.
+FEATURE_ARRAY=8 bash preprocessing/scripts/submit_feature_preprocessing.sh
+
+# After validating the pilot, submit the other 15 libraries.
+FEATURE_ARRAY=0-7,9-15 bash preprocessing/scripts/submit_feature_preprocessing.sh
+```
+
+Without `FEATURE_ARRAY`, all rows are submitted (currently `0-15`). Scheduler
+options may be passed as arguments, e.g. `--partition=<name>`. Export overrides
+only when needed: `DATA_ROOT`, `FEATURE_FASTQ_ROOT`, `FEATURE_OUTPUT_ROOT`,
+`FEATURE_MANIFEST`, `BARCODE_START`, `BARCODE_LENGTH`, `UMI_START`, `UMI_METHOD`,
+and `PYTHON`. No GEX or Fishash jobs are launched. Default new-job resources are
+one CPU, 16 GB and 24 hours; measure pilot runtime and disk use before scaling.
+
+Each output contains `matrix.mtx.gz` (integer guide x cell counts),
+`features.tsv.gz` (ID/name/type), `barcodes.tsv.gz` (existing aggregate barcodes),
+and `provenance.json` (inputs, parameters, reference hash, UMI-tools version, QC).
+Timepoint/library directories disambiguate cell identities. Counts are neither
+normalized nor downsampled to GEX aggr depth. Temporary SQLite read counts live
+under the output parent and may require substantial disk; they are removed after
+successful counting. Only complete outputs are published.
+
+Review guide/pattern recovery, barcode overlap, zero-count cells and guide depth
+for every library. Then run Fishash separately per library and compare explicit
+unassigned/single/multiple calls to legacy assignments on matched cells.
+**Fishash calling and concordance are the next stage and are not implemented
+here.** Do not tune extraction toward a desired singlet percentage.
+
+Local synthetic checks: `python -m unittest discover -s preprocessing/tests -v`.
+
+### Cleanup and method references
+
+The obsolete bulk-deletion helper `cleanup_failed_cellranger_runs.sh` was removed.
+The historical launcher now preserves logs by default. Reusable GEX scripts,
+legacy mapping, integrity checks and historical logs remain for reproducibility.
+The two legacy RDA files are needed for comparison, not deprecated datasets;
+no other local dataset was identified as safe to delete. No server data was
+deleted. FASTQs, matrices and temporary databases belong outside Git.
+
+Deduplication uses the public
+[UMI-tools API](https://umi-tools.readthedocs.io/en/latest/API.html), based on
+[Smith et al., 2017](https://doi.org/10.1101/gr.209601.116).
+[Fishash](https://github.com/jackkamm/fishash) requires guide UMI counts before
+assignment filtering. These references support the methods; the custom HT29
+extractor still requires real-data pilot validation.
+
+## Historical GEX-only workflow
+
 This directory preprocesses HT29 TReK single-cell RNA-seq FASTQs into
 timepoint-level gene x cell UMI matrices and attaches per-cell silenced-gene
 assignments from the original legacy barcode-assignment objects.
@@ -133,7 +302,7 @@ Defaults:
 
 ```text
 CREATE_BAM=false
-CLEAN_LOGS=true
+CLEAN_LOGS=false
 Cell Ranger module=cellranger/9.0.0
 ```
 
@@ -254,18 +423,8 @@ The per-sample Cell Ranger directories under:
 are required between `cellranger count` and `cellranger aggr`, because aggr
 needs each sample's `outs/molecule_info.h5`.
 
-After failed count jobs, or after the aggregate matrices and legacy assignment
-tables have been written, preview cleanup:
-
-```bash
-bash preprocessing/scripts/cleanup_failed_cellranger_runs.sh
-```
-
-Remove manifest sample folders:
-
-```bash
-bash preprocessing/scripts/cleanup_failed_cellranger_runs.sh --yes
-```
+Inspect dependencies before manually retiring any server count directories.
+The former bulk-deletion helper has been removed.
 
 ## Repository Layout
 
@@ -286,7 +445,9 @@ preprocessing/
     map_legacy_bc_assignments.slurm
     validate_feature_reference.py
     check_fastq_integrity.slurm
-    cleanup_failed_cellranger_runs.sh
+    count_feature_barcodes.py
+    run_feature_counts.slurm
+    submit_feature_preprocessing.sh
 ```
 
 ## Notes
