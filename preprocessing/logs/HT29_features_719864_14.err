@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/groups/ac2248_gp/pd2853/projects/HT29_TReK/preprocessing/scripts/count_feature_barcodes.py", line 310, in <module>
+    main()
+  File "/groups/ac2248_gp/pd2853/projects/HT29_TReK/preprocessing/scripts/count_feature_barcodes.py", line 306, in main
+    run_library(args, row)
+  File "/groups/ac2248_gp/pd2853/projects/HT29_TReK/preprocessing/scripts/count_feature_barcodes.py", line 229, in run_library
+    mapping, sample, gem = cell_map(args.data_root, row, args.barcode_length)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/groups/ac2248_gp/pd2853/projects/HT29_TReK/preprocessing/scripts/count_feature_barcodes.py", line 137, in cell_map
+    raise ValueError('AJ065G aggregate entry or molecule path must identify the salvaged run')
+ValueError: AJ065G aggregate entry or molecule path must identify the salvaged run
