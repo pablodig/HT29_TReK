@@ -169,6 +169,48 @@ Both forward and reverse-complement barcode windows are tested. The joint
 ranking uses known guides in forward R2; it does not change counting orientation
 or infer a new library pairing. `--examples 0` suppresses sequence examples.
 
+#### Check v3 feature-to-GEX barcode translation
+
+Recovered 1d and 4d aggregate web summaries report Cell Ranger 9.0.0 and
+`Single Cell 3' v3 (polyA)` for all eight GEX libraries at each timepoint.
+This confirms GEX chemistry, not the feature-library chemistry. Cell Ranger's
+[chemistry definitions](https://github.com/10XGenomics/cellranger/blob/main/lib/python/cellranger/chemistry_defs.json)
+use a separate NXT barcode list with translation for v3 CS1 feature capture.
+The earlier exact-match diagnostics did not account for this representation
+change, so their low overlap does not establish that these libraries are unusable.
+
+The server installation contains:
+
+```text
+/apps/ohpc/pub/apps/cellranger/9.0.0/lib/python/cellranger/barcodes/3M-february-2018_TRU.txt.gz
+/apps/ohpc/pub/apps/cellranger/9.0.0/lib/python/cellranger/barcodes/translation/3M-february-2018_NXT.txt.gz
+```
+
+Run a targeted read-only comparison using these paths (default arguments):
+
+```bash
+python preprocessing/scripts/diagnose_barcode_translation.py --library AJ065FA
+```
+
+This uses the first 16 bases of forward R1 and the same first 10,000 pairs per
+lane as the previous diagnostic. It compares untranslated, column-1-to-column-2,
+and reverse-column mappings, independently of the guide-reference sequences.
+It checks resulting sequences against the TRU whitelist and existing GEX cells
+in both timepoints, retaining joint guide/cell counts and distinct matched cells.
+The table is streamed once and only mappings relevant to sampled barcodes are
+retained; the full whitelist is also streamed, avoiding millions of stored keys.
+There is no fuzzy correction, reverse-complement operation, UMI inference, or
+change to the production counter. Unmapped inputs stay unmatched rather than
+silently falling back to the raw sequence. Shared cell barcodes can match more
+than one library; inspect the intended-library enrichment across all lanes.
+
+`--translation-table` and `--gex-whitelist` override installation paths;
+`--json` includes all library comparisons and input file hashes. Compare mapping
+direction, TRU membership, and joint matches before selecting a counting method.
+If translation restores substantial guide-positive overlap with the intended
+library, validate the remaining feature read layout before adding translation
+to the production counter. The current counter still uses unmodified barcodes.
+
 #### Counting after diagnostic validation
 
 After chemistry confirmation, **export `UMI_LENGTH` with the verified integer**.
