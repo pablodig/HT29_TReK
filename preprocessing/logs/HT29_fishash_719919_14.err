@@ -1,0 +1,6 @@
+Error in open.connection(con, "rb") : cannot open the connection
+Calls: run_fishash ... parse_and_simplify -> parseJSON -> parse_con -> open -> open.connection
+In addition: Warning message:
+In open.connection(con, "rb") :
+  cannot open file '/groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/guide_assignment/feature_counts_v2_nxt_tru/4d/AJ065FG/provenance.json': No such file or directory
+Execution halted
