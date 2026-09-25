@@ -117,6 +117,45 @@ with newer setuptools. Use the HPC's compiler module if installation requires it
 
 ### Submit a pilot, then the remaining libraries
 
+#### Diagnose low barcode overlap before counting
+
+The first AJ065FA server inspection found 22.65% known-guide reads but only
+0.95% exact matches between R1 bases 1-16 and the paired GEX cell barcodes.
+This is unresolved; do not treat it as evidence of low guide capture alone.
+
+Run the read-only diagnostic (Python standard library only, no UMI length needed):
+
+```bash
+python preprocessing/scripts/diagnose_feature_barcodes.py --library AJ065FA
+```
+
+It samples 10,000 pairs per lane/chunk and prints a compact terminal report.
+Add `--json` for all library comparisons and complete per-cycle counts. Compare lanes
+separately. It scans R1 and R2 barcode windows at zero-based offsets 0-40 in
+forward and reverse-complement orientation against every GEX library in both
+timepoints of the selected salvaged dataset. Reverse-complement offsets refer
+to the window in the original read, not the start of the reversed whole read.
+Use `--max-offset 134` to examine all 16-base windows in a 150-base read if the
+initial scan is inconclusive. Top matches include distinct cell-barcode counts
+and the number of pairs also carrying a known guide in forward R2.
+
+The report also contains per-cycle base counts (first 60 bases), guide-pattern
+checks in both reads/orientations, and baseline R1-offset-0 exact, unique
+one-N/substitution candidate, ambiguous-candidate and unmatched counts per GEX
+library. **Candidate recovery is not applied correction.** Barcodes shared
+across libraries contribute to multiple library rows, so these are not mutually
+exclusive sample assignments. Different library sizes and GEX cell selection
+also affect overlap. No layout or chemistry is automatically selected.
+
+Look for a coherent offset/orientation peak spanning many distinct cells,
+concentration in the intended GEX library, reproducibility across lanes, and
+joint guide/barcode evidence. A high first-cycle N frequency with unique
+candidate recovery supports investigating first-cycle read quality, not simply
+dropping that base. Resolving the layout does not by itself establish UMI length.
+No expression matrices, FASTQs, guide reference or counting parameters are modified.
+
+#### Counting after diagnostic validation
+
 After chemistry confirmation, **export `UMI_LENGTH` with the verified integer**.
 It is intentionally not guessed in these commands. Activate the environment first.
 
