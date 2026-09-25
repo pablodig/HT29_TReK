@@ -300,6 +300,34 @@ Export-only R check: `Rscript preprocessing/tests/test_fishash_export.R`.
 The export test does not execute Fishash's statistical model. Real-data execution
 and resource validation require the HPC pilot.
 
+### Attach Fishash calls to the joined gene-count object
+
+After all 16 Fishash libraries finish, reuse the existing joined legacy H5AD.
+Do not rerun `generate_three_matrix_h5ads.py` just to attach Fishash: it only
+creates legacy-labelled objects. From the repo root, on an allocated compute
+node with enough RAM to load the existing object and disk for a second copy:
+
+```bash
+conda activate ht29_trek
+python scripts/attach_fishash_assignments.py
+```
+
+The default dataset remains `HT29_TReK_AJ065G_salvaged`. Input and output are in
+`DATA_ROOT/analysis/h5ad/`:
+
+- Input: `HT29_TReK_AJ065G_salvaged_joined_matrix_with_legacy_assignments.h5ad`
+- Output: `HT29_TReK_AJ065G_salvaged_joined_matrix_with_fishash_and_legacy_assignments.h5ad`
+
+The script joins on `(timepoint, barcode)`, preserving the expression matrix,
+cell/gene order, existing metadata and legacy calls. It adds `fishash_` columns
+for library identity, assignment status, guide IDs/names, number of guides and
+total guide UMIs. It does not add guide counts to gene-expression columns or
+switch downstream notebooks to Fishash automatically. It records table hashes
+and prints per-timepoint status counts. Missing libraries, duplicate identities,
+unequal cell sets or existing output paths cause failure rather than silent
+partial joins. `--input`, `--output`, `--data-root`, `--fishash-root` and
+`--manifest` support explicit alternate paths. Use a new output path for a rerun.
+
 ### Cleanup and method references
 
 The obsolete bulk-deletion helper `cleanup_failed_cellranger_runs.sh` was removed.
