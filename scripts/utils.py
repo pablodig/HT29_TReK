@@ -2428,9 +2428,8 @@ def plot_bonsai_neighborhood(trees, selected_leaf_ids, title, focus_target):
     return fig
 
 
-def run_bonsai_from_notebook(input_dir, bonsai_root, project_root, environment="ht29_bonsai"):
-    """Execute one new fit in a separate conda environment and retain its full log."""
-    import shutil
+def run_bonsai_from_notebook(input_dir, bonsai_root, project_root, python_executable):
+    """Execute one fit with the verified Bonsai Python and retain its full log."""
     import subprocess
     from pathlib import Path
 
@@ -2441,11 +2440,10 @@ def run_bonsai_from_notebook(input_dir, bonsai_root, project_root, environment="
         return
     if not status.startswith("Inputs ready:"):
         raise RuntimeError(f"{folder}: {status}")
-    conda = shutil.which("conda")
-    if conda is None:
-        raise RuntimeError("conda is not on the notebook PATH. Load conda before starting Jupyter, or run scripts/run_bonsai.py from an activated ht29_bonsai terminal with --bonsai-root and --input-dir.")
-    command = [conda, "run", "--no-capture-output", "-n", environment, "python",
-               str(Path(project_root) / "scripts/run_bonsai.py"),
+    python = Path(python_executable)
+    if not python.is_file():
+        raise RuntimeError(f"Bonsai Python missing: {python}. Run the setup cell in section 9.2 first.")
+    command = [str(python), "-u", str(Path(project_root) / "scripts/run_bonsai.py"),
                "--bonsai-root", str(bonsai_root), "--input-dir", str(folder)]
     # Keep previous failure logs; preflight failures can be retried without deleting files.
     import tempfile

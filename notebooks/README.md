@@ -72,9 +72,11 @@ Section 8 also includes an uncapped per-perturbation activity network and a sear
 response table. All finite off-diagonal responses are shown; only labels are limited.
 
 Section 9 now exports missing protein-activity inputs for two Bonsai trees (1d/4d)
-and executes `scripts/run_bonsai.py` through the separate `ht29_bonsai` conda environment.
-Run sections 1–4 and 9 in an allocated server CPU session, after the one-time setup
-in section 9.2. Each attempt saves a log under its input directory; failures show
+and executes `scripts/run_bonsai.py` with an explicit isolated Python path.
+Section 9.2 runs `scripts/setup_bonsai.py` to create the missing environment at
+`BONSAI_ENV_PREFIX`, install the pinned source/dependencies, and verify the runtime.
+It needs internet access for first installation; no manual named-environment setup
+is required. Run sections 1–4 and 9 in an allocated server CPU session. Each attempt saves a log under its input directory; failures show
 the log tail. Existing inputs and completed trees are reused, while unfinished runs
 require inspection. No expression trees are required. Section 9.3 onward reads trees
 for activity-neighborhood plots, guide-recovery diagnostics, and branch summaries.
