@@ -68,12 +68,16 @@ networks on an identical displayed pair set, selected from both layers, and repo
 all-pair sign concordance with matched 1d/4d density plots. Each layer retains its
 own measurement units and scale.
 
-Section 9 exports guide-level expression/activity inputs for four Bonsai trees
-(1d/4d separately), prints commands for `scripts/run_bonsai.py`, and reads completed
-trees for matched-neighborhood plots, guide-recovery diagnostics, and selected-branch
-program summaries. Run sections 1–4 and 9 to use Bonsai without constructing the
-large edge tables. Set `EXPORT_BONSAI_INPUTS=True` once, run the printed commands
-in the dedicated server environment described in section 9.2, then rerun 9.3 onward.
+Section 8 also includes an uncapped per-perturbation activity network and a searchable
+response table. All finite off-diagonal responses are shown; only labels are limited.
+
+Section 9 now exports missing protein-activity inputs for two Bonsai trees (1d/4d)
+and executes `scripts/run_bonsai.py` through the separate `ht29_bonsai` conda environment.
+Run sections 1–4 and 9 in an allocated server CPU session, after the one-time setup
+in section 9.2. Each attempt saves a log under its input directory; failures show
+the log tail. Existing inputs and completed trees are reused, while unfinished runs
+require inspection. No expression trees are required. Section 9.3 onward reads trees
+for activity-neighborhood plots, guide-recovery diagnostics, and branch summaries.
 Inputs/intermediates stay under the selected data root. This first pass assumes
 small measurement error, preserves feature weighting, and is explicitly exploratory;
 it neither estimates calibrated MR programs nor establishes causal tree branches.

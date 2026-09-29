@@ -2209,7 +2209,8 @@ def plot_expression_activity_comparison(effect_tables, source=None):
     return fig, pd.DataFrame(summaries)
 
 
-def audit_bonsai_inputs(expression, activity, metadata, timepoints=("1d", "4d")):
+def audit_bonsai_inputs(expression, activity, metadata, timepoints=("1d", "4d"),
+                        layers=("expression", "activity")):
     """Audit paired guide matrices without dropping, imputing, or scaling features."""
     if not expression.index.equals(activity.index) or not expression.index.equals(metadata.index):
         raise ValueError("Expression, activity, and metadata rows must match exactly.")
@@ -2223,7 +2224,8 @@ def audit_bonsai_inputs(expression, activity, metadata, timepoints=("1d", "4d"))
     records = []
     for timepoint in timepoints:
         rows = metadata.timepoint.astype(str).eq(timepoint)
-        for layer, frame in (("expression", expression), ("activity", activity)):
+        for layer in layers:
+            frame = {"expression": expression, "activity": activity}[layer]
             values = frame.loc[rows].to_numpy(dtype=float)
             finite = np.isfinite(values).all(axis=0)
             constant = np.ptp(values, axis=0) == 0 if len(values) else np.ones(values.shape[1], dtype=bool)
@@ -2237,16 +2239,21 @@ def audit_bonsai_inputs(expression, activity, metadata, timepoints=("1d", "4d"))
 
 
 def export_bonsai_inputs(expression, activity, metadata, output_dir, source_dataset,
-                         signature_path, activity_path, timepoints=("1d", "4d")):
-    """Write four paired feature-by-guide inputs and reversible leaf annotations."""
+                         signature_path, activity_path, timepoints=("1d", "4d"),
+                         layers=("expression", "activity")):
+    """Write selected feature-by-guide inputs and reversible leaf annotations."""
     import json
     from pathlib import Path
 
-    audit = audit_bonsai_inputs(expression, activity, metadata, timepoints)
+    audit = audit_bonsai_inputs(expression, activity, metadata, timepoints, layers)
     if not audit.ready.all():
         raise ValueError("Bonsai input audit failed; resolve missing/constant features explicitly.\n" + audit.to_string(index=False))
     output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=False)
+    # Allow adding new timepoints/layers, but never overwrite an existing run.
+    folders = [output_dir / f"{t}_{layer}" for t in timepoints for layer in layers]
+    if any(folder.exists() for folder in folders):
+        raise FileExistsError("Requested Bonsai input directory already exists; reuse or inspect it.")
+    output_dir.mkdir(parents=True, exist_ok=True)
     records = []
     for timepoint in timepoints:
         rows = metadata.timepoint.astype(str).eq(timepoint)
@@ -2255,7 +2262,8 @@ def export_bonsai_inputs(expression, activity, metadata, output_dir, source_data
         annotations.insert(0, "original_signature_id", annotations.index.astype(str))
         leaf_ids = [f"leaf_{i:06d}" for i in range(len(annotations))]
         annotations.insert(0, "cellID", leaf_ids)
-        for layer, frame in (("expression", expression), ("activity", activity)):
+        for layer in layers:
+            frame = {"expression": expression, "activity": activity}[layer]
             folder = output_dir / f"{timepoint}_{layer}"
             folder.mkdir()
             values = frame.loc[rows]
@@ -2418,3 +2426,80 @@ def plot_bonsai_neighborhood(trees, selected_leaf_ids, title, focus_target):
              "Unrooted response-tree topology; drawn edge lengths are not fitted distances or causal directions.", ha="center", fontsize=10)
     fig.subplots_adjust(left=0.03, right=0.97, bottom=0.13, top=0.91)
     return fig
+
+
+def run_bonsai_from_notebook(input_dir, bonsai_root, project_root, environment="ht29_bonsai"):
+    """Execute one new fit in a separate conda environment and retain its full log."""
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    folder = Path(input_dir)
+    status = bonsai_run_status(folder)
+    if status == "Ready to load":
+        print("Reusing completed tree:", folder)
+        return
+    if not status.startswith("Inputs ready:"):
+        raise RuntimeError(f"{folder}: {status}")
+    conda = shutil.which("conda")
+    if conda is None:
+        raise RuntimeError("conda is not on the notebook PATH. Load conda before starting Jupyter, or run scripts/run_bonsai.py from an activated ht29_bonsai terminal with --bonsai-root and --input-dir.")
+    command = [conda, "run", "--no-capture-output", "-n", environment, "python",
+               str(Path(project_root) / "scripts/run_bonsai.py"),
+               "--bonsai-root", str(bonsai_root), "--input-dir", str(folder)]
+    # Keep previous failure logs; preflight failures can be retried without deleting files.
+    import tempfile
+    with tempfile.NamedTemporaryFile(mode="w", prefix="bonsai_", suffix=".log",
+                                     dir=folder, delete=False) as log:
+        print("Running Bonsai; follow progress in", log.name, flush=True)
+        result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
+    if result.returncode or bonsai_run_status(folder) != "Ready to load":
+        tail = "\n".join(Path(log.name).read_text(errors="replace").splitlines()[-30:])
+        raise RuntimeError(f"Bonsai did not complete (exit {result.returncode}). Log: {log.name}\n{tail}")
+    print("Completed:", folder)
+
+
+def plot_full_activity_network(effect_tables, source, label_count=20):
+    """Draw every finite off-diagonal response for one perturbation, without an edge cap."""
+    from matplotlib.collections import LineCollection
+
+    parts = []
+    for timepoint, table in effect_tables.items():
+        part = table.loc[table.source_target.eq(source) & table.responding_regulator.ne(source)].copy()
+        part["timepoint"] = timepoint
+        parts.append(part)
+    view = pd.concat(parts, ignore_index=True)
+    measured = view.loc[np.isfinite(view.activity_change_after_knockdown)]
+    if measured.empty:
+        raise ValueError(f"No measured responses for {source}.")
+    # Keep all responders, including those unavailable at one endpoint, in identical positions.
+    responders = sorted(view.responding_regulator.unique())
+    angles = np.linspace(0, 2 * np.pi, len(responders), endpoint=False)
+    positions = dict(zip(responders, np.column_stack((np.cos(angles), np.sin(angles)))))
+    limit = max(measured.activity_change_after_knockdown.abs().max(), 1e-9)
+    norm = mpl.colors.Normalize(-limit, limit)
+    cmap = plt.get_cmap("coolwarm")
+    ranks = measured.assign(magnitude=measured.activity_change_after_knockdown.abs())
+    labels = set(ranks.groupby("responding_regulator").magnitude.max().nlargest(label_count).index)
+    fig, axes = plt.subplots(1, len(effect_tables), figsize=(12 * len(effect_tables), 12), squeeze=False)
+    for ax, timepoint in zip(axes[0], effect_tables):
+        panel = measured.loc[measured.timepoint.eq(timepoint)].sort_values(
+            "activity_change_after_knockdown", key=lambda x: x.abs())
+        ends = np.array([positions[g] for g in panel.responding_regulator]).reshape(-1, 2)
+        values = panel.activity_change_after_knockdown.to_numpy()
+        # Batched spokes avoid thousands of expensive arrow patches. Direction is center → rim.
+        segments = np.stack((np.zeros_like(ends), ends), axis=1)
+        ax.add_collection(LineCollection(segments, colors=cmap(norm(values)), linewidths=0.2 + 1.2 * abs(values) / limit, alpha=0.45))
+        ax.scatter(ends[:, 0], ends[:, 1], c=values, cmap=cmap, norm=norm, s=8, zorder=3)
+        ax.scatter(0, 0, s=500, color="#ddd3ed", edgecolor="#334155", zorder=4)
+        ax.text(0, -0.08, source, ha="center", va="top", fontweight="bold", zorder=5)
+        for gene in labels:
+            x, y = positions[gene] * 1.08
+            ax.text(x, y, gene, fontsize=8, ha="left" if x > 0 else "right")
+        unavailable = len(responders) - len(panel)
+        ax.set(title=f"{timepoint}: {len(panel):,} measured responses; {unavailable:,} unavailable", xlim=(-1.4, 1.4), ylim=(-1.4, 1.4), aspect="equal")
+        ax.set_axis_off()
+    fig.suptitle(f"{source} knockdown → all measured protein-activity responses", fontsize=17)
+    fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), ax=axes.ravel().tolist(), shrink=0.55, label="VIPER activity change: decrease (blue) / increase (red)")
+    fig.text(0.5, 0.03, f"Direction: center → rim. All finite responses, including zeros; no significance filter. Labels: top {label_count} by |effect| across endpoints.\nSpoke width: |effect|. These are perturbation responses, not confirmed direct regulatory interactions.", ha="center")
+    return fig, view
