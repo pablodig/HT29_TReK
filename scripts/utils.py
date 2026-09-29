@@ -2277,6 +2277,30 @@ def export_bonsai_inputs(expression, activity, metadata, output_dir, source_data
     return pd.DataFrame(records)
 
 
+def bonsai_run_status(input_dir):
+    """Report on-disk readiness without treating an unfinished run as a failure."""
+    from pathlib import Path
+
+    folder = Path(input_dir)
+    inputs = ("features.txt", "cellID.txt", "geneID.txt",
+              "annotations/guides.tsv", "input_manifest.json")
+    if not folder.exists():
+        return "Inputs missing: export in section 9.1 or check BONSAI_INPUT_ROOT."
+    missing = [name for name in inputs if not (folder / name).is_file()]
+    if missing:
+        return "Incomplete inputs: " + ", ".join(missing)
+    # The reader needs all three final files, not just the edge list.
+    finals = list((folder / "results").glob("final_bonsai*/edgeInfo.txt"))
+    if len(finals) > 1:
+        return "Ambiguous results: multiple final trees; inspect the run directory."
+    if finals and all((finals[0].parent / name).is_file()
+                      for name in ("vertInfo.txt", "metadata.json")):
+        return "Ready to load"
+    if (folder / "bonsai_config.yaml").exists() or (folder / "results").exists():
+        return "Started but no complete tree: check job status and Bonsai logs."
+    return "Inputs ready: execute the section 9.2 command on the server."
+
+
 def read_bonsai_tree(input_dir):
     """Read and validate one completed Bonsai tree against its exported guide/feature IDs."""
     import json
