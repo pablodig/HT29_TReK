@@ -1,55 +1,86 @@
-"""Runtime regression checks without HT29 data or environment installation."""
+"""Check safe batch reruns and SLURM dispatch without HT29 data or a cluster."""
 
-import ast
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
-
-def load_runner(status):
-    # Avoid importing the complete scientific stack for subprocess contract tests.
-    tree = ast.parse(Path(__file__).with_name("utils.py").read_text())
-    function = next(n for n in tree.body if isinstance(n, ast.FunctionDef)
-                    and n.name == "run_bonsai_from_notebook")
-    scope = {"bonsai_run_status": lambda folder: status}
-    exec(compile(ast.Module(body=[function], type_ignores=[]), "utils.py", "exec"), scope)
-    return scope["run_bonsai_from_notebook"]
+PROJECT = Path(__file__).resolve().parents[1]
 
 
 class BonsaiRuntimeTests(unittest.TestCase):
-    def test_kernel_python_and_backend_isolation(self):
-        runner = load_runner("Inputs ready: test fixture")
+    def run_cli(self, folder):
+        # These early status checks must work before importing scientific dependencies.
+        return subprocess.run([sys.executable, str(PROJECT / "scripts/run_bonsai.py"),
+                               "--bonsai-root", "/unused-source", "--input-dir", str(folder),
+                               "--skip-completed"], capture_output=True, text=True)
+
+    def test_completed_tree_is_skipped(self):
         with tempfile.TemporaryDirectory() as directory:
-            commands = []
+            final = Path(directory) / "results/final_bonsai"
+            final.mkdir(parents=True)
+            for name in ("edgeInfo.txt", "vertInfo.txt", "metadata.json"):
+                (final / name).touch()
+            result = self.run_cli(directory)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Reusing completed tree", result.stdout)
 
-            def fail(command, stdout, env, **kwargs):
-                commands.append(command)
-                self.assertEqual(env["MPLBACKEND"], "Agg")
-                stdout.write("fixture runtime error\n")
-                return subprocess.CompletedProcess(command, 1)
+    def test_started_run_is_preserved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "bonsai_config.yaml"
+            config.write_text("existing fit\n")
+            result = self.run_cli(directory)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Run already started", result.stderr)
+            self.assertEqual(config.read_text(), "existing fit\n")
 
-            with patch.dict(os.environ, {"MPLBACKEND": "module://matplotlib_inline.backend_inline"}), \
-                 patch("subprocess.run", side_effect=fail):
-                with self.assertRaisesRegex(RuntimeError, "fixture runtime error"):
-                    runner(directory, "/source", "/project")
-                self.assertEqual(os.environ["MPLBACKEND"], "module://matplotlib_inline.backend_inline")
-            self.assertEqual(commands[0][:2], [sys.executable, "-u"])
-            self.assertEqual(len(list(Path(directory).glob("bonsai_*.log"))), 1)
+    def test_incomplete_final_tree_is_not_skipped(self):
+        with tempfile.TemporaryDirectory() as directory:
+            final = Path(directory) / "results/final_bonsai"
+            final.mkdir(parents=True)
+            (final / "edgeInfo.txt").touch()
+            result = self.run_cli(directory)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Run already started", result.stderr)
 
-    def test_completed_tree_is_reused(self):
-        with patch("subprocess.run") as run:
-            load_runner("Ready to load")("/inputs", "/source", "/project")
-            run.assert_not_called()
-
-    def test_incomplete_run_is_preserved(self):
-        with patch("subprocess.run") as run:
-            with self.assertRaisesRegex(RuntimeError, "Started"):
-                load_runner("Started but no complete tree")("/inputs", "/source", "/project")
-            run.assert_not_called()
+    def test_slurm_routes_both_activity_endpoints(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            profile = root / "etc/profile.d"
+            profile.mkdir(parents=True)
+            (profile / "conda.sh").write_text('conda() { [[ "$1" == "activate" && "$2" == "ht29_trek" ]]; }\n')
+            conda = bin_dir / "conda"
+            conda.write_text(f'#!/usr/bin/env bash\nprintf "%s\\n" "{root}"\n')
+            python = bin_dir / "python"
+            # Record arguments/backend/thread count instead of launching an expensive fit.
+            python.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$@" "$MPLBACKEND" "$OMP_NUM_THREADS" > "$DISPATCH_LOG"\n')
+            for executable in (conda, python):
+                executable.chmod(0o755)
+            for task, timepoint, input_root in ((0, "1d", "/custom inputs"),
+                                               (1, "4d", "/custom inputs"),
+                                               (0, "1d", None)):
+                log = root / f"dispatch_{task}.txt"
+                env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ["PATH"],
+                           PROJECT_ROOT=str(PROJECT), SLURM_ARRAY_TASK_ID=str(task),
+                           SLURM_ARRAY_JOB_ID="test", CONDA_ENV="ht29_trek",
+                           BONSAI_ROOT="/pinned/source", DISPATCH_LOG=str(log),
+                           DATA_ROOT="/server/data/HT29_TReK_AJ065G_salvaged",
+                           BONSAI_RUN_NAME="guide_responses_exploratory_v1",
+                           MPLBACKEND="module://matplotlib_inline.backend_inline")
+                command = ["bash", str(PROJECT / "slurms/run_ht29_trek_bonsai_activity.slurm")]
+                if input_root is not None:
+                    command.append(input_root)
+                result = subprocess.run(command, env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                args = log.read_text().splitlines()
+                expected_root = input_root or "/server/data/HT29_TReK_AJ065G_salvaged/bonsai/guide_responses_exploratory_v1"
+                self.assertIn(f"{expected_root}/{timepoint}_activity", args)
+                self.assertIn("--skip-completed", args)
+                self.assertEqual(args[-2:], ["Agg", "1"])
 
 
 if __name__ == "__main__":

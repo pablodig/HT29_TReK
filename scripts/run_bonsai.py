@@ -17,10 +17,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bonsai-root", type=Path, required=True)
     parser.add_argument("--input-dir", type=Path, required=True)
+    parser.add_argument("--skip-completed", action="store_true",
+                        help="Reuse a complete tree; never overwrite an unfinished fit.")
     args = parser.parse_args()
     # This script also supports direct terminal execution with an inherited backend.
     os.environ["MPLBACKEND"] = "Agg"
     root, folder = args.bonsai_root.resolve(), args.input_dir.resolve()
+    config, output = folder / "bonsai_config.yaml", folder / "results"
+    finals = list(output.glob("final_bonsai*/edgeInfo.txt"))
+    if args.skip_completed and len(finals) == 1 and all(
+        (finals[0].parent / name).is_file() for name in ("vertInfo.txt", "metadata.json")
+    ):
+        print("Reusing completed tree:", finals[0].parent, flush=True)
+        return
+    if config.exists() or output.exists():
+        raise FileExistsError(
+            f"Run already started at {folder}. It may still be running; inspect its logs/job status. "
+            "Existing files are preserved. A stopped fit is not automatically resumed."
+        )
     if not (root / "bonsai/bonsai_main.py").is_file():
         raise FileNotFoundError(f"Bonsai source missing at {root}; see the repository README setup instructions.")
     # Check dependencies before creating a config, so environment errors leave inputs reusable.
@@ -38,10 +52,6 @@ def main():
     if revision != BONSAI_COMMIT:
         raise ValueError(f"Use the reviewed Bonsai revision {BONSAI_COMMIT}; found {revision}.")
     subprocess.run(["git", "-C", str(root), "diff", "--exit-code", "HEAD", "--", "bonsai", "downstream_analyses"], check=True)
-    config, output = folder / "bonsai_config.yaml", folder / "results"
-    if config.exists() or output.exists():
-        raise FileExistsError("Run already started. Use a new BONSAI_RUN_NAME; existing results are preserved.")
-
     # Disable feature filtering and featurewise scaling to preserve the input geometry.
     command = [sys.executable, str(root / "bonsai/create_config_file.py"),
                "--new_yaml_path", str(config), "--dataset", manifest["dataset_label"],

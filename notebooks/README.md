@@ -71,14 +71,17 @@ own measurement units and scale.
 Section 8 also includes an uncapped per-perturbation activity network and a searchable
 response table. All finite off-diagonal responses are shown; only labels are limited.
 
-Section 9 exports missing protein-activity inputs for two Bonsai trees (1d/4d)
-and runs the pinned source checkout with the current `ht29_trek` kernel's Python.
-Installation is handled outside notebooks through `environment.yml` and the root
-README's Bonsai source-checkout instructions. Run sections 1–4 and 9 in an allocated
-server CPU session. Fitting subprocesses use `Agg`; notebook figures remain inline.
-Existing inputs/completed trees are reused, and each attempt retains its log.
-No expression trees are required. Section 9.3 onward reads activity trees for
-neighborhood plots, guide-recovery diagnostics, and branch summaries.
+Section 9 visualizes externally fitted protein-activity trees. It contains no job
+submission or fitting code. Section 9.1 reads run status; set `EXPORT_BONSAI_INPUTS=True`
+only for one-time preparation of a new run. Submit
+`slurms/run_ht29_trek_bonsai_activity.slurm` separately from a server terminal using
+the root README instructions. Task 0 is 1d, task 1 is 4d (sequential); default
+resources are 1 CPU, 100 GB and 48 hours per task. Full Bonsai runs live under
+`DATA_ROOT/bonsai/guide_responses_exploratory_v1/`; SLURM logs are in `PROJECT_ROOT/logs/`.
+Run sections 1–4 and section 9 to inspect completed trees; the edge tables are not
+required. Historical `analysis/08b_bonsai/` runs remain intact and can be read by
+explicitly pointing `BONSAI_INPUT_ROOT` to their old location. Let active fits finish
+before moving any server directories. Activity-only inference/settings are preserved.
 Inputs/intermediates stay under the selected data root. This first pass assumes
 small measurement error, preserves feature weighting, and is explicitly exploratory;
 it neither estimates calibrated MR programs nor establishes causal tree branches.

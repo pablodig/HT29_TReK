@@ -2306,7 +2306,7 @@ def bonsai_run_status(input_dir):
         return "Ready to load"
     if (folder / "bonsai_config.yaml").exists() or (folder / "results").exists():
         return "Started but no complete tree: check job status and Bonsai logs."
-    return "Inputs ready: execute the section 9.2 command on the server."
+    return "Inputs ready: submit the section 9.2 SLURM job."
 
 
 def read_bonsai_tree(input_dir):
@@ -2426,36 +2426,6 @@ def plot_bonsai_neighborhood(trees, selected_leaf_ids, title, focus_target):
              "Unrooted response-tree topology; drawn edge lengths are not fitted distances or causal directions.", ha="center", fontsize=10)
     fig.subplots_adjust(left=0.03, right=0.97, bottom=0.13, top=0.91)
     return fig
-
-
-def run_bonsai_from_notebook(input_dir, bonsai_root, project_root):
-    """Run Bonsai with the current kernel environment and retain its full log."""
-    import os
-    import subprocess
-    import sys
-    from pathlib import Path
-
-    folder = Path(input_dir)
-    status = bonsai_run_status(folder)
-    if status == "Ready to load":
-        print("Reusing completed tree:", folder)
-        return
-    if not status.startswith("Inputs ready:"):
-        raise RuntimeError(f"{folder}: {status}")
-    command = [sys.executable, "-u", str(Path(project_root) / "scripts/run_bonsai.py"),
-               "--bonsai-root", str(bonsai_root), "--input-dir", str(folder)]
-    # Do not inherit Jupyter's inline backend into a noninteractive subprocess.
-    child_env = dict(os.environ, MPLBACKEND="Agg")
-    # Keep previous failure logs; preflight failures can be retried without deleting files.
-    import tempfile
-    with tempfile.NamedTemporaryFile(mode="w", prefix="bonsai_", suffix=".log",
-                                     dir=folder, delete=False) as log:
-        print("Running Bonsai; follow progress in", log.name, flush=True)
-        result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, env=child_env)
-    if result.returncode or bonsai_run_status(folder) != "Ready to load":
-        tail = "\n".join(Path(log.name).read_text(errors="replace").splitlines()[-30:])
-        raise RuntimeError(f"Bonsai did not complete (exit {result.returncode}). Log: {log.name}\n{tail}")
-    print("Completed:", folder)
 
 
 def plot_full_activity_network(effect_tables, source, label_count=20):
