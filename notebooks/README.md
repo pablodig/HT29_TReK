@@ -71,15 +71,14 @@ own measurement units and scale.
 Section 8 also includes an uncapped per-perturbation activity network and a searchable
 response table. All finite off-diagonal responses are shown; only labels are limited.
 
-Section 9 now exports missing protein-activity inputs for two Bonsai trees (1d/4d)
-and executes `scripts/run_bonsai.py` with an explicit isolated Python path.
-Section 9.2 runs `scripts/setup_bonsai.py` to create the missing environment at
-`BONSAI_ENV_PREFIX`, install the pinned source/dependencies, and verify the runtime.
-It needs internet access for first installation; no manual named-environment setup
-is required. Run sections 1–4 and 9 in an allocated server CPU session. Each attempt saves a log under its input directory; failures show
-the log tail. Existing inputs and completed trees are reused, while unfinished runs
-require inspection. No expression trees are required. Section 9.3 onward reads trees
-for activity-neighborhood plots, guide-recovery diagnostics, and branch summaries.
+Section 9 exports missing protein-activity inputs for two Bonsai trees (1d/4d)
+and runs the pinned source checkout with the current `ht29_trek` kernel's Python.
+Installation is handled outside notebooks through `environment.yml` and the root
+README's Bonsai source-checkout instructions. Run sections 1–4 and 9 in an allocated
+server CPU session. Fitting subprocesses use `Agg`; notebook figures remain inline.
+Existing inputs/completed trees are reused, and each attempt retains its log.
+No expression trees are required. Section 9.3 onward reads activity trees for
+neighborhood plots, guide-recovery diagnostics, and branch summaries.
 Inputs/intermediates stay under the selected data root. This first pass assumes
 small measurement error, preserves feature weighting, and is explicitly exploratory;
 it neither estimates calibrated MR programs nor establishes causal tree branches.

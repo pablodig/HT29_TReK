@@ -2428,9 +2428,11 @@ def plot_bonsai_neighborhood(trees, selected_leaf_ids, title, focus_target):
     return fig
 
 
-def run_bonsai_from_notebook(input_dir, bonsai_root, project_root, python_executable):
-    """Execute one fit with the verified Bonsai Python and retain its full log."""
+def run_bonsai_from_notebook(input_dir, bonsai_root, project_root):
+    """Run Bonsai with the current kernel environment and retain its full log."""
+    import os
     import subprocess
+    import sys
     from pathlib import Path
 
     folder = Path(input_dir)
@@ -2440,17 +2442,16 @@ def run_bonsai_from_notebook(input_dir, bonsai_root, project_root, python_execut
         return
     if not status.startswith("Inputs ready:"):
         raise RuntimeError(f"{folder}: {status}")
-    python = Path(python_executable)
-    if not python.is_file():
-        raise RuntimeError(f"Bonsai Python missing: {python}. Run the setup cell in section 9.2 first.")
-    command = [str(python), "-u", str(Path(project_root) / "scripts/run_bonsai.py"),
+    command = [sys.executable, "-u", str(Path(project_root) / "scripts/run_bonsai.py"),
                "--bonsai-root", str(bonsai_root), "--input-dir", str(folder)]
+    # Do not inherit Jupyter's inline backend into a noninteractive subprocess.
+    child_env = dict(os.environ, MPLBACKEND="Agg")
     # Keep previous failure logs; preflight failures can be retried without deleting files.
     import tempfile
     with tempfile.NamedTemporaryFile(mode="w", prefix="bonsai_", suffix=".log",
                                      dir=folder, delete=False) as log:
         print("Running Bonsai; follow progress in", log.name, flush=True)
-        result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
+        result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, env=child_env)
     if result.returncode or bonsai_run_status(folder) != "Ready to load":
         tail = "\n".join(Path(log.name).read_text(errors="replace").splitlines()[-30:])
         raise RuntimeError(f"Bonsai did not complete (exit {result.returncode}). Log: {log.name}\n{tail}")

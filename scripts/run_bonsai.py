@@ -18,7 +18,19 @@ def main():
     parser.add_argument("--bonsai-root", type=Path, required=True)
     parser.add_argument("--input-dir", type=Path, required=True)
     args = parser.parse_args()
+    # This script also supports direct terminal execution with an inherited backend.
+    os.environ["MPLBACKEND"] = "Agg"
     root, folder = args.bonsai_root.resolve(), args.input_dir.resolve()
+    if not (root / "bonsai/bonsai_main.py").is_file():
+        raise FileNotFoundError(f"Bonsai source missing at {root}; see the repository README setup instructions.")
+    # Check dependencies before creating a config, so environment errors leave inputs reusable.
+    import numpy
+    import scipy
+    import pandas
+    import sklearn
+    import matplotlib
+    import ruamel.yaml
+    import psutil
     manifest = json.loads((folder / "input_manifest.json").read_text())
     if manifest["uncertainty_mode"] != "exploratory_small_error":
         raise ValueError("This runner supports only the documented exploratory mode.")

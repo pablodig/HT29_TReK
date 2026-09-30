@@ -180,3 +180,33 @@ HT29_TReK/
   reduction after perturbation; positive values indicate increase.
 - VIPER outputs represent inferred regulator/protein activity, not gene
   expression.
+
+### Bonsai in `ht29_trek`
+
+Update the existing environment in a server terminal, then restart the notebook's
+`ht29_trek` kernel:
+
+```bash
+conda env update -n ht29_trek -f environment.yml
+conda activate ht29_trek
+```
+
+`environment.yml` includes Bonsai's runtime dependencies (`ruamel.yaml`, `psutil`,
+and the existing scientific stack), plus `networkx` for tree inspection. Python
+remains 3.11; we do not import the upstream Python-3.12+ dependency pins into this
+shared environment. Validate the environment on the server before a full fit.
+
+The reviewed upstream Bonsai repository has no `pyproject.toml` or `setup.py`, so
+it cannot be installed as a pip Git dependency in the YAML. It is executed from
+a pinned source checkout using the same `ht29_trek` Python. The saved 08b output
+confirms this checkout already exists on the server. For a **new installation only**:
+
+```bash
+mkdir -p /groups/ac2248_gp/pd2853/software
+git clone https://github.com/dhdegroot/Bonsai-data-representation.git /groups/ac2248_gp/pd2853/software/Bonsai-data-representation
+git -C /groups/ac2248_gp/pd2853/software/Bonsai-data-representation checkout b16ef6f0a164610327022c7d0b92de82b3596aad
+```
+
+Set `BONSAI_ROOT` in 08b to this checkout and run section 9 in an allocated CPU
+session. There is no notebook installation step. Old separate Bonsai environments
+are unused; this change does not delete them or any server results.
