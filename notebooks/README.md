@@ -81,6 +81,13 @@ After sections 1–7, run the section 8 settings cell and 8.2 directly to bypass
 large overview/comparison figures. New figures are shown inline; optional exports
 are PNG-only and refuse overwrites.
 
+The end of 8.2 expands the first-layer partner set into outer incoming neighborhoods.
+`EXPANSION_DEPTH` (default 2), `EXPANSION_PARTNERS_PER_NODE` (2), and
+`EXPANSION_CROSS_PAIRS` (10) control display size. Concentric network panels keep
+expansion pairs, measured reverses and ranked cross-pairs. The full directed matrix
+and searchable edge table retain every pair among selected nodes. Layer/parent
+provenance and shared scales are explicit; rings do not establish causal steps.
+
 Section 9 visualizes externally fitted protein-activity trees. It contains no job
 submission, fitting or input-export code. Section 9.1 reads run status. Each SLURM
 task prepares missing activity inputs from the existing 07b matrices using

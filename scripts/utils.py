@@ -2033,22 +2033,27 @@ def select_activity_network_view(effect_tables, n_edges=20, source=None):
 
 def plot_activity_network_view(view, title, source=None, label_edges=False,
                                metric="activity_change_after_knockdown",
-                               metric_label="VIPER activity", selection_note=None):
+                               metric_label="VIPER activity", selection_note=None,
+                               positions=None, node_layers=None, effect_limit=None):
     """Plot matched response graphs for one measurement layer and its own scale."""
     timepoints = list(view.timepoint.unique())
     nodes = sorted(set(view.source_target) | set(view.responding_regulator))
-    outer = [node for node in nodes if node != source]
-    angles = np.linspace(0, 2 * np.pi, len(outer), endpoint=False) + np.pi / 2
-    positions = {node: np.array([np.cos(a), np.sin(a)]) for node, a in zip(outer, angles)}
-    if source is not None:
-        positions[source] = np.array([0., 0.])
+    if positions is None:
+        outer = [node for node in nodes if node != source]
+        angles = np.linspace(0, 2 * np.pi, len(outer), endpoint=False) + np.pi / 2
+        positions = {node: np.array([np.cos(a), np.sin(a)]) for node, a in zip(outer, angles)}
+        if source is not None:
+            positions[source] = np.array([0., 0.])
+    extent = max(1., max(float(np.max(np.abs(point))) for point in positions.values())) * 1.45
+    layer_colors = {layer: plt.get_cmap("tab10")(layer % 10) for layer in set((node_layers or {}).values())}
     measured = view.loc[np.isfinite(view[metric])]
     if measured.empty:
         raise ValueError(f"No finite values for {metric}.")
-    limit = max(float(measured[metric].abs().max()), 1e-9)
+    limit = max(float(measured[metric].abs().max()), float(effect_limit or 0), 1e-9)
     norm = mpl.colors.Normalize(-limit, limit)
     cmap = plt.get_cmap("coolwarm")
-    fig, axes = plt.subplots(1, len(timepoints), figsize=(8 * len(timepoints), 8), squeeze=False)
+    panel_size = 10 if node_layers else 8
+    fig, axes = plt.subplots(1, len(timepoints), figsize=(panel_size * len(timepoints), panel_size), squeeze=False)
     # Use one node layout, color scale, edge-width scale, and axis extent for all panels.
     for ax, timepoint in zip(axes[0], timepoints):
         panel = view.loc[view.timepoint.eq(timepoint)]
@@ -2079,19 +2084,22 @@ def plot_activity_network_view(view, title, source=None, label_edges=False,
                         bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1))
         for node, position in positions.items():
             ax.scatter(*position, s=650 if node == source else 380,
-                       color="#ddd3ed" if node in set(view.source_target) else "#e2e8ed",
+                       color=layer_colors[node_layers[node]] if node_layers else ("#ddd3ed" if node in set(view.source_target) else "#e2e8ed"),
                        edgecolor="#334155", zorder=3)
             label_position = position * 1.16 if node != source else position + [0, -0.18]
             alignment = "center" if abs(position[0]) < 0.1 else "left" if position[0] > 0 else "right"
             ax.text(*label_position, node, ha=alignment, va="center", fontsize=9, fontweight="bold")
         missing = len(panel) - len(drawable)
         ax.set(title=f"{timepoint} | {len(drawable)} measured pairs; {missing} unavailable",
-               xlim=(-1.45, 1.45), ylim=(-1.45, 1.45), aspect="equal")
+               xlim=(-extent, extent), ylim=(-extent, extent), aspect="equal")
         ax.set_axis_off()
     fig.suptitle(title, fontsize=15, y=0.98)
     legend = [Line2D([0], [0], color="#555", lw=2, label="ARACNe connection present"),
               Line2D([0], [0], color="#555", lw=2, ls="--", label="No ARACNe annotation")]
-    fig.legend(handles=legend, loc="lower center", bbox_to_anchor=(0.5, 0.16), ncol=2, frameon=False)
+    if node_layers:
+        legend += [Line2D([0], [0], marker="o", linestyle="none", color=layer_colors[layer],
+                          label=f"Display layer {layer}") for layer in sorted(layer_colors)]
+    fig.legend(handles=legend, loc="lower center", bbox_to_anchor=(0.5, 0.16), ncol=3 if node_layers else 2, frameon=False)
     cax = fig.add_axes([0.34, 0.125, 0.32, 0.018])
     fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation="horizontal").set_label(
         f"{metric_label} after knockdown: decrease (blue) / increase (red)"
@@ -2660,4 +2668,140 @@ def plot_reciprocal_activity_heatmap(reciprocal_table, partners, focus):
              "Counts: guides matching the median sign / measured guides (zero counts for a zero median).\n"
              "Partner selection uses incoming effects across endpoints. Descriptive responses; no significance or feedback call.",
              ha="center", fontsize=9)
+    return fig
+
+
+def expand_reciprocal_activity_neighborhood(effect_tables, focus, first_partners,
+                                          depth=2, partners_per_node=2):
+    """Expand incoming neighborhoods, then retrieve all directed measurements among displayed targets."""
+    targets = set().union(*(set(table.source_target) for table in effect_tables.values()))
+    first_partners = list(dict.fromkeys(first_partners))
+    if depth < 1 or partners_per_node < 1:
+        raise ValueError("Expansion depth and partners per node must be positive display settings.")
+    if focus in first_partners or set(first_partners) - targets:
+        raise ValueError("First-layer partners must be other experimentally perturbed targets.")
+    layers = {focus: 0, **{gene: 1 for gene in first_partners}}
+    selections = [{"parent": focus, "partner": gene, "layer": 1} for gene in first_partners]
+    frontier = first_partners
+    for layer in range(2, depth + 1):
+        candidates = []
+        # Scan each full table once per layer, rather than once per frontier gene.
+        for table in effect_tables.values():
+            rows = table.responding_regulator.isin(frontier) & ~table.source_target.isin(layers)
+            rows &= np.isfinite(table.activity_change_after_knockdown)
+            candidate = table.loc[rows, ["source_target", "responding_regulator", "activity_change_after_knockdown"]].copy()
+            candidate["magnitude"] = candidate.activity_change_after_knockdown.abs()
+            candidates.append(candidate)
+        ranks = pd.concat(candidates).groupby(["responding_regulator", "source_target"], as_index=False).magnitude.max()
+        next_frontier = []
+        for parent in frontier:
+            ranked = ranks.loc[ranks.responding_regulator.eq(parent)].sort_values(
+                ["magnitude", "source_target"], ascending=[False, True], kind="stable").head(partners_per_node)
+            for row in ranked.itertuples():
+                selections.append({"parent": parent, "partner": row.source_target, "layer": layer})
+                next_frontier.append(row.source_target)
+        frontier = list(dict.fromkeys(next_frontier))
+        if not frontier:
+            break
+        layers.update({gene: layer for gene in frontier})
+    nodes = pd.DataFrame({"gene": list(layers), "layer": list(layers.values())})
+    selection_table = pd.DataFrame(selections, columns=["parent", "partner", "layer"])
+    # Include every ordered off-diagonal pair, with missing records retained explicitly.
+    pairs = pd.MultiIndex.from_product([nodes.gene, nodes.gene], names=["source_target", "responding_regulator"]).to_frame(index=False)
+    pairs = pairs.loc[pairs.source_target.ne(pairs.responding_regulator)]
+    parts = []
+    for timepoint, table in effect_tables.items():
+        selected = table.loc[table.source_target.isin(layers) & table.responding_regulator.isin(layers)].copy()
+        selected = selected.drop(columns="timepoint", errors="ignore")
+        selected["record_present"] = True
+        edges = pairs.merge(selected, on=["source_target", "responding_regulator"], how="left", validate="one_to_one")
+        present = edges.record_present.eq(True)
+        intervention = edges.source_target.isin(set(table.source_target))
+        readout = edges.responding_regulator.isin(set(table.responding_regulator))
+        finite = np.isfinite(edges.activity_change_after_knockdown)
+        edges["status"] = np.select(
+            [~intervention, ~readout, ~present, ~finite],
+            ["source perturbation unavailable", "response activity unavailable", "edge record unavailable", "nonfinite activity"],
+            default="measured",
+        )
+        edges["record_present"] = present
+        edges["source_layer"] = edges.source_target.map(layers)
+        edges["response_layer"] = edges.responding_regulator.map(layers)
+        edges.insert(0, "timepoint", timepoint)
+        parts.append(edges)
+    return nodes, selection_table, pd.concat(parts, ignore_index=True)
+
+
+def select_expanded_reciprocal_edges(edges, selection_table, n_cross_pairs=10):
+    """Keep expansion links and their reverses, plus ranked cross-pairs for graph readability."""
+    if n_cross_pairs < 0:
+        raise ValueError("The cross-pair display limit cannot be negative.")
+    expansion = set(zip(selection_table.partner, selection_table.parent))
+    required = expansion | {(right, left) for left, right in expansion}
+    pairs = pd.Series(list(zip(edges.source_target, edges.responding_regulator)), index=edges.index)
+    # Rank undirected cross-pairs jointly over both directions and timepoints.
+    cross = edges.loc[~pairs.isin(required) & np.isfinite(edges.activity_change_after_knockdown)].copy()
+    endpoints = [sorted(pair) for pair in zip(cross.source_target, cross.responding_regulator)]
+    cross["left"] = [pair[0] for pair in endpoints]
+    cross["right"] = [pair[1] for pair in endpoints]
+    cross["magnitude"] = cross.activity_change_after_knockdown.abs()
+    ranks = cross.groupby(["left", "right"], as_index=False).magnitude.max().sort_values(
+        ["magnitude", "left", "right"], ascending=[False, True, True], kind="stable").head(n_cross_pairs)
+    extra = set(zip(ranks.left, ranks.right))
+    kept = required | extra | {(right, left) for left, right in extra}
+    view = edges.loc[pairs.isin(kept)].copy()
+    selected_pairs = pd.Series(list(zip(view.source_target, view.responding_regulator)), index=view.index)
+    view["display_role"] = np.select(
+        [selected_pairs.isin(expansion), selected_pairs.isin(required)],
+        ["incoming expansion", "reverse expansion"], default="cross-link",
+    )
+    return view
+
+
+def reciprocal_layer_positions(nodes):
+    """Place display layers on fixed concentric rings shared by all timepoint panels."""
+    positions = {}
+    for layer, group in nodes.groupby("layer", sort=True):
+        if layer == 0:
+            positions.update({gene: np.array([0., 0.]) for gene in group.gene})
+            continue
+        angles = np.linspace(0, 2 * np.pi, len(group), endpoint=False) + np.pi / 2
+        positions.update({gene: layer * np.array([np.cos(angle), np.sin(angle)])
+                          for gene, angle in zip(group.gene, angles)})
+    return positions
+
+
+def plot_expanded_activity_matrix(edges, nodes, focus):
+    """Display all directed activity responses among selected nodes with a shared signed scale."""
+    timepoints = edges.timepoint.unique()
+    genes = nodes.gene.tolist()
+    finite = edges.loc[np.isfinite(edges.activity_change_after_knockdown), "activity_change_after_knockdown"]
+    if finite.empty:
+        raise ValueError("No finite responses among the displayed nodes.")
+    limit = max(float(finite.abs().max()), 1e-9)
+    cmap = plt.get_cmap("coolwarm").copy()
+    cmap.set_bad("#cbd5e1")
+    size = max(8, 0.35 * len(genes) + 3)
+    fig, axes = plt.subplots(1, len(timepoints), figsize=(size * len(timepoints), size), squeeze=False)
+    for ax, timepoint in zip(axes[0], timepoints):
+        panel = edges.loc[edges.timepoint.eq(timepoint)]
+        matrix = panel.pivot(index="source_target", columns="responding_regulator",
+                             values="activity_change_after_knockdown").reindex(index=genes, columns=genes)
+        image = ax.imshow(np.ma.masked_invalid(matrix.to_numpy()), cmap=cmap, vmin=-limit, vmax=limit)
+        for i in range(len(genes)):
+            ax.text(i, i, "×", ha="center", va="center", fontsize=8, color="#475569")
+        boundaries = nodes.groupby("layer", sort=True).size().cumsum().iloc[:-1] - 0.5
+        for boundary in boundaries:
+            ax.axhline(boundary, color="white", linewidth=1)
+            ax.axvline(boundary, color="white", linewidth=1)
+        ax.set_xticks(range(len(genes)), genes, rotation=90, fontsize=8)
+        ax.set_yticks(range(len(genes)), genes, fontsize=8)
+        ax.set(title=str(timepoint), xlabel="Responding regulator activity", ylabel="Knocked-down target")
+    fig.suptitle(f"{focus} expanded neighborhood | all directed measurements")
+    fig.subplots_adjust(left=0.12, right=0.89, bottom=0.24, top=0.90, wspace=0.48)
+    cax = fig.add_axes([0.93, 0.29, 0.014, 0.51])
+    fig.colorbar(image, cax=cax).set_label("VIPER activity change: decrease (blue) / increase (red)")
+    fig.text(0.5, 0.035, "Rows: interventions; columns: activity readouts. Gray: unavailable; ×: self-responses excluded.\n"
+             "White near zero: measured small responses. White separators mark display layers, not biological modules.\n"
+             "All selected-node pairs retained; graph cross-link limits do not apply to this matrix.", ha="center", fontsize=9)
     return fig
