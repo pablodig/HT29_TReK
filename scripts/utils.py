@@ -2523,3 +2523,141 @@ def plot_full_activity_network(effect_tables, source, label_count=20):
     fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), ax=axes.ravel().tolist(), shrink=0.55, label="VIPER activity change: decrease (blue) / increase (red)")
     fig.text(0.5, 0.03, f"Direction: center → rim. All finite responses, including zeros; no significance filter. Labels: top {label_count} by |effect| across endpoints.\nSpoke width: |effect|. These are perturbation responses, not confirmed direct regulatory interactions.", ha="center")
     return fig, view
+
+
+def summarize_incoming_reciprocal_effects(effect_tables, focus):
+    """Pair partner-KD → focus activity with focus-KD → partner activity at each endpoint."""
+    partners = sorted(set().union(*(set(t.source_target) for t in effect_tables.values())) - {focus})
+    if not partners:
+        raise ValueError("No other perturbations are available for reciprocal analysis.")
+    fields = ["activity_change_after_knockdown", "n_guides", "n_measured_guides",
+              "n_negative", "n_positive", "n_zero", "guide_sign_agreement",
+              "source_expression_log2fc", "source_self_activity", "response_expression_log2fc",
+              "aracne_edge_present", "aracne_mor", "aracne_likelihood"]
+    parts = []
+    for timepoint, table in effect_tables.items():
+        sources, responses = set(table.source_target), set(table.responding_regulator)
+        paired = pd.DataFrame({"partner": partners})
+        # Reindex to all perturbed targets; missing interventions/readouts stay explicitly missing.
+        for direction, subset, key in (
+            ("incoming", table.loc[table.responding_regulator.eq(focus) & table.source_target.ne(focus)], "source_target"),
+            ("outgoing", table.loc[table.source_target.eq(focus) & table.responding_regulator.ne(focus)], "responding_regulator"),
+        ):
+            columns = [c for c in fields if c in subset]
+            selected = subset[[key, *columns]].rename(columns={key: "partner"})
+            selected = selected.rename(columns={c: f"{direction}_{c}" for c in columns})
+            selected[f"{direction}_record_present"] = True
+            paired = paired.merge(selected, on="partner", how="left", validate="one_to_one")
+            present = paired[f"{direction}_record_present"].eq(True)
+            measured = np.isfinite(paired[f"{direction}_activity_change_after_knockdown"])
+            if direction == "incoming":
+                intervention = paired.partner.isin(sources)
+                readout = pd.Series(focus in responses, index=paired.index)
+                unavailable = ("partner perturbation unavailable", "focus activity unavailable")
+            else:
+                intervention = pd.Series(focus in sources, index=paired.index)
+                readout = paired.partner.isin(responses)
+                unavailable = ("focus perturbation unavailable", "partner activity unavailable")
+            paired[f"{direction}_status"] = np.select(
+                [~intervention, ~readout, ~present, ~measured],
+                [*unavailable, "edge record unavailable", "nonfinite activity"], default="measured",
+            )
+            paired[f"{direction}_record_present"] = present
+        incoming = paired.incoming_activity_change_after_knockdown
+        outgoing = paired.outgoing_activity_change_after_knockdown
+        # Response-sign patterns are descriptive; they are not feedback or epistasis calls.
+        finite = np.isfinite(incoming) & np.isfinite(outgoing)
+        paired["reciprocal_pattern"] = np.select(
+            [~finite, incoming.eq(0) | outgoing.eq(0), np.sign(incoming).eq(np.sign(outgoing))],
+            ["reciprocal unavailable", "zero in one or both", "same-sign responses"],
+            default="opposite-sign responses",
+        )
+        paired.insert(0, "timepoint", timepoint)
+        parts.append(paired)
+    result = pd.concat(parts, ignore_index=True)
+    # Rank only incoming responses, once across endpoints; no biological cutoff is imposed.
+    ranks = result.assign(magnitude=result.incoming_activity_change_after_knockdown.abs())
+    ranks = ranks.loc[np.isfinite(ranks.magnitude)].groupby("partner").magnitude.max()
+    ranks = ranks.rename("max_abs_incoming_effect").reset_index().sort_values(
+        ["max_abs_incoming_effect", "partner"], ascending=[False, True], kind="stable")
+    ranks["incoming_display_rank"] = np.arange(1, len(ranks) + 1)
+    result = result.merge(ranks, on="partner", how="left", validate="many_to_one")
+    return result.sort_values(["incoming_display_rank", "partner", "timepoint"], na_position="last")
+
+
+def select_incoming_reciprocal_view(reciprocal_table, focus, n_partners=8, partners=None):
+    """Select a fixed partner set for display and restore both directed edge records."""
+    if partners is None:
+        ranked = reciprocal_table.loc[reciprocal_table.incoming_display_rank.notna()]
+        partners = ranked.drop_duplicates("partner").sort_values("incoming_display_rank").head(n_partners).partner.tolist()
+    else:
+        partners = list(dict.fromkeys(partners))
+        unknown = set(partners) - set(reciprocal_table.partner)
+        if unknown:
+            raise ValueError(f"Partners are not experimental perturbation targets: {sorted(unknown)}")
+    if not partners:
+        raise ValueError(f"No finite incoming effects on {focus}; inspect measurement status before plotting.")
+    selected = reciprocal_table.loc[reciprocal_table.partner.isin(partners)].copy()
+    # Build the existing plotting schema, preserving missing and zero reverse effects.
+    parts = []
+    for direction in ("incoming", "outgoing"):
+        prefix = direction + "_"
+        columns = [c for c in selected if c.startswith(prefix) and c != "incoming_display_rank"]
+        edges = selected[["timepoint", "partner", *columns]].rename(
+            columns={c: c[len(prefix):] for c in columns})
+        edges["source_target"] = edges.partner if direction == "incoming" else focus
+        edges["responding_regulator"] = focus if direction == "incoming" else edges.partner
+        edges["direction"] = direction
+        parts.append(edges)
+    return partners, pd.concat(parts, ignore_index=True)
+
+
+def plot_reciprocal_activity_heatmap(reciprocal_table, partners, focus):
+    """Show signed scores and agreeing/measured guide counts with one scale across endpoints."""
+    timepoints = reciprocal_table.timepoint.unique()
+    subset = reciprocal_table.loc[reciprocal_table.partner.isin(partners)]
+    values = subset[["incoming_activity_change_after_knockdown", "outgoing_activity_change_after_knockdown"]].to_numpy()
+    finite = values[np.isfinite(values)]
+    if not len(finite):
+        raise ValueError("No finite reciprocal measurements for this display.")
+    limit = max(float(np.abs(finite).max()), 1e-9)
+    cmap = plt.get_cmap("coolwarm").copy()
+    cmap.set_bad("#d1d5db")
+    height = max(5, 0.7 * len(partners) + 2.8)
+    fig, axes = plt.subplots(1, len(timepoints), figsize=(7 * len(timepoints), height), squeeze=False)
+    short_status = {"partner perturbation unavailable": "No partner KD",
+                    "focus perturbation unavailable": f"No {focus} KD",
+                    "focus activity unavailable": f"No {focus} readout",
+                    "partner activity unavailable": "No partner readout",
+                    "edge record unavailable": "No edge record", "nonfinite activity": "NA score"}
+    for ax, timepoint in zip(axes[0], timepoints):
+        panel = subset.loc[subset.timepoint.eq(timepoint)].set_index("partner").loc[partners]
+        matrix = panel[["incoming_activity_change_after_knockdown", "outgoing_activity_change_after_knockdown"]].to_numpy()
+        matrix = np.ma.masked_invalid(matrix)
+        image = ax.imshow(matrix, cmap=cmap, vmin=-limit, vmax=limit, aspect="auto")
+        for row, partner in enumerate(partners):
+            for col, direction in enumerate(("incoming", "outgoing")):
+                record = panel.loc[partner]
+                score = record[f"{direction}_activity_change_after_knockdown"]
+                status = record[f"{direction}_status"]
+                if status == "measured":
+                    sign = "negative" if score < 0 else "positive" if score > 0 else "zero"
+                    agreeing = int(record[f"{direction}_n_{sign}"])
+                    measured = int(record[f"{direction}_n_measured_guides"])
+                    text = f"{score:+.2f}\n{agreeing}/{measured} guides"
+                else:
+                    text = short_status[status]
+                color = "white" if np.isfinite(score) and abs(score) > 0.65 * limit else "black"
+                ax.text(col, row, text, ha="center", va="center", fontsize=9, color=color)
+        ax.set_xticks([0, 1], [f"Partner KD →\n{focus} activity", f"{focus} KD →\npartner activity"])
+        ax.set_yticks(range(len(partners)), partners)
+        ax.set(title=str(timepoint), xlabel="Measured perturbation → activity direction", ylabel="Partner target")
+    fig.suptitle(f"{focus}: incoming and reverse activity responses")
+    fig.subplots_adjust(left=0.12, right=0.86, bottom=0.31, top=0.88, wspace=0.55)
+    cax = fig.add_axes([0.90, 0.33, 0.018, 0.46])
+    fig.colorbar(image, cax=cax).set_label("VIPER activity change: decrease (blue) / increase (red)")
+    fig.text(0.5, 0.035, "Gray: unavailable measurements; white near zero: measured small responses.\n"
+             "Counts: guides matching the median sign / measured guides (zero counts for a zero median).\n"
+             "Partner selection uses incoming effects across endpoints. Descriptive responses; no significance or feedback call.",
+             ha="center", fontsize=9)
+    return fig

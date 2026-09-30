@@ -71,6 +71,16 @@ own measurement units and scale.
 Section 8 also includes an uncapped per-perturbation activity network and a searchable
 response table. All finite off-diagonal responses are shown; only labels are limited.
 
+Section 8.2 adds incoming/reciprocal responses for `FOCUS_TARGET`: a full paired
+experimental-target table, matched incoming/outgoing graphs, signed heatmaps,
+guide counts/efficacy, and a raw-guide drill-down. Partners are ranked by maximum
+incoming effect across endpoints; `RECIPROCAL_DISPLAY_PARTNERS` controls figure size
+and `RECIPROCAL_PARTNERS` optionally selects a manual list. Zero and unavailable
+counterparts remain distinct; no biological thresholds or feedback claims are added.
+After sections 1–7, run the section 8 settings cell and 8.2 directly to bypass the
+large overview/comparison figures. New figures are shown inline; optional exports
+are PNG-only and refuse overwrites.
+
 Section 9 visualizes externally fitted protein-activity trees. It contains no job
 submission, fitting or input-export code. Section 9.1 reads run status. Each SLURM
 task prepares missing activity inputs from the existing 07b matrices using
