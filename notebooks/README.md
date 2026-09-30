@@ -72,8 +72,9 @@ Section 8 also includes an uncapped per-perturbation activity network and a sear
 response table. All finite off-diagonal responses are shown; only labels are limited.
 
 Section 9 visualizes externally fitted protein-activity trees. It contains no job
-submission or fitting code. Section 9.1 reads run status; set `EXPORT_BONSAI_INPUTS=True`
-only for one-time preparation of a new run. Submit
+submission, fitting or input-export code. Section 9.1 reads run status. Each SLURM
+task prepares missing activity inputs from the existing 07b matrices using
+`scripts/prepare_bonsai_inputs.py` and reuses complete exports. Submit
 `slurms/run_ht29_trek_bonsai_activity.slurm` separately from a server terminal using
 the root README instructions. Task 0 is 1d, task 1 is 4d (sequential); default
 resources are 1 CPU, 100 GB and 48 hours per task. Full Bonsai runs live under

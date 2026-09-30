@@ -208,9 +208,13 @@ git -C /groups/ac2248_gp/pd2853/software/Bonsai-data-representation checkout b16
 ```
 
 Bonsai fitting is submitted separately from the notebook. The source path is set
-by `BONSAI_ROOT` in the SLURM environment (default: the checkout above). Prepare
-inputs once in 08b section 9.1 by enabling `EXPORT_BONSAI_INPUTS`, then restore it
-to `False`. The default run is stored under:
+by `BONSAI_ROOT` in the SLURM environment (default: the checkout above). Each task
+first runs `scripts/prepare_bonsai_inputs.py`: missing exports are created from the
+existing 07b signature/activity `.h5ad` files under `DATA_ROOT`, with the same
+provenance checks, target exclusions, shared features and signed scores as 08b.
+Complete exports are reused; partial input directories require inspection. No
+upstream signatures or VIPER scores are recalculated. No notebook export is required.
+The default run is stored under:
 
 ```text
 /groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/bonsai/guide_responses_exploratory_v1/
@@ -236,7 +240,8 @@ would leave most cores idle. Extra CPUs require a separate MPI implementation.
 Logs are `logs/ht29-bonsai-activity-<job>_<task>.out` and `.err`; inspect jobs with
 `squeue -u "$USER"`. No jobs are launched from the notebook.
 
-For a custom dataset/run, pass its run directory as the script's first argument;
+For a custom dataset, explicitly export `SOURCE_DATASET` and `DATA_ROOT` before
+submission. For a custom run, pass its run directory as the script's first argument;
 set `BONSAI_INPUT_ROOT` to the identical path in the notebook. Full Bonsai output
 remains under the selected data root. Only deliberately selected lightweight
 figures/tables belong in `PROJECT_ROOT/results/`.

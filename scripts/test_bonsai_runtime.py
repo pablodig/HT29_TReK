@@ -45,6 +45,14 @@ class BonsaiRuntimeTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("Run already started", result.stderr)
 
+    def test_missing_manifest_reports_preparation_step(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = self.run_cli(directory)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Bonsai inputs missing", result.stderr)
+            self.assertIn("prepare_bonsai_inputs.py", result.stderr)
+            self.assertFalse((Path(directory) / "bonsai_config.yaml").exists())
+
     def test_slurm_routes_both_activity_endpoints(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -57,13 +65,15 @@ class BonsaiRuntimeTests(unittest.TestCase):
             conda.write_text(f'#!/usr/bin/env bash\nprintf "%s\\n" "{root}"\n')
             python = bin_dir / "python"
             # Record arguments/backend/thread count instead of launching an expensive fit.
-            python.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$@" "$MPLBACKEND" "$OMP_NUM_THREADS" > "$DISPATCH_LOG"\n')
+            python.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$@" "$MPLBACKEND" "$OMP_NUM_THREADS" >> "$DISPATCH_LOG"\n')
             for executable in (conda, python):
                 executable.chmod(0o755)
             for task, timepoint, input_root in ((0, "1d", "/custom inputs"),
                                                (1, "4d", "/custom inputs"),
                                                (0, "1d", None)):
                 log = root / f"dispatch_{task}.txt"
+                if log.exists():
+                    log.unlink()
                 env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ["PATH"],
                            PROJECT_ROOT=str(PROJECT), SLURM_ARRAY_TASK_ID=str(task),
                            SLURM_ARRAY_JOB_ID="test", CONDA_ENV="ht29_trek",
@@ -80,6 +90,9 @@ class BonsaiRuntimeTests(unittest.TestCase):
                 expected_root = input_root or "/server/data/HT29_TReK_AJ065G_salvaged/bonsai/guide_responses_exploratory_v1"
                 self.assertIn(f"{expected_root}/{timepoint}_activity", args)
                 self.assertIn("--skip-completed", args)
+                self.assertLess(args.index("scripts/prepare_bonsai_inputs.py"), args.index("scripts/run_bonsai.py"))
+                self.assertIn("--data-root", args)
+                self.assertIn("--source-dataset", args)
                 self.assertEqual(args[-2:], ["Agg", "1"])
 
 

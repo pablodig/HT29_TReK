@@ -35,6 +35,14 @@ def main():
             f"Run already started at {folder}. It may still be running; inspect its logs/job status. "
             "Existing files are preserved. A stopped fit is not automatically resumed."
         )
+    required = ("input_manifest.json", "features.txt", "cellID.txt", "geneID.txt", "annotations/guides.tsv")
+    missing = [name for name in required if not (folder / name).is_file()]
+    if missing:
+        raise FileNotFoundError(
+            f"Bonsai inputs missing in {folder}: {', '.join(missing)}. "
+            "Submit slurms/run_ht29_trek_bonsai_activity.slurm to prepare inputs and fit, "
+            "or run scripts/prepare_bonsai_inputs.py first."
+        )
     if not (root / "bonsai/bonsai_main.py").is_file():
         raise FileNotFoundError(f"Bonsai source missing at {root}; see the repository README setup instructions.")
     # Check dependencies before creating a config, so environment errors leave inputs reusable.

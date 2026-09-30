@@ -37,6 +37,13 @@ export MPLBACKEND=Agg
 
 printf 'Job %s task %s: %s activity\nInput: %s\n' \
     "${SLURM_ARRAY_JOB_ID}" "${SLURM_ARRAY_TASK_ID}" "${timepoint}" "${BONSAI_INPUT_ROOT}"
+# Prepare missing input matrices before fitting; complete exports are reused.
+python -u scripts/prepare_bonsai_inputs.py \
+    --data-root "${DATA_ROOT}" \
+    --source-dataset "${SOURCE_DATASET}" \
+    --timepoint "${timepoint}" \
+    --output-dir "${BONSAI_INPUT_ROOT}"
+
 python -u scripts/run_bonsai.py \
     --bonsai-root "${BONSAI_ROOT}" \
     --input-dir "${BONSAI_INPUT_ROOT}/${timepoint}_activity" \

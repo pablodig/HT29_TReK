@@ -2209,6 +2209,57 @@ def plot_expression_activity_comparison(effect_tables, source=None):
     return fig, pd.DataFrame(summaries)
 
 
+def load_bonsai_input_matrices(data_root, source_dataset, timepoint):
+    """Read 07b inputs with the alignment, provenance and exclusions used in 08b."""
+    from pathlib import Path
+
+    data_root = Path(data_root)
+    signature_path = (data_root / "analysis/02b_pyviper_metacell_signature_generation/matrices"
+                      / "HT29_TReK_legacy_assigned_feature_name_pyviper_metacell_log2fc_signature.h5ad")
+    activity_path = data_root / "VIPER_activity/HT29_TReK_metacell_matched_interactome_pyviper_activity.h5ad"
+    for path in (signature_path, activity_path):
+        if not path.is_file():
+            raise FileNotFoundError(f"Required existing 07b input missing: {path}")
+    print("Preparing Bonsai inputs from selected dataset:", source_dataset, data_root, flush=True)
+    signature = ad.read_h5ad(signature_path)
+    inferred = ad.read_h5ad(activity_path)
+    # Preserve the existing uncentered aREA activity interpretation and dataset provenance.
+    provenance = inferred.uns["ht29_trek_pyviper"]
+    if (provenance["source_dataset"] != source_dataset
+            or Path(provenance["signature_input_h5ad"]) != signature_path
+            or provenance["signature_centering"] != "none" or provenance["enrichment"] != "area"):
+        raise ValueError("Activity provenance does not match the selected uncentered aREA workflow.")
+    if data_root not in Path(provenance["interactome_path"]).parents:
+        raise ValueError("Activity interactome belongs to another dataset.")
+    for obj in (signature, inferred):
+        if not obj.obs_names.is_unique or not obj.var_names.is_unique:
+            raise ValueError("Duplicate matrix identifiers; resolve before alignment.")
+    shared = signature.obs_names.intersection(inferred.obs_names)
+    features = inferred.var_names.intersection(signature.var_names)
+    for label, obj in (("expression", signature), ("activity", inferred)):
+        print(f"{label}: signatures retained={len(shared)}, dropped={obj.n_obs - len(shared)}; "
+              f"features retained={len(features)}, dropped={obj.n_vars - len(features)}", flush=True)
+    if shared.empty or features.empty:
+        raise ValueError("No shared guide signatures or regulator features.")
+    # Keep signature row order and activity feature order, exactly as in notebook 08b.
+    metadata = signature.obs.loc[shared].copy()
+    keys = ("timepoint", "legacy_assigned_feature_name", "legacy_silenced_gene")
+    for key in keys:
+        if not metadata[key].astype(str).equals(inferred.obs.loc[shared, key].astype(str)):
+            raise ValueError(f"Mismatched metadata: {key}")
+    excluded = {"CONTROL", "NA", "UNASSIGNED", "LEGACY_MISSING", "MULTIPLE_GUIDES",
+                "MULTI_GUIDE_MULTI_GENE", "nan", "None"}
+    valid = ~metadata.legacy_silenced_gene.astype(str).isin(excluded)
+    print("Target-label exclusions:", int((~valid).sum()), flush=True)
+    metadata = metadata.loc[valid & metadata.timepoint.astype(str).eq(timepoint)].copy()
+    expression = pd.DataFrame(to_dense(signature[metadata.index, features].X),
+                              index=metadata.index, columns=features)
+    activity = pd.DataFrame(to_dense(inferred[metadata.index, features].X),
+                            index=metadata.index, columns=features)
+    # The shared export helper checks missing labels, duplicate guides and invalid features.
+    return expression, activity, metadata, signature_path, activity_path
+
+
 def audit_bonsai_inputs(expression, activity, metadata, timepoints=("1d", "4d"),
                         layers=("expression", "activity")):
     """Audit paired guide matrices without dropping, imputing, or scaling features."""
@@ -2293,7 +2344,7 @@ def bonsai_run_status(input_dir):
     inputs = ("features.txt", "cellID.txt", "geneID.txt",
               "annotations/guides.tsv", "input_manifest.json")
     if not folder.exists():
-        return "Inputs missing: export in section 9.1 or check BONSAI_INPUT_ROOT."
+        return "Inputs missing: the SLURM job prepares them from the existing 07b matrices."
     missing = [name for name in inputs if not (folder / name).is_file()]
     if missing:
         return "Incomplete inputs: " + ", ".join(missing)
