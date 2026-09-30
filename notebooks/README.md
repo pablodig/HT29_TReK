@@ -83,10 +83,16 @@ are PNG-only and refuse overwrites.
 
 The end of 8.2 expands the first-layer partner set into outer incoming neighborhoods.
 `EXPANSION_DEPTH` (default 2), `EXPANSION_PARTNERS_PER_NODE` (2), and
-`EXPANSION_CROSS_PAIRS` (10) control display size. Concentric network panels keep
-expansion pairs, measured reverses and ranked cross-pairs. The full directed matrix
-and searchable edge table retain every pair among selected nodes. Layer/parent
-provenance and shared scales are explicit; rings do not establish causal steps.
+`EXPANSION_CROSS_PAIRS` (10) control display size. `EXPANSION_MIN_ABS_ACTIVITY`
+(2.0) requires incoming effects at or beyond ±2 at either endpoint for each
+expansion layer, including first-layer seeds. Each plotted arrow must independently
+pass that cutoff at its own endpoint; weak reverses are omitted from the graph.
+Cross-pairs are ranked among qualifying pairs. Increase `RECIPROCAL_DISPLAY_PARTNERS`
+for more seed candidates, or set the cutoff to 0.0 to restore the previous view.
+The full directed matrix and searchable table retain every pair among selected
+nodes, including weak/zero/missing counterparts. The cutoff is on guide-median
+activity magnitude, not statistical significance. Layer/parent provenance and
+shared scales are explicit; rings do not establish causal steps.
 
 Section 9 visualizes externally fitted protein-activity trees. It contains no job
 submission, fitting or input-export code. Section 9.1 reads run status. Each SLURM

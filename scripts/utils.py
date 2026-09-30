@@ -2034,7 +2034,8 @@ def select_activity_network_view(effect_tables, n_edges=20, source=None):
 def plot_activity_network_view(view, title, source=None, label_edges=False,
                                metric="activity_change_after_knockdown",
                                metric_label="VIPER activity", selection_note=None,
-                               positions=None, node_layers=None, effect_limit=None):
+                               positions=None, node_layers=None, effect_limit=None,
+                               min_abs_effect=0):
     """Plot matched response graphs for one measurement layer and its own scale."""
     timepoints = list(view.timepoint.unique())
     nodes = sorted(set(view.source_target) | set(view.responding_regulator))
@@ -2057,7 +2058,9 @@ def plot_activity_network_view(view, title, source=None, label_edges=False,
     # Use one node layout, color scale, edge-width scale, and axis extent for all panels.
     for ax, timepoint in zip(axes[0], timepoints):
         panel = view.loc[view.timepoint.eq(timepoint)]
-        drawable = panel.loc[np.isfinite(panel[metric])]
+        finite = np.isfinite(panel[metric])
+        # Threshold each directed measurement at its own endpoint, including reverses.
+        drawable = panel.loc[finite & panel[metric].abs().ge(min_abs_effect)]
         pairs = set(zip(drawable.source_target, drawable.responding_regulator))
         for row in drawable.itertuples():
             value = getattr(row, metric)
@@ -2089,8 +2092,12 @@ def plot_activity_network_view(view, title, source=None, label_edges=False,
             label_position = position * 1.16 if node != source else position + [0, -0.18]
             alignment = "center" if abs(position[0]) < 0.1 else "left" if position[0] > 0 else "right"
             ax.text(*label_position, node, ha=alignment, va="center", fontsize=9, fontweight="bold")
-        missing = len(panel) - len(drawable)
-        ax.set(title=f"{timepoint} | {len(drawable)} measured pairs; {missing} unavailable",
+        missing = int((~finite).sum())
+        hidden = int(finite.sum()) - len(drawable)
+        panel_title = f"{timepoint} | {len(drawable)} measured pairs; {missing} unavailable"
+        if min_abs_effect > 0:
+            panel_title += f"; {hidden} below cutoff"
+        ax.set(title=panel_title,
                xlim=(-extent, extent), ylim=(-extent, extent), aspect="equal")
         ax.set_axis_off()
     fig.suptitle(title, fontsize=15, y=0.98)
@@ -2672,23 +2679,38 @@ def plot_reciprocal_activity_heatmap(reciprocal_table, partners, focus):
 
 
 def expand_reciprocal_activity_neighborhood(effect_tables, focus, first_partners,
-                                          depth=2, partners_per_node=2):
-    """Expand incoming neighborhoods, then retrieve all directed measurements among displayed targets."""
+                                          depth=2, partners_per_node=2, min_abs_effect=0):
+    """Expand on above-cutoff incoming effects; retrieve full measurements among selected targets."""
     targets = set().union(*(set(table.source_target) for table in effect_tables.values()))
     first_partners = list(dict.fromkeys(first_partners))
     if depth < 1 or partners_per_node < 1:
         raise ValueError("Expansion depth and partners per node must be positive display settings.")
+    if not np.isfinite(min_abs_effect) or min_abs_effect < 0:
+        raise ValueError("The activity display cutoff must be finite and nonnegative.")
     if focus in first_partners or set(first_partners) - targets:
         raise ValueError("First-layer partners must be other experimentally perturbed targets.")
+    # Apply the same incoming-effect criterion to seeds and every subsequent layer.
+    # A zero cutoff preserves the previous display, including manual missing seeds.
+    if min_abs_effect > 0:
+        qualifying = set()
+        for table in effect_tables.values():
+            incoming = table.responding_regulator.eq(focus) & table.source_target.isin(first_partners)
+            incoming &= np.isfinite(table.activity_change_after_knockdown)
+            incoming &= table.activity_change_after_knockdown.abs().ge(min_abs_effect)
+            qualifying.update(table.loc[incoming, "source_target"])
+        first_partners = [gene for gene in first_partners if gene in qualifying]
     layers = {focus: 0, **{gene: 1 for gene in first_partners}}
     selections = [{"parent": focus, "partner": gene, "layer": 1} for gene in first_partners]
     frontier = first_partners
     for layer in range(2, depth + 1):
+        if not frontier:
+            break
         candidates = []
         # Scan each full table once per layer, rather than once per frontier gene.
         for table in effect_tables.values():
             rows = table.responding_regulator.isin(frontier) & ~table.source_target.isin(layers)
             rows &= np.isfinite(table.activity_change_after_knockdown)
+            rows &= table.activity_change_after_knockdown.abs().ge(min_abs_effect)
             candidate = table.loc[rows, ["source_target", "responding_regulator", "activity_change_after_knockdown"]].copy()
             candidate["magnitude"] = candidate.activity_change_after_knockdown.abs()
             candidates.append(candidate)
@@ -2732,15 +2754,19 @@ def expand_reciprocal_activity_neighborhood(effect_tables, focus, first_partners
     return nodes, selection_table, pd.concat(parts, ignore_index=True)
 
 
-def select_expanded_reciprocal_edges(edges, selection_table, n_cross_pairs=10):
-    """Keep expansion links and their reverses, plus ranked cross-pairs for graph readability."""
+def select_expanded_reciprocal_edges(edges, selection_table, n_cross_pairs=10, min_abs_effect=0):
+    """Keep expansion pairs and qualifying cross-pairs, including their weak/missing counterparts."""
     if n_cross_pairs < 0:
         raise ValueError("The cross-pair display limit cannot be negative.")
+    if not np.isfinite(min_abs_effect) or min_abs_effect < 0:
+        raise ValueError("The activity display cutoff must be finite and nonnegative.")
     expansion = set(zip(selection_table.partner, selection_table.parent))
     required = expansion | {(right, left) for left, right in expansion}
-    pairs = pd.Series(list(zip(edges.source_target, edges.responding_regulator)), index=edges.index)
+    pairs = pd.Series(list(zip(edges.source_target, edges.responding_regulator)), index=edges.index, dtype=object)
     # Rank undirected cross-pairs jointly over both directions and timepoints.
     cross = edges.loc[~pairs.isin(required) & np.isfinite(edges.activity_change_after_knockdown)].copy()
+    # Rank only qualifying cross-pairs; retain their full counterpart records below.
+    cross = cross.loc[cross.activity_change_after_knockdown.abs().ge(min_abs_effect)]
     endpoints = [sorted(pair) for pair in zip(cross.source_target, cross.responding_regulator)]
     cross["left"] = [pair[0] for pair in endpoints]
     cross["right"] = [pair[1] for pair in endpoints]
@@ -2750,7 +2776,7 @@ def select_expanded_reciprocal_edges(edges, selection_table, n_cross_pairs=10):
     extra = set(zip(ranks.left, ranks.right))
     kept = required | extra | {(right, left) for left, right in extra}
     view = edges.loc[pairs.isin(kept)].copy()
-    selected_pairs = pd.Series(list(zip(view.source_target, view.responding_regulator)), index=view.index)
+    selected_pairs = pd.Series(list(zip(view.source_target, view.responding_regulator)), index=view.index, dtype=object)
     view["display_role"] = np.select(
         [selected_pairs.isin(expansion), selected_pairs.isin(required)],
         ["incoming expansion", "reverse expansion"], default="cross-link",
