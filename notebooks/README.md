@@ -94,6 +94,17 @@ nodes, including weak/zero/missing counterparts. The cutoff is on guide-median
 activity magnitude, not statistical significance. Layer/parent provenance and
 shared scales are explicit; rings do not establish causal steps.
 
+Section 8.3 builds one dataset-wide, unrooted network from all perturbation targets
+and all activity readouts, retaining separate 1d/4d scores on a shared spectral
+layout. It first renders every finite off-diagonal response without an edge cap,
+then shows the complete directed-response matrix. Only text labels are limited.
+`UNIFIED_MIN_ABS_ACTIVITY` starts at 0.0; after inspecting the full graph, set it
+to e.g. 2.0 and rerun the optional trimming cell. Trimming changes arrows only;
+all nodes, coordinates, scales and full measurements remain fixed. Dense edges
+are rasterized in batches; full rendering may still take time on the server.
+No PHB2/focus/expansion cells are needed: run sections 1–7, the section 8 imports,
+then 8.3. No upstream universe, normalization or biological filter is changed.
+
 Section 9 visualizes externally fitted protein-activity trees. It contains no job
 submission, fitting or input-export code. Section 9.1 reads run status. Each SLURM
 task prepares missing activity inputs from the existing 07b matrices using

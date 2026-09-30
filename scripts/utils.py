@@ -2831,3 +2831,208 @@ def plot_expanded_activity_matrix(edges, nodes, focus):
              "White near zero: measured small responses. White separators mark display layers, not biological modules.\n"
              "All selected-node pairs retained; graph cross-link limits do not apply to this matrix.", ha="center", fontsize=9)
     return fig
+
+
+def build_unified_activity_matrices(effect_tables):
+    """Retain all perturbation targets/readouts and their original off-diagonal scores."""
+    sources = sorted(set().union(*(set(t.source_target) for t in effect_tables.values())))
+    responses = sorted(set().union(*(set(t.responding_regulator) for t in effect_tables.values())))
+    genes = sorted(set(sources) | set(responses))
+    nodes = pd.DataFrame({"gene": genes})
+    nodes["is_perturbed"] = nodes.gene.isin(sources)
+    matrices = {}
+    for timepoint, table in effect_tables.items():
+        # Missing interventions/readouts remain NaN; self-responses stay in the QC table.
+        off_diagonal = table.loc[table.source_target.ne(table.responding_regulator)]
+        matrices[timepoint] = off_diagonal.pivot(
+            index="source_target", columns="responding_regulator",
+            values="activity_change_after_knockdown",
+        ).reindex(index=sources, columns=responses)
+    return nodes, matrices
+
+
+def unified_activity_layout(nodes, matrices, seed=42):
+    """Use the full magnitude-weighted graph for a reproducible, unrooted spectral layout."""
+    from scipy.sparse.linalg import eigsh
+
+    genes = pd.Index(nodes.gene)
+    weights = np.zeros((len(genes), len(genes)))
+    for matrix in matrices.values():
+        rows, cols = genes.get_indexer(matrix.index), genes.get_indexer(matrix.columns)
+        values = matrix.to_numpy()
+        # Zero denotes no geometric attraction only; original missing/zero scores are intact.
+        magnitudes = np.where(np.isfinite(values), np.abs(values), 0.)
+        weights[np.ix_(rows, cols)] = np.maximum(weights[np.ix_(rows, cols)], magnitudes)
+    # Layout alone ignores direction/sign and takes max |effect| over both directions/endpoints.
+    weights = np.maximum(weights, weights.T)
+    np.fill_diagonal(weights, 0.)
+    strength = weights.sum(axis=1)
+    active = np.flatnonzero(strength > 0)
+    isolated = np.flatnonzero(strength == 0)
+    coordinates = np.zeros((len(genes), 2))
+    rng = np.random.default_rng(seed)
+    if len(active) > 3:
+        adjacency = weights[np.ix_(active, active)]
+        degree = strength[active] ** -0.5
+        adjacency *= degree[:, None] * degree[None, :]
+        # The top nontrivial normalized-adjacency eigenvectors give the display coordinates.
+        values, vectors = eigsh(adjacency, k=3, which="LA", v0=rng.normal(size=len(active)), tol=1e-5)
+        coordinates[active] = vectors[:, np.argsort(values)[::-1][1:3]]
+        coordinates[active] -= coordinates[active].mean(axis=0)
+        scale = np.max(np.abs(coordinates[active]))
+        coordinates[active] /= max(scale, 1e-12)
+        # Tiny reproducible jitter separates coincident vertices without defining new links.
+        coordinates[active] += rng.normal(scale=0.004, size=(len(active), 2))
+    elif len(active):
+        angles = np.linspace(0, 2 * np.pi, len(active), endpoint=False)
+        coordinates[active] = np.column_stack((np.cos(angles), np.sin(angles)))
+    if len(isolated):
+        # Nodes with only zero/missing responses are retained, placed outside the weighted layout.
+        angles = np.linspace(0, 2 * np.pi, len(isolated), endpoint=False)
+        coordinates[isolated] = 1.2 * np.column_stack((np.cos(angles), np.sin(angles)))
+    positions = pd.DataFrame(coordinates, index=genes, columns=["x", "y"])
+    positions["layout_strength"] = strength
+    return positions
+
+
+def _rasterize_unified_activity_edges(matrix, positions, limit, cutoff, extent,
+                                    pixels=1000, batch_size=50000):
+    """Render every qualifying directed edge in bounded batches, avoiding millions of artists."""
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.collections import LineCollection
+    from matplotlib.figure import Figure
+
+    values = matrix.to_numpy()
+    finite = np.isfinite(values)
+    eligible = finite & (np.abs(values) >= cutoff)
+    eligible &= matrix.index.to_numpy()[:, None] != matrix.columns.to_numpy()[None, :]
+    row, col = np.nonzero(eligible)
+    scores = values[row, col]
+    # Draw stronger arrows last, without discarding weaker measurements.
+    order = np.argsort(np.abs(scores), kind="stable")
+    source_xy = positions.loc[matrix.index, ["x", "y"]].to_numpy()
+    response_xy = positions.loc[matrix.columns, ["x", "y"]].to_numpy()
+    fig = Figure(figsize=(pixels / 100, pixels / 100), dpi=100, facecolor=(1, 1, 1, 0))
+    canvas = FigureCanvasAgg(fig)
+    ax = fig.add_axes([0, 0, 1, 1], xlim=(-extent, extent), ylim=(-extent, extent))
+    ax.set_axis_off()
+    ax.patch.set_alpha(0)
+    image = np.ones((pixels, pixels, 3), dtype=np.float32)
+    cmap, norm = plt.get_cmap("coolwarm"), mpl.colors.Normalize(-limit, limit)
+    for offset in range(0, len(order), batch_size):
+        selected = order[offset:offset + batch_size]
+        start, end = source_xy[row[selected]], response_xy[col[selected]]
+        delta = end - start
+        length = np.linalg.norm(delta, axis=1)
+        unit = delta / np.maximum(length[:, None], 1e-12)
+        perpendicular = np.column_stack((-unit[:, 1], unit[:, 0]))
+        # Separate reverse directions slightly; place arrowheads before the destination node.
+        shift = 0.003 * extent * perpendicular
+        start, end = start + shift, end + shift
+        tip = start + 0.82 * delta
+        head = np.minimum(0.018 * extent, 0.12 * length)[:, None]
+        left = tip - head * unit + 0.45 * head * perpendicular
+        right = tip - head * unit - 0.45 * head * perpendicular
+        segments = np.stack((np.stack((start, end), axis=1),
+                             np.stack((left, tip), axis=1), np.stack((right, tip), axis=1)), axis=1)
+        magnitude = np.abs(scores[selected]) / limit
+        colors = cmap(norm(scores[selected]))
+        colors[:, 3] = 0.04 + 0.50 * magnitude
+        collection = LineCollection(segments.reshape(-1, 2, 2), colors=np.repeat(colors, 3, axis=0),
+                                    linewidths=np.repeat(0.15 + magnitude, 3))
+        ax.add_collection(collection)
+        canvas.draw()
+        overlay = np.asarray(canvas.buffer_rgba(), dtype=np.float32) / 255.
+        alpha = overlay[:, :, 3:4]
+        image = overlay[:, :, :3] * alpha + image * (1 - alpha)
+        collection.remove()
+        if (offset + batch_size) % 500000 == 0:
+            print(f"  {min(offset + batch_size, len(order)):,}/{len(order):,} directed arrows rendered", flush=True)
+    # Summary counts are for directed records, not the rendering's three arrow segments.
+    off_diagonal = matrix.index.to_numpy()[:, None] != matrix.columns.to_numpy()[None, :]
+    measured = finite & off_diagonal
+    summary = {"measured": int(measured.sum()), "drawn": len(scores),
+               "below_cutoff": int(measured.sum()) - len(scores),
+               "unavailable": int((~finite & off_diagonal).sum()),
+               "drawn_negative": int((scores < 0).sum()), "drawn_positive": int((scores > 0).sum()),
+               "drawn_zero": int((scores == 0).sum())}
+    return image, summary
+
+
+def plot_unified_activity_network(nodes, matrices, positions, min_abs_activity=0.,
+                                  label_count=25, label_genes=(), pixels=1000):
+    """Draw the full dataset graph with optional edge trimming and a fixed, unrooted layout."""
+    if not np.isfinite(min_abs_activity) or min_abs_activity < 0:
+        raise ValueError("The activity display cutoff must be finite and nonnegative.")
+    # A shared scale is computed before trimming, so full/trimmed views remain comparable.
+    limit = max([1e-9] + [float(np.max(np.abs(m.to_numpy()[np.isfinite(m.to_numpy())])))
+                         for m in matrices.values() if np.isfinite(m.to_numpy()).any()])
+    extent = max(1., float(np.max(np.abs(positions[["x", "y"]].to_numpy())))) * 1.2
+    labels = set(positions.layout_strength.nlargest(label_count).index) | (set(label_genes) & set(nodes.gene))
+    fig, axes = plt.subplots(1, len(matrices), figsize=(12 * len(matrices), 12), squeeze=False)
+    node_size = np.clip(1000 / np.sqrt(len(nodes)), 18, 180)
+    summaries = []
+    for ax, (timepoint, matrix) in zip(axes[0], matrices.items()):
+        print(f"Rendering {timepoint}: all nodes, activity cutoff {min_abs_activity:g}", flush=True)
+        image, summary = _rasterize_unified_activity_edges(matrix, positions, limit, min_abs_activity, extent, pixels)
+        summaries.append({"timepoint": timepoint, **summary})
+        ax.imshow(image, extent=(-extent, extent, -extent, extent), origin="upper")
+        # All genes remain visible, including isolated vertices after optional trimming.
+        available_sources = set(matrix.index[np.isfinite(matrix.to_numpy()).any(axis=1)])
+        for perturbed, color, size in ((False, "#94a3b8", node_size / 2), (True, "#7c3aed", node_size)):
+            genes = nodes.loc[nodes.is_perturbed.eq(perturbed), "gene"]
+            xy = positions.loc[genes]
+            face = [color if not perturbed or gene in available_sources else "white" for gene in genes]
+            ax.scatter(xy.x, xy.y, s=size, c=face, edgecolors=color, linewidths=0.4, zorder=3)
+        for gene in sorted(labels):
+            x, y = positions.loc[gene, ["x", "y"]]
+            ax.annotate(gene, (x, y), xytext=(4, 4), textcoords="offset points", fontsize=7,
+                        bbox=dict(facecolor="white", edgecolor="none", alpha=0.65, pad=0.3), zorder=4)
+        ax.set(title=f"{timepoint} | {summary['drawn']:,} drawn; {summary['below_cutoff']:,} below cutoff\n"
+                     f"{summary['unavailable']:,} unavailable; {len(nodes):,} nodes retained",
+               xlim=(-extent, extent), ylim=(-extent, extent), aspect="equal")
+        ax.set_axis_off()
+    fig.suptitle(f"All perturbations → all measured regulator activities | cutoff {min_abs_activity:g}", fontsize=16)
+    legend = [Line2D([0], [0], marker="o", color="#7c3aed", ls="none", label="Experimental perturbation target"),
+              Line2D([0], [0], marker="o", color="#94a3b8", ls="none", label="Activity readout only"),
+              Line2D([0], [0], marker="o", color="#7c3aed", markerfacecolor="white", ls="none",
+                     label="Target without finite outgoing measurements at this endpoint")]
+    fig.legend(handles=legend, loc="lower center", bbox_to_anchor=(0.5, 0.16), ncol=3, frameon=False)
+    cax = fig.add_axes([0.34, 0.12, 0.32, 0.018])
+    fig.colorbar(mpl.cm.ScalarMappable(norm=mpl.colors.Normalize(-limit, limit), cmap="coolwarm"),
+                 cax=cax, orientation="horizontal").set_label("Guide-median VIPER activity: decrease (blue) / increase (red)")
+    fig.text(0.5, 0.025, f"Arrow: source knockdown → activity response. |score| >= {min_abs_activity:g}; no top-N edge cap.\n"
+             f"Labels: top {label_count} weighted-degree nodes plus requested names; labels do not filter edges. "
+             "Dense arrows overlap: use the matrix for direction.\n"
+             "Unrooted display geometry; all responses are descriptive, not confirmed direct regulation.", ha="center", fontsize=9)
+    fig.subplots_adjust(left=0.02, right=0.98, bottom=0.23, top=0.88, wspace=0.07)
+    return fig, pd.DataFrame(summaries)
+
+
+def plot_unified_activity_matrix(matrices, positions):
+    """Show all directed scores, ordering both axes by the common graph layout."""
+    reference = next(iter(matrices.values()))
+    ordered = positions.sort_values(["x", "y"], kind="stable").index
+    sources, responses = ordered.intersection(reference.index, sort=False), ordered.intersection(reference.columns, sort=False)
+    limit = max([1e-9] + [float(np.max(np.abs(m.to_numpy()[np.isfinite(m.to_numpy())])))
+                         for m in matrices.values() if np.isfinite(m.to_numpy()).any()])
+    cmap = plt.get_cmap("coolwarm").copy()
+    cmap.set_bad("#cbd5e1")
+    fig, axes = plt.subplots(1, len(matrices), figsize=(12 * len(matrices), 9), squeeze=False)
+    for ax, (timepoint, matrix) in zip(axes[0], matrices.items()):
+        values = matrix.loc[sources, responses].to_numpy()
+        image = ax.imshow(np.ma.masked_invalid(values), aspect="auto", interpolation="nearest", cmap=cmap, vmin=-limit, vmax=limit)
+        # Tick thinning limits text only: every source row and response column is included.
+        for genes, set_ticks in ((responses, ax.set_xticks), (sources, ax.set_yticks)):
+            ticks = np.unique(np.linspace(0, len(genes) - 1, min(30, len(genes)), dtype=int))
+            set_ticks(ticks, genes[ticks], fontsize=7, rotation=90 if set_ticks == ax.set_xticks else 0)
+        ax.set(title=f"{timepoint} | {len(sources):,} perturbations × {len(responses):,} activity readouts",
+               xlabel="Responding regulator (common layout order)", ylabel="Knocked-down target (common layout order)")
+    fig.suptitle("Dataset-wide directed activity responses | complete matrix, no magnitude filter")
+    fig.subplots_adjust(left=0.08, right=0.89, bottom=0.24, top=0.87, wspace=0.30)
+    cax = fig.add_axes([0.94, 0.28, 0.015, 0.52])
+    fig.colorbar(image, cax=cax).set_label("Guide-median VIPER activity: decrease (blue) / increase (red)")
+    fig.text(0.5, 0.025, "All target/readout pairs retained. Gray: unavailable or self-response excluded; neutral: measured near zero.\n"
+             "Same row/column order and scale across endpoints. Spatial order does not establish a pathway or biological module.",
+             ha="center", fontsize=9)
+    return fig
