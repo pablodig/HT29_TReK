@@ -1,0 +1,1989 @@
+activity_pattern	legacy_silenced_gene	panel	timepoint	mean_panel_viper_activity	n_panel_members
+Delayed activity reduction (+/-)	BLZF1	EMT_TGFbeta	1d	0.31827263240892717	5
+Delayed activity reduction (+/-)	BLZF1	EMT_TGFbeta	4d	-0.9615901599827392	5
+Delayed activity reduction (+/-)	BLZF1	Epithelial_identity	1d	-2.055939578278407	4
+Delayed activity reduction (+/-)	BLZF1	Epithelial_identity	4d	2.880904105362683	4
+Delayed activity reduction (+/-)	BLZF1	Hypoxia	1d	-0.18855055817270583	3
+Delayed activity reduction (+/-)	BLZF1	Hypoxia	4d	1.543414040706234	3
+Delayed activity reduction (+/-)	BLZF1	Inflammatory_signaling	1d	0.6455664321015726	4
+Delayed activity reduction (+/-)	BLZF1	Inflammatory_signaling	4d	-0.23609564629797408	4
+Delayed activity reduction (+/-)	BLZF1	MYC_E2F_proliferation	1d	-0.5065810038727886	6
+Delayed activity reduction (+/-)	BLZF1	MYC_E2F_proliferation	4d	-0.8819086350107005	6
+Delayed activity reduction (+/-)	BLZF1	WNT_stemness	1d	0.0752070637095605	5
+Delayed activity reduction (+/-)	BLZF1	WNT_stemness	4d	-0.007910066188312914	5
+Delayed activity reduction (+/-)	BLZF1	YAP_regeneration	1d	-0.6398396489612629	4
+Delayed activity reduction (+/-)	BLZF1	YAP_regeneration	4d	-0.7520220794352086	4
+Delayed activity reduction (+/-)	BZW1	EMT_TGFbeta	1d	1.2566935850175596	5
+Delayed activity reduction (+/-)	BZW1	EMT_TGFbeta	4d	-0.2912289123647075	5
+Delayed activity reduction (+/-)	BZW1	Epithelial_identity	1d	2.239706125971731	4
+Delayed activity reduction (+/-)	BZW1	Epithelial_identity	4d	1.9145167219771426	4
+Delayed activity reduction (+/-)	BZW1	Hypoxia	1d	1.7190522296518864	3
+Delayed activity reduction (+/-)	BZW1	Hypoxia	4d	-1.3786219319877866	3
+Delayed activity reduction (+/-)	BZW1	Inflammatory_signaling	1d	0.1481386631219911	4
+Delayed activity reduction (+/-)	BZW1	Inflammatory_signaling	4d	-1.1079301246795292	4
+Delayed activity reduction (+/-)	BZW1	MYC_E2F_proliferation	1d	-0.5748849586004193	6
+Delayed activity reduction (+/-)	BZW1	MYC_E2F_proliferation	4d	0.2612366743301255	6
+Delayed activity reduction (+/-)	BZW1	WNT_stemness	1d	0.8611864165181687	5
+Delayed activity reduction (+/-)	BZW1	WNT_stemness	4d	0.010549142830078484	5
+Delayed activity reduction (+/-)	BZW1	YAP_regeneration	1d	-0.4147675866045118	4
+Delayed activity reduction (+/-)	BZW1	YAP_regeneration	4d	0.26007054136216456	4
+Delayed activity reduction (+/-)	CERS5	EMT_TGFbeta	1d	-0.9557518478037801	5
+Delayed activity reduction (+/-)	CERS5	EMT_TGFbeta	4d	-0.20793847133430968	5
+Delayed activity reduction (+/-)	CERS5	Epithelial_identity	1d	1.323267878538016	4
+Delayed activity reduction (+/-)	CERS5	Epithelial_identity	4d	1.7821461571685073	4
+Delayed activity reduction (+/-)	CERS5	Hypoxia	1d	1.6118970544084599	3
+Delayed activity reduction (+/-)	CERS5	Hypoxia	4d	1.5710391125822891	3
+Delayed activity reduction (+/-)	CERS5	Inflammatory_signaling	1d	-0.5927730804093894	4
+Delayed activity reduction (+/-)	CERS5	Inflammatory_signaling	4d	-0.36569433158767267	4
+Delayed activity reduction (+/-)	CERS5	MYC_E2F_proliferation	1d	-0.39362704790535474	6
+Delayed activity reduction (+/-)	CERS5	MYC_E2F_proliferation	4d	-0.7625785309287928	6
+Delayed activity reduction (+/-)	CERS5	WNT_stemness	1d	-0.3040871597858679	5
+Delayed activity reduction (+/-)	CERS5	WNT_stemness	4d	0.18487676381372306	5
+Delayed activity reduction (+/-)	CERS5	YAP_regeneration	1d	0.23966088924655804	4
+Delayed activity reduction (+/-)	CERS5	YAP_regeneration	4d	-1.1703542193739815	4
+Delayed activity reduction (+/-)	DDIT3	EMT_TGFbeta	1d	-0.5396148489511461	5
+Delayed activity reduction (+/-)	DDIT3	EMT_TGFbeta	4d	-0.8406285903643335	5
+Delayed activity reduction (+/-)	DDIT3	Epithelial_identity	1d	0.2200258771302338	4
+Delayed activity reduction (+/-)	DDIT3	Epithelial_identity	4d	-0.18648079373932297	4
+Delayed activity reduction (+/-)	DDIT3	Hypoxia	1d	-1.253243123291277	3
+Delayed activity reduction (+/-)	DDIT3	Hypoxia	4d	-0.5444643879583188	3
+Delayed activity reduction (+/-)	DDIT3	Inflammatory_signaling	1d	0.4251928456102445	4
+Delayed activity reduction (+/-)	DDIT3	Inflammatory_signaling	4d	0.30045674243836407	4
+Delayed activity reduction (+/-)	DDIT3	MYC_E2F_proliferation	1d	-0.9439710929334795	6
+Delayed activity reduction (+/-)	DDIT3	MYC_E2F_proliferation	4d	-0.048169291319445806	6
+Delayed activity reduction (+/-)	DDIT3	WNT_stemness	1d	0.5628372421382093	5
+Delayed activity reduction (+/-)	DDIT3	WNT_stemness	4d	0.9287521496167809	5
+Delayed activity reduction (+/-)	DDIT3	YAP_regeneration	1d	-0.5002806385780806	4
+Delayed activity reduction (+/-)	DDIT3	YAP_regeneration	4d	0.24573685835414916	4
+Delayed activity reduction (+/-)	ELF3	EMT_TGFbeta	1d	-1.2079845820746808	5
+Delayed activity reduction (+/-)	ELF3	EMT_TGFbeta	4d	-0.729562130106056	5
+Delayed activity reduction (+/-)	ELF3	Epithelial_identity	1d	0.9343836985839855	4
+Delayed activity reduction (+/-)	ELF3	Epithelial_identity	4d	-1.040465474982967	4
+Delayed activity reduction (+/-)	ELF3	Hypoxia	1d	-1.457479206172561	3
+Delayed activity reduction (+/-)	ELF3	Hypoxia	4d	-1.6089498966338096	3
+Delayed activity reduction (+/-)	ELF3	Inflammatory_signaling	1d	-0.5202910630440738	4
+Delayed activity reduction (+/-)	ELF3	Inflammatory_signaling	4d	-0.3876175898906786	4
+Delayed activity reduction (+/-)	ELF3	MYC_E2F_proliferation	1d	-1.3292368487991248	6
+Delayed activity reduction (+/-)	ELF3	MYC_E2F_proliferation	4d	0.4569227151983111	6
+Delayed activity reduction (+/-)	ELF3	WNT_stemness	1d	-0.6624577259791866	5
+Delayed activity reduction (+/-)	ELF3	WNT_stemness	4d	-1.8163019545743126	5
+Delayed activity reduction (+/-)	ELF3	YAP_regeneration	1d	-0.5982411601034655	4
+Delayed activity reduction (+/-)	ELF3	YAP_regeneration	4d	0.14252836136179609	4
+Delayed activity reduction (+/-)	HDAC1	EMT_TGFbeta	1d	0.5239643497463197	5
+Delayed activity reduction (+/-)	HDAC1	EMT_TGFbeta	4d	-0.7807109949780904	5
+Delayed activity reduction (+/-)	HDAC1	Epithelial_identity	1d	-2.174289389996316	4
+Delayed activity reduction (+/-)	HDAC1	Epithelial_identity	4d	2.6862156104522463	4
+Delayed activity reduction (+/-)	HDAC1	Hypoxia	1d	1.6690891650462734	3
+Delayed activity reduction (+/-)	HDAC1	Hypoxia	4d	1.402695696876564	3
+Delayed activity reduction (+/-)	HDAC1	Inflammatory_signaling	1d	1.2164024602578756	4
+Delayed activity reduction (+/-)	HDAC1	Inflammatory_signaling	4d	-1.1364430278619735	4
+Delayed activity reduction (+/-)	HDAC1	MYC_E2F_proliferation	1d	-1.3525545508244423	6
+Delayed activity reduction (+/-)	HDAC1	MYC_E2F_proliferation	4d	0.13860032502171535	6
+Delayed activity reduction (+/-)	HDAC1	WNT_stemness	1d	0.023834493850603034	5
+Delayed activity reduction (+/-)	HDAC1	WNT_stemness	4d	0.34890217365045173	5
+Delayed activity reduction (+/-)	HDAC1	YAP_regeneration	1d	1.1770183447626312	4
+Delayed activity reduction (+/-)	HDAC1	YAP_regeneration	4d	-0.4842291700890592	4
+Delayed activity reduction (+/-)	HES1	EMT_TGFbeta	1d	0.4836049949215072	5
+Delayed activity reduction (+/-)	HES1	EMT_TGFbeta	4d	-0.6398990374038449	5
+Delayed activity reduction (+/-)	HES1	Epithelial_identity	1d	-0.3518320511374965	4
+Delayed activity reduction (+/-)	HES1	Epithelial_identity	4d	0.04983384526201984	4
+Delayed activity reduction (+/-)	HES1	Hypoxia	1d	1.6168476354776027	3
+Delayed activity reduction (+/-)	HES1	Hypoxia	4d	0.5446091500800877	3
+Delayed activity reduction (+/-)	HES1	Inflammatory_signaling	1d	-0.31724326160343036	4
+Delayed activity reduction (+/-)	HES1	Inflammatory_signaling	4d	0.30082069731935557	4
+Delayed activity reduction (+/-)	HES1	MYC_E2F_proliferation	1d	0.2919222381797282	6
+Delayed activity reduction (+/-)	HES1	MYC_E2F_proliferation	4d	-0.8758160443852384	6
+Delayed activity reduction (+/-)	HES1	WNT_stemness	1d	0.18534784507338148	5
+Delayed activity reduction (+/-)	HES1	WNT_stemness	4d	-0.064039241481843	5
+Delayed activity reduction (+/-)	HES1	YAP_regeneration	1d	0.5583435347678902	4
+Delayed activity reduction (+/-)	HES1	YAP_regeneration	4d	0.48902072943650643	4
+Delayed activity reduction (+/-)	HMGB2	EMT_TGFbeta	1d	0.5957461252053986	5
+Delayed activity reduction (+/-)	HMGB2	EMT_TGFbeta	4d	1.1280351575359489	5
+Delayed activity reduction (+/-)	HMGB2	Epithelial_identity	1d	1.3267915823482306	4
+Delayed activity reduction (+/-)	HMGB2	Epithelial_identity	4d	-1.072272846071118	4
+Delayed activity reduction (+/-)	HMGB2	Hypoxia	1d	1.035862255541795	3
+Delayed activity reduction (+/-)	HMGB2	Hypoxia	4d	-0.1054340909800248	3
+Delayed activity reduction (+/-)	HMGB2	Inflammatory_signaling	1d	0.3422619834818735	4
+Delayed activity reduction (+/-)	HMGB2	Inflammatory_signaling	4d	0.8251906236676141	4
+Delayed activity reduction (+/-)	HMGB2	MYC_E2F_proliferation	1d	-0.9334626466910949	6
+Delayed activity reduction (+/-)	HMGB2	MYC_E2F_proliferation	4d	0.6218910717641762	6
+Delayed activity reduction (+/-)	HMGB2	WNT_stemness	1d	-0.4477251077867271	5
+Delayed activity reduction (+/-)	HMGB2	WNT_stemness	4d	0.6021746098875356	5
+Delayed activity reduction (+/-)	HMGB2	YAP_regeneration	1d	-0.5922062998624118	4
+Delayed activity reduction (+/-)	HMGB2	YAP_regeneration	4d	1.1906216557020253	4
+Delayed activity reduction (+/-)	NELFCD	EMT_TGFbeta	1d	-1.0924874110469867	5
+Delayed activity reduction (+/-)	NELFCD	EMT_TGFbeta	4d	0.5311440600829882	5
+Delayed activity reduction (+/-)	NELFCD	Epithelial_identity	1d	-2.0993764951217995	4
+Delayed activity reduction (+/-)	NELFCD	Epithelial_identity	4d	-0.3752495068118896	4
+Delayed activity reduction (+/-)	NELFCD	Hypoxia	1d	-1.1032402196314928	3
+Delayed activity reduction (+/-)	NELFCD	Hypoxia	4d	-0.5000278688801613	3
+Delayed activity reduction (+/-)	NELFCD	Inflammatory_signaling	1d	-0.29447005556689776	4
+Delayed activity reduction (+/-)	NELFCD	Inflammatory_signaling	4d	-0.5324397186092475	4
+Delayed activity reduction (+/-)	NELFCD	MYC_E2F_proliferation	1d	0.489712749196104	6
+Delayed activity reduction (+/-)	NELFCD	MYC_E2F_proliferation	4d	-0.7549098928517398	6
+Delayed activity reduction (+/-)	NELFCD	WNT_stemness	1d	-0.17459926030684098	5
+Delayed activity reduction (+/-)	NELFCD	WNT_stemness	4d	0.3555731068566077	5
+Delayed activity reduction (+/-)	NELFCD	YAP_regeneration	1d	0.6020092278181559	4
+Delayed activity reduction (+/-)	NELFCD	YAP_regeneration	4d	-0.3078716337068693	4
+Delayed activity reduction (+/-)	NONO	EMT_TGFbeta	1d	-0.441256118886474	5
+Delayed activity reduction (+/-)	NONO	EMT_TGFbeta	4d	-0.9241841930062653	5
+Delayed activity reduction (+/-)	NONO	Epithelial_identity	1d	2.3577455575918833	4
+Delayed activity reduction (+/-)	NONO	Epithelial_identity	4d	-0.8370999034324644	4
+Delayed activity reduction (+/-)	NONO	Hypoxia	1d	1.7255215494346008	3
+Delayed activity reduction (+/-)	NONO	Hypoxia	4d	0.2899762934919952	3
+Delayed activity reduction (+/-)	NONO	Inflammatory_signaling	1d	0.38918207583521314	4
+Delayed activity reduction (+/-)	NONO	Inflammatory_signaling	4d	0.2348930991928942	4
+Delayed activity reduction (+/-)	NONO	MYC_E2F_proliferation	1d	-1.5928591759545796	6
+Delayed activity reduction (+/-)	NONO	MYC_E2F_proliferation	4d	-0.6140884976335492	6
+Delayed activity reduction (+/-)	NONO	WNT_stemness	1d	-0.5848811774357721	5
+Delayed activity reduction (+/-)	NONO	WNT_stemness	4d	-0.5544949577554102	5
+Delayed activity reduction (+/-)	NONO	YAP_regeneration	1d	-0.9116373537448705	4
+Delayed activity reduction (+/-)	NONO	YAP_regeneration	4d	-0.6576195327623433	4
+Delayed activity reduction (+/-)	PBX3	EMT_TGFbeta	1d	-0.3109792497094779	5
+Delayed activity reduction (+/-)	PBX3	EMT_TGFbeta	4d	1.0606646230703136	5
+Delayed activity reduction (+/-)	PBX3	Epithelial_identity	1d	-1.7726004897704057	4
+Delayed activity reduction (+/-)	PBX3	Epithelial_identity	4d	-1.158490019567803	4
+Delayed activity reduction (+/-)	PBX3	Hypoxia	1d	-0.9153267885273607	3
+Delayed activity reduction (+/-)	PBX3	Hypoxia	4d	1.947139952549862	3
+Delayed activity reduction (+/-)	PBX3	Inflammatory_signaling	1d	0.12167023767273386	4
+Delayed activity reduction (+/-)	PBX3	Inflammatory_signaling	4d	-0.46279980534027426	4
+Delayed activity reduction (+/-)	PBX3	MYC_E2F_proliferation	1d	-0.13862173267824432	6
+Delayed activity reduction (+/-)	PBX3	MYC_E2F_proliferation	4d	-0.8308603436125731	6
+Delayed activity reduction (+/-)	PBX3	WNT_stemness	1d	-0.8513179018065398	5
+Delayed activity reduction (+/-)	PBX3	WNT_stemness	4d	0.8780238497849087	5
+Delayed activity reduction (+/-)	PBX3	YAP_regeneration	1d	-0.3380280711787742	4
+Delayed activity reduction (+/-)	PBX3	YAP_regeneration	4d	0.3767484935730485	4
+Delayed activity reduction (+/-)	PDLIM1	EMT_TGFbeta	1d	-0.19461646761334742	5
+Delayed activity reduction (+/-)	PDLIM1	EMT_TGFbeta	4d	0.9395697480092565	5
+Delayed activity reduction (+/-)	PDLIM1	Epithelial_identity	1d	-2.7327706461154553	4
+Delayed activity reduction (+/-)	PDLIM1	Epithelial_identity	4d	-1.6970382106038149	4
+Delayed activity reduction (+/-)	PDLIM1	Hypoxia	1d	-0.8198116120225011	3
+Delayed activity reduction (+/-)	PDLIM1	Hypoxia	4d	-0.007215704532507861	3
+Delayed activity reduction (+/-)	PDLIM1	Inflammatory_signaling	1d	-0.0684189184969155	4
+Delayed activity reduction (+/-)	PDLIM1	Inflammatory_signaling	4d	1.5610359894936345	4
+Delayed activity reduction (+/-)	PDLIM1	MYC_E2F_proliferation	1d	-0.029406103850029213	6
+Delayed activity reduction (+/-)	PDLIM1	MYC_E2F_proliferation	4d	-1.5758294671210862	6
+Delayed activity reduction (+/-)	PDLIM1	WNT_stemness	1d	-0.10231958103268708	5
+Delayed activity reduction (+/-)	PDLIM1	WNT_stemness	4d	0.3023405153212022	5
+Delayed activity reduction (+/-)	PDLIM1	YAP_regeneration	1d	0.7621703442173031	4
+Delayed activity reduction (+/-)	PDLIM1	YAP_regeneration	4d	0.09474075971102125	4
+Delayed activity reduction (+/-)	PFDN1	EMT_TGFbeta	1d	0.35798848019371493	5
+Delayed activity reduction (+/-)	PFDN1	EMT_TGFbeta	4d	0.9990425708190781	5
+Delayed activity reduction (+/-)	PFDN1	Epithelial_identity	1d	-1.5099250371760207	4
+Delayed activity reduction (+/-)	PFDN1	Epithelial_identity	4d	2.7816559494320945	4
+Delayed activity reduction (+/-)	PFDN1	Hypoxia	1d	1.42364248931864	3
+Delayed activity reduction (+/-)	PFDN1	Hypoxia	4d	1.4068258664716347	3
+Delayed activity reduction (+/-)	PFDN1	Inflammatory_signaling	1d	1.707370530807331	4
+Delayed activity reduction (+/-)	PFDN1	Inflammatory_signaling	4d	0.101673474828469	4
+Delayed activity reduction (+/-)	PFDN1	MYC_E2F_proliferation	1d	-1.4160294955541783	6
+Delayed activity reduction (+/-)	PFDN1	MYC_E2F_proliferation	4d	-0.7100218040366504	6
+Delayed activity reduction (+/-)	PFDN1	WNT_stemness	1d	0.4634272925946982	5
+Delayed activity reduction (+/-)	PFDN1	WNT_stemness	4d	1.7296858912656212	5
+Delayed activity reduction (+/-)	PFDN1	YAP_regeneration	1d	0.5410807159488279	4
+Delayed activity reduction (+/-)	PFDN1	YAP_regeneration	4d	0.5769225526786936	4
+Delayed activity reduction (+/-)	PHF21A	EMT_TGFbeta	1d	1.3671767866547602	5
+Delayed activity reduction (+/-)	PHF21A	EMT_TGFbeta	4d	-0.5542052936276732	5
+Delayed activity reduction (+/-)	PHF21A	Epithelial_identity	1d	-1.3785719683380524	4
+Delayed activity reduction (+/-)	PHF21A	Epithelial_identity	4d	2.192582097513487	4
+Delayed activity reduction (+/-)	PHF21A	Hypoxia	1d	1.4543204230113427	3
+Delayed activity reduction (+/-)	PHF21A	Hypoxia	4d	0.8374665785210634	3
+Delayed activity reduction (+/-)	PHF21A	Inflammatory_signaling	1d	1.350230035771899	4
+Delayed activity reduction (+/-)	PHF21A	Inflammatory_signaling	4d	-0.6251810639217351	4
+Delayed activity reduction (+/-)	PHF21A	MYC_E2F_proliferation	1d	-0.5883935558253379	6
+Delayed activity reduction (+/-)	PHF21A	MYC_E2F_proliferation	4d	-0.6654423903769598	6
+Delayed activity reduction (+/-)	PHF21A	WNT_stemness	1d	-0.06318029342816552	5
+Delayed activity reduction (+/-)	PHF21A	WNT_stemness	4d	0.39483867393749794	5
+Delayed activity reduction (+/-)	PHF21A	YAP_regeneration	1d	0.3461357965534414	4
+Delayed activity reduction (+/-)	PHF21A	YAP_regeneration	4d	-1.4331415127701121	4
+Delayed activity reduction (+/-)	POLR2K	EMT_TGFbeta	1d	-0.6016897732922629	5
+Delayed activity reduction (+/-)	POLR2K	EMT_TGFbeta	4d	1.330659710333506	5
+Delayed activity reduction (+/-)	POLR2K	Epithelial_identity	1d	2.647903646517653	4
+Delayed activity reduction (+/-)	POLR2K	Epithelial_identity	4d	-1.268673255196266	4
+Delayed activity reduction (+/-)	POLR2K	Hypoxia	1d	0.686875888860856	3
+Delayed activity reduction (+/-)	POLR2K	Hypoxia	4d	2.2352174817008366	3
+Delayed activity reduction (+/-)	POLR2K	Inflammatory_signaling	1d	-0.3762828889694247	4
+Delayed activity reduction (+/-)	POLR2K	Inflammatory_signaling	4d	1.4550490712580584	4
+Delayed activity reduction (+/-)	POLR2K	MYC_E2F_proliferation	1d	-0.9545854332082114	6
+Delayed activity reduction (+/-)	POLR2K	MYC_E2F_proliferation	4d	-1.5856833496439364	6
+Delayed activity reduction (+/-)	POLR2K	WNT_stemness	1d	-0.05705224721585713	5
+Delayed activity reduction (+/-)	POLR2K	WNT_stemness	4d	1.0408176130884932	5
+Delayed activity reduction (+/-)	POLR2K	YAP_regeneration	1d	-1.250343580384588	4
+Delayed activity reduction (+/-)	POLR2K	YAP_regeneration	4d	0.9909795893635706	4
+Delayed activity reduction (+/-)	PSMC3	EMT_TGFbeta	1d	0.07282374915087231	5
+Delayed activity reduction (+/-)	PSMC3	EMT_TGFbeta	4d	-1.4653100940383914	5
+Delayed activity reduction (+/-)	PSMC3	Epithelial_identity	1d	-1.0553695062251527	4
+Delayed activity reduction (+/-)	PSMC3	Epithelial_identity	4d	0.7527676780721355	4
+Delayed activity reduction (+/-)	PSMC3	Hypoxia	1d	0.7492736769905678	3
+Delayed activity reduction (+/-)	PSMC3	Hypoxia	4d	1.1276062691669395	3
+Delayed activity reduction (+/-)	PSMC3	Inflammatory_signaling	1d	0.5949301562523253	4
+Delayed activity reduction (+/-)	PSMC3	Inflammatory_signaling	4d	0.7418976541788793	4
+Delayed activity reduction (+/-)	PSMC3	MYC_E2F_proliferation	1d	-1.2213900888608826	6
+Delayed activity reduction (+/-)	PSMC3	MYC_E2F_proliferation	4d	-1.8167348233466576	6
+Delayed activity reduction (+/-)	PSMC3	WNT_stemness	1d	-1.1790645702587088	5
+Delayed activity reduction (+/-)	PSMC3	WNT_stemness	4d	-1.916745252036223	5
+Delayed activity reduction (+/-)	PSMC3	YAP_regeneration	1d	-0.2582957598150079	4
+Delayed activity reduction (+/-)	PSMC3	YAP_regeneration	4d	-0.3405761871579639	4
+Delayed activity reduction (+/-)	PSMD9	EMT_TGFbeta	1d	-0.32660532522793967	5
+Delayed activity reduction (+/-)	PSMD9	EMT_TGFbeta	4d	1.257491439543001	5
+Delayed activity reduction (+/-)	PSMD9	Epithelial_identity	1d	0.09860771721943362	4
+Delayed activity reduction (+/-)	PSMD9	Epithelial_identity	4d	-1.1248722314848074	4
+Delayed activity reduction (+/-)	PSMD9	Hypoxia	1d	0.04173180785868288	3
+Delayed activity reduction (+/-)	PSMD9	Hypoxia	4d	1.613454143420187	3
+Delayed activity reduction (+/-)	PSMD9	Inflammatory_signaling	1d	-0.17552360378636767	4
+Delayed activity reduction (+/-)	PSMD9	Inflammatory_signaling	4d	0.2280520882837352	4
+Delayed activity reduction (+/-)	PSMD9	MYC_E2F_proliferation	1d	-0.04295682756143745	6
+Delayed activity reduction (+/-)	PSMD9	MYC_E2F_proliferation	4d	-0.27376979751281816	6
+Delayed activity reduction (+/-)	PSMD9	WNT_stemness	1d	-1.4683206818152277	5
+Delayed activity reduction (+/-)	PSMD9	WNT_stemness	4d	-0.01081894065482789	5
+Delayed activity reduction (+/-)	PSMD9	YAP_regeneration	1d	0.004744885563860213	4
+Delayed activity reduction (+/-)	PSMD9	YAP_regeneration	4d	0.24555679995638696	4
+Delayed activity reduction (+/-)	PTTG1	EMT_TGFbeta	1d	0.6043629244016225	5
+Delayed activity reduction (+/-)	PTTG1	EMT_TGFbeta	4d	-0.6263943636800635	5
+Delayed activity reduction (+/-)	PTTG1	Epithelial_identity	1d	1.1612549833399535	4
+Delayed activity reduction (+/-)	PTTG1	Epithelial_identity	4d	0.5133334128463929	4
+Delayed activity reduction (+/-)	PTTG1	Hypoxia	1d	1.8710206017728177	3
+Delayed activity reduction (+/-)	PTTG1	Hypoxia	4d	0.09674874683659596	3
+Delayed activity reduction (+/-)	PTTG1	Inflammatory_signaling	1d	0.5723708144878716	4
+Delayed activity reduction (+/-)	PTTG1	Inflammatory_signaling	4d	0.6012972884942467	4
+Delayed activity reduction (+/-)	PTTG1	MYC_E2F_proliferation	1d	-0.4611206454874557	6
+Delayed activity reduction (+/-)	PTTG1	MYC_E2F_proliferation	4d	-0.31813829857626447	6
+Delayed activity reduction (+/-)	PTTG1	WNT_stemness	1d	0.3788819231589692	5
+Delayed activity reduction (+/-)	PTTG1	WNT_stemness	4d	0.428758656789541	5
+Delayed activity reduction (+/-)	PTTG1	YAP_regeneration	1d	0.2797325646861155	4
+Delayed activity reduction (+/-)	PTTG1	YAP_regeneration	4d	-0.02042269462567814	4
+Delayed activity reduction (+/-)	SETD7	EMT_TGFbeta	1d	-1.1900799452686406	5
+Delayed activity reduction (+/-)	SETD7	EMT_TGFbeta	4d	0.7920047433368191	5
+Delayed activity reduction (+/-)	SETD7	Epithelial_identity	1d	-1.7315466618773436	4
+Delayed activity reduction (+/-)	SETD7	Epithelial_identity	4d	-2.1319612058540067	4
+Delayed activity reduction (+/-)	SETD7	Hypoxia	1d	-1.3354656984383606	3
+Delayed activity reduction (+/-)	SETD7	Hypoxia	4d	-0.21459622558978184	3
+Delayed activity reduction (+/-)	SETD7	Inflammatory_signaling	1d	0.7743044221628428	4
+Delayed activity reduction (+/-)	SETD7	Inflammatory_signaling	4d	0.7099664149937185	4
+Delayed activity reduction (+/-)	SETD7	MYC_E2F_proliferation	1d	-0.7071174818920927	6
+Delayed activity reduction (+/-)	SETD7	MYC_E2F_proliferation	4d	0.034395726131739246	6
+Delayed activity reduction (+/-)	SETD7	WNT_stemness	1d	-1.2516747511831676	5
+Delayed activity reduction (+/-)	SETD7	WNT_stemness	4d	-0.3066939252530048	5
+Delayed activity reduction (+/-)	SETD7	YAP_regeneration	1d	-1.092619756261744	4
+Delayed activity reduction (+/-)	SETD7	YAP_regeneration	4d	1.1008434447205913	4
+Delayed activity reduction (+/-)	SMAD4	EMT_TGFbeta	1d	-0.5501613083434428	5
+Delayed activity reduction (+/-)	SMAD4	EMT_TGFbeta	4d	-0.4658340866084961	5
+Delayed activity reduction (+/-)	SMAD4	Epithelial_identity	1d	1.415136343506792	4
+Delayed activity reduction (+/-)	SMAD4	Epithelial_identity	4d	-0.810261486269011	4
+Delayed activity reduction (+/-)	SMAD4	Hypoxia	1d	0.1806031614200637	3
+Delayed activity reduction (+/-)	SMAD4	Hypoxia	4d	0.3793649138644968	3
+Delayed activity reduction (+/-)	SMAD4	Inflammatory_signaling	1d	-1.5279369752376752	4
+Delayed activity reduction (+/-)	SMAD4	Inflammatory_signaling	4d	0.22822628338778816	4
+Delayed activity reduction (+/-)	SMAD4	MYC_E2F_proliferation	1d	0.46285622214379424	6
+Delayed activity reduction (+/-)	SMAD4	MYC_E2F_proliferation	4d	-0.3509362141394193	6
+Delayed activity reduction (+/-)	SMAD4	WNT_stemness	1d	-1.0093062620034494	5
+Delayed activity reduction (+/-)	SMAD4	WNT_stemness	4d	-1.8576024361530372	5
+Delayed activity reduction (+/-)	SMAD4	YAP_regeneration	1d	-0.593288395453572	4
+Delayed activity reduction (+/-)	SMAD4	YAP_regeneration	4d	-0.5719345368183903	4
+Delayed activity reduction (+/-)	SUPT20H	EMT_TGFbeta	1d	0.0012446317088283365	5
+Delayed activity reduction (+/-)	SUPT20H	EMT_TGFbeta	4d	0.606803956797446	5
+Delayed activity reduction (+/-)	SUPT20H	Epithelial_identity	1d	1.4886440250195927	4
+Delayed activity reduction (+/-)	SUPT20H	Epithelial_identity	4d	0.99638670664537	4
+Delayed activity reduction (+/-)	SUPT20H	Hypoxia	1d	1.6908437161289893	3
+Delayed activity reduction (+/-)	SUPT20H	Hypoxia	4d	1.5379209735881325	3
+Delayed activity reduction (+/-)	SUPT20H	Inflammatory_signaling	1d	0.08951353614853153	4
+Delayed activity reduction (+/-)	SUPT20H	Inflammatory_signaling	4d	0.8166240485358894	4
+Delayed activity reduction (+/-)	SUPT20H	MYC_E2F_proliferation	1d	-0.6286034814555589	6
+Delayed activity reduction (+/-)	SUPT20H	MYC_E2F_proliferation	4d	1.3468625483097185	6
+Delayed activity reduction (+/-)	SUPT20H	WNT_stemness	1d	0.6782331984725639	5
+Delayed activity reduction (+/-)	SUPT20H	WNT_stemness	4d	-1.6488671498820273	5
+Delayed activity reduction (+/-)	SUPT20H	YAP_regeneration	1d	-0.47728039187777754	4
+Delayed activity reduction (+/-)	SUPT20H	YAP_regeneration	4d	0.17098940715804312	4
+Delayed activity reduction (+/-)	TARBP1	EMT_TGFbeta	1d	-0.3095748854836483	5
+Delayed activity reduction (+/-)	TARBP1	EMT_TGFbeta	4d	-1.7146976498215813	5
+Delayed activity reduction (+/-)	TARBP1	Epithelial_identity	1d	0.951487409288535	4
+Delayed activity reduction (+/-)	TARBP1	Epithelial_identity	4d	1.9058997978909047	4
+Delayed activity reduction (+/-)	TARBP1	Hypoxia	1d	0.47489925675796374	3
+Delayed activity reduction (+/-)	TARBP1	Hypoxia	4d	0.09972553705829679	3
+Delayed activity reduction (+/-)	TARBP1	Inflammatory_signaling	1d	-1.371261283917466	4
+Delayed activity reduction (+/-)	TARBP1	Inflammatory_signaling	4d	-0.28705399082832017	4
+Delayed activity reduction (+/-)	TARBP1	MYC_E2F_proliferation	1d	0.496500216113635	6
+Delayed activity reduction (+/-)	TARBP1	MYC_E2F_proliferation	4d	-0.0822199493986644	6
+Delayed activity reduction (+/-)	TARBP1	WNT_stemness	1d	0.4087470639350944	5
+Delayed activity reduction (+/-)	TARBP1	WNT_stemness	4d	-2.1454281475209727	5
+Delayed activity reduction (+/-)	TARBP1	YAP_regeneration	1d	-0.4226029915592428	4
+Delayed activity reduction (+/-)	TARBP1	YAP_regeneration	4d	-1.7448376239523424	4
+Delayed activity reduction (+/-)	TRIM27	EMT_TGFbeta	1d	0.4236539293294177	5
+Delayed activity reduction (+/-)	TRIM27	EMT_TGFbeta	4d	-1.5902025853591737	5
+Delayed activity reduction (+/-)	TRIM27	Epithelial_identity	1d	-1.7160018494248095	4
+Delayed activity reduction (+/-)	TRIM27	Epithelial_identity	4d	2.9329876885226565	4
+Delayed activity reduction (+/-)	TRIM27	Hypoxia	1d	-1.4875923367784243	3
+Delayed activity reduction (+/-)	TRIM27	Hypoxia	4d	0.06803739131516173	3
+Delayed activity reduction (+/-)	TRIM27	Inflammatory_signaling	1d	-0.46344645437125287	4
+Delayed activity reduction (+/-)	TRIM27	Inflammatory_signaling	4d	-1.2841555010717227	4
+Delayed activity reduction (+/-)	TRIM27	MYC_E2F_proliferation	1d	1.2590605511459736	6
+Delayed activity reduction (+/-)	TRIM27	MYC_E2F_proliferation	4d	-0.2651073330265575	6
+Delayed activity reduction (+/-)	TRIM27	WNT_stemness	1d	0.033980354459246874	5
+Delayed activity reduction (+/-)	TRIM27	WNT_stemness	4d	0.2151243094892939	5
+Delayed activity reduction (+/-)	TRIM27	YAP_regeneration	1d	0.11682480854809799	4
+Delayed activity reduction (+/-)	TRIM27	YAP_regeneration	4d	-0.9160197132143246	4
+Delayed activity reduction (+/-)	TRIP13	EMT_TGFbeta	1d	-1.4462411303774712	5
+Delayed activity reduction (+/-)	TRIP13	EMT_TGFbeta	4d	-1.308705547777326	5
+Delayed activity reduction (+/-)	TRIP13	Epithelial_identity	1d	-0.2738160450936276	4
+Delayed activity reduction (+/-)	TRIP13	Epithelial_identity	4d	2.2939619580876056	4
+Delayed activity reduction (+/-)	TRIP13	Hypoxia	1d	-1.127577225542615	3
+Delayed activity reduction (+/-)	TRIP13	Hypoxia	4d	0.21864385947051698	3
+Delayed activity reduction (+/-)	TRIP13	Inflammatory_signaling	1d	-0.7387601725046034	4
+Delayed activity reduction (+/-)	TRIP13	Inflammatory_signaling	4d	-0.33795485886657817	4
+Delayed activity reduction (+/-)	TRIP13	MYC_E2F_proliferation	1d	-0.9665867369288725	6
+Delayed activity reduction (+/-)	TRIP13	MYC_E2F_proliferation	4d	-0.1085459998938945	6
+Delayed activity reduction (+/-)	TRIP13	WNT_stemness	1d	-1.4975710951937444	5
+Delayed activity reduction (+/-)	TRIP13	WNT_stemness	4d	-1.061102600064016	5
+Delayed activity reduction (+/-)	TRIP13	YAP_regeneration	1d	-0.7661265328247233	4
+Delayed activity reduction (+/-)	TRIP13	YAP_regeneration	4d	-1.4149798876149893	4
+Delayed activity reduction (+/-)	USP22	EMT_TGFbeta	1d	-0.5966948822085701	5
+Delayed activity reduction (+/-)	USP22	EMT_TGFbeta	4d	0.4059162854545259	5
+Delayed activity reduction (+/-)	USP22	Epithelial_identity	1d	1.1916765231249138	4
+Delayed activity reduction (+/-)	USP22	Epithelial_identity	4d	2.264004538391675	4
+Delayed activity reduction (+/-)	USP22	Hypoxia	1d	0.6109772015150802	3
+Delayed activity reduction (+/-)	USP22	Hypoxia	4d	1.1062512727644793	3
+Delayed activity reduction (+/-)	USP22	Inflammatory_signaling	1d	-0.4063571541612477	4
+Delayed activity reduction (+/-)	USP22	Inflammatory_signaling	4d	-0.17352103363639382	4
+Delayed activity reduction (+/-)	USP22	MYC_E2F_proliferation	1d	-0.18300067993098348	6
+Delayed activity reduction (+/-)	USP22	MYC_E2F_proliferation	4d	0.3485553656287848	6
+Delayed activity reduction (+/-)	USP22	WNT_stemness	1d	-0.1498325706319231	5
+Delayed activity reduction (+/-)	USP22	WNT_stemness	4d	-0.49117066921365904	5
+Delayed activity reduction (+/-)	USP22	YAP_regeneration	1d	0.1545737372749877	4
+Delayed activity reduction (+/-)	USP22	YAP_regeneration	4d	-0.335953749000283	4
+Delayed activity reduction (+/-)	VPS25	EMT_TGFbeta	1d	0.514000943413164	5
+Delayed activity reduction (+/-)	VPS25	EMT_TGFbeta	4d	1.31880862597817	5
+Delayed activity reduction (+/-)	VPS25	Epithelial_identity	1d	2.401918292508528	4
+Delayed activity reduction (+/-)	VPS25	Epithelial_identity	4d	-1.139873228792964	4
+Delayed activity reduction (+/-)	VPS25	Hypoxia	1d	0.677432474650843	3
+Delayed activity reduction (+/-)	VPS25	Hypoxia	4d	1.716176502909666	3
+Delayed activity reduction (+/-)	VPS25	Inflammatory_signaling	1d	0.4595826810122126	4
+Delayed activity reduction (+/-)	VPS25	Inflammatory_signaling	4d	1.2498751923431617	4
+Delayed activity reduction (+/-)	VPS25	MYC_E2F_proliferation	1d	0.16555430412699668	6
+Delayed activity reduction (+/-)	VPS25	MYC_E2F_proliferation	4d	-0.7465695273533389	6
+Delayed activity reduction (+/-)	VPS25	WNT_stemness	1d	-0.740337350496025	5
+Delayed activity reduction (+/-)	VPS25	WNT_stemness	4d	0.9110377941717378	5
+Delayed activity reduction (+/-)	VPS25	YAP_regeneration	1d	1.3154082385354495	4
+Delayed activity reduction (+/-)	VPS25	YAP_regeneration	4d	0.44152750164592874	4
+Delayed activity reduction (+/-)	VPS36	EMT_TGFbeta	1d	-0.412982037292851	5
+Delayed activity reduction (+/-)	VPS36	EMT_TGFbeta	4d	0.38994514825490045	5
+Delayed activity reduction (+/-)	VPS36	Epithelial_identity	1d	3.1068582070238207	4
+Delayed activity reduction (+/-)	VPS36	Epithelial_identity	4d	-1.3019207689918564	4
+Delayed activity reduction (+/-)	VPS36	Hypoxia	1d	0.6251594265173531	3
+Delayed activity reduction (+/-)	VPS36	Hypoxia	4d	-1.1458606506025284	3
+Delayed activity reduction (+/-)	VPS36	Inflammatory_signaling	1d	-0.9302156890163078	4
+Delayed activity reduction (+/-)	VPS36	Inflammatory_signaling	4d	1.3566466900956742	4
+Delayed activity reduction (+/-)	VPS36	MYC_E2F_proliferation	1d	-0.04506740563588844	6
+Delayed activity reduction (+/-)	VPS36	MYC_E2F_proliferation	4d	0.38626696324683296	6
+Delayed activity reduction (+/-)	VPS36	WNT_stemness	1d	0.9033436051959972	5
+Delayed activity reduction (+/-)	VPS36	WNT_stemness	4d	-1.2979461147645	5
+Delayed activity reduction (+/-)	VPS36	YAP_regeneration	1d	-0.9579019010737546	4
+Delayed activity reduction (+/-)	VPS36	YAP_regeneration	4d	-0.4100283177486304	4
+Delayed activity reduction (+/-)	ZC3H15	EMT_TGFbeta	1d	-0.36318851890666404	5
+Delayed activity reduction (+/-)	ZC3H15	EMT_TGFbeta	4d	0.9500249947556153	5
+Delayed activity reduction (+/-)	ZC3H15	Epithelial_identity	1d	-1.5615659226925827	4
+Delayed activity reduction (+/-)	ZC3H15	Epithelial_identity	4d	2.6551109682898213	4
+Delayed activity reduction (+/-)	ZC3H15	Hypoxia	1d	0.10071236008687601	3
+Delayed activity reduction (+/-)	ZC3H15	Hypoxia	4d	1.3220189147431618	3
+Delayed activity reduction (+/-)	ZC3H15	Inflammatory_signaling	1d	-0.0713000667815451	4
+Delayed activity reduction (+/-)	ZC3H15	Inflammatory_signaling	4d	-1.1602173411856311	4
+Delayed activity reduction (+/-)	ZC3H15	MYC_E2F_proliferation	1d	0.19583177612436864	6
+Delayed activity reduction (+/-)	ZC3H15	MYC_E2F_proliferation	4d	-0.24119958384393633	6
+Delayed activity reduction (+/-)	ZC3H15	WNT_stemness	1d	-2.046241307347612	5
+Delayed activity reduction (+/-)	ZC3H15	WNT_stemness	4d	1.5966399985873814	5
+Delayed activity reduction (+/-)	ZC3H15	YAP_regeneration	1d	0.43484372908109026	4
+Delayed activity reduction (+/-)	ZC3H15	YAP_regeneration	4d	-0.5276811664552764	4
+Delayed activity reduction (+/-)	ZDHHC4	EMT_TGFbeta	1d	0.700091163345492	5
+Delayed activity reduction (+/-)	ZDHHC4	EMT_TGFbeta	4d	0.9637715266341814	5
+Delayed activity reduction (+/-)	ZDHHC4	Epithelial_identity	1d	0.10495979295241359	4
+Delayed activity reduction (+/-)	ZDHHC4	Epithelial_identity	4d	-2.204002526878944	4
+Delayed activity reduction (+/-)	ZDHHC4	Hypoxia	1d	-0.014762709660002482	3
+Delayed activity reduction (+/-)	ZDHHC4	Hypoxia	4d	1.3728436266969741	3
+Delayed activity reduction (+/-)	ZDHHC4	Inflammatory_signaling	1d	1.2768079469365026	4
+Delayed activity reduction (+/-)	ZDHHC4	Inflammatory_signaling	4d	0.4677391286811407	4
+Delayed activity reduction (+/-)	ZDHHC4	MYC_E2F_proliferation	1d	-1.1927312224922215	6
+Delayed activity reduction (+/-)	ZDHHC4	MYC_E2F_proliferation	4d	0.19643077811358278	6
+Delayed activity reduction (+/-)	ZDHHC4	WNT_stemness	1d	-0.08332141504947024	5
+Delayed activity reduction (+/-)	ZDHHC4	WNT_stemness	4d	-1.2060626150328406	5
+Delayed activity reduction (+/-)	ZDHHC4	YAP_regeneration	1d	0.11993879855183454	4
+Delayed activity reduction (+/-)	ZDHHC4	YAP_regeneration	4d	-0.5717236430211927	4
+Delayed activity reduction (+/-)	ZFP64	EMT_TGFbeta	1d	-0.0778536883800884	5
+Delayed activity reduction (+/-)	ZFP64	EMT_TGFbeta	4d	-0.6367157335156419	5
+Delayed activity reduction (+/-)	ZFP64	Epithelial_identity	1d	0.9800695058897005	4
+Delayed activity reduction (+/-)	ZFP64	Epithelial_identity	4d	1.4613864067075926	4
+Delayed activity reduction (+/-)	ZFP64	Hypoxia	1d	1.5981907490545477	3
+Delayed activity reduction (+/-)	ZFP64	Hypoxia	4d	0.20662336358695677	3
+Delayed activity reduction (+/-)	ZFP64	Inflammatory_signaling	1d	-0.6269504920372608	4
+Delayed activity reduction (+/-)	ZFP64	Inflammatory_signaling	4d	-0.621100996858416	4
+Delayed activity reduction (+/-)	ZFP64	MYC_E2F_proliferation	1d	-1.1630960238090409	6
+Delayed activity reduction (+/-)	ZFP64	MYC_E2F_proliferation	4d	-0.07379559494262662	6
+Delayed activity reduction (+/-)	ZFP64	WNT_stemness	1d	0.04243959340116614	5
+Delayed activity reduction (+/-)	ZFP64	WNT_stemness	4d	0.5114465340089365	5
+Delayed activity reduction (+/-)	ZFP64	YAP_regeneration	1d	0.22973336289931112	4
+Delayed activity reduction (+/-)	ZFP64	YAP_regeneration	4d	-0.29618003198335263	4
+Delayed activity reduction (+/-)	ZMYM4	EMT_TGFbeta	1d	-1.094218379553809	5
+Delayed activity reduction (+/-)	ZMYM4	EMT_TGFbeta	4d	-1.1822447047121463	5
+Delayed activity reduction (+/-)	ZMYM4	Epithelial_identity	1d	0.5489564526712183	4
+Delayed activity reduction (+/-)	ZMYM4	Epithelial_identity	4d	1.927412372550051	4
+Delayed activity reduction (+/-)	ZMYM4	Hypoxia	1d	0.2499377700527777	3
+Delayed activity reduction (+/-)	ZMYM4	Hypoxia	4d	0.7092891600607968	3
+Delayed activity reduction (+/-)	ZMYM4	Inflammatory_signaling	1d	0.5825372994692987	4
+Delayed activity reduction (+/-)	ZMYM4	Inflammatory_signaling	4d	-0.62989046684398	4
+Delayed activity reduction (+/-)	ZMYM4	MYC_E2F_proliferation	1d	-1.5682409843955438	6
+Delayed activity reduction (+/-)	ZMYM4	MYC_E2F_proliferation	4d	0.7858623519134204	6
+Delayed activity reduction (+/-)	ZMYM4	WNT_stemness	1d	-0.2323757811084301	5
+Delayed activity reduction (+/-)	ZMYM4	WNT_stemness	4d	-0.5654468608828126	5
+Delayed activity reduction (+/-)	ZMYM4	YAP_regeneration	1d	-0.5142468207364146	4
+Delayed activity reduction (+/-)	ZMYM4	YAP_regeneration	4d	-0.34223147072064386	4
+Delayed activity reduction (+/-)	ZNF236	EMT_TGFbeta	1d	0.06288123363119642	5
+Delayed activity reduction (+/-)	ZNF236	EMT_TGFbeta	4d	0.5309104051167128	5
+Delayed activity reduction (+/-)	ZNF236	Epithelial_identity	1d	-1.4846303704344992	4
+Delayed activity reduction (+/-)	ZNF236	Epithelial_identity	4d	3.555979564538224	4
+Delayed activity reduction (+/-)	ZNF236	Hypoxia	1d	-1.4324157257351435	3
+Delayed activity reduction (+/-)	ZNF236	Hypoxia	4d	2.2272041506804663	3
+Delayed activity reduction (+/-)	ZNF236	Inflammatory_signaling	1d	-0.17250520438430428	4
+Delayed activity reduction (+/-)	ZNF236	Inflammatory_signaling	4d	-0.6630871567841781	4
+Delayed activity reduction (+/-)	ZNF236	MYC_E2F_proliferation	1d	-0.5577818532838746	6
+Delayed activity reduction (+/-)	ZNF236	MYC_E2F_proliferation	4d	-0.31082647995056634	6
+Delayed activity reduction (+/-)	ZNF236	WNT_stemness	1d	-0.8687873950330598	5
+Delayed activity reduction (+/-)	ZNF236	WNT_stemness	4d	0.34039165849404524	5
+Delayed activity reduction (+/-)	ZNF236	YAP_regeneration	1d	-0.03533518238555167	4
+Delayed activity reduction (+/-)	ZNF236	YAP_regeneration	4d	-1.5231143797658484	4
+Delayed activity reduction (+/-)	ZNF444	EMT_TGFbeta	1d	-1.2499527705914981	5
+Delayed activity reduction (+/-)	ZNF444	EMT_TGFbeta	4d	0.21208781761993611	5
+Delayed activity reduction (+/-)	ZNF444	Epithelial_identity	1d	1.918964523064384	4
+Delayed activity reduction (+/-)	ZNF444	Epithelial_identity	4d	-1.7159393968114554	4
+Delayed activity reduction (+/-)	ZNF444	Hypoxia	1d	0.1970522087446783	3
+Delayed activity reduction (+/-)	ZNF444	Hypoxia	4d	0.1512168904215637	3
+Delayed activity reduction (+/-)	ZNF444	Inflammatory_signaling	1d	-1.238122243989912	4
+Delayed activity reduction (+/-)	ZNF444	Inflammatory_signaling	4d	-1.4116081361235353	4
+Delayed activity reduction (+/-)	ZNF444	MYC_E2F_proliferation	1d	-0.5494732136907845	6
+Delayed activity reduction (+/-)	ZNF444	MYC_E2F_proliferation	4d	0.43113005764723195	6
+Delayed activity reduction (+/-)	ZNF444	WNT_stemness	1d	-0.6558953393923471	5
+Delayed activity reduction (+/-)	ZNF444	WNT_stemness	4d	-1.4489644737241925	5
+Delayed activity reduction (+/-)	ZNF444	YAP_regeneration	1d	-0.3994919338953322	4
+Delayed activity reduction (+/-)	ZNF444	YAP_regeneration	4d	-0.9215790620814703	4
+Delayed activity reduction (+/-)	ZNF652	EMT_TGFbeta	1d	-0.4653288145191966	5
+Delayed activity reduction (+/-)	ZNF652	EMT_TGFbeta	4d	-0.7810155115256485	5
+Delayed activity reduction (+/-)	ZNF652	Epithelial_identity	1d	-1.7569899032525185	4
+Delayed activity reduction (+/-)	ZNF652	Epithelial_identity	4d	-1.9653872453360886	4
+Delayed activity reduction (+/-)	ZNF652	Hypoxia	1d	-0.04320599180778394	3
+Delayed activity reduction (+/-)	ZNF652	Hypoxia	4d	-1.5728200911873034	3
+Delayed activity reduction (+/-)	ZNF652	Inflammatory_signaling	1d	-0.07044708666043047	4
+Delayed activity reduction (+/-)	ZNF652	Inflammatory_signaling	4d	1.580310545928469	4
+Delayed activity reduction (+/-)	ZNF652	MYC_E2F_proliferation	1d	-0.029359834639386073	6
+Delayed activity reduction (+/-)	ZNF652	MYC_E2F_proliferation	4d	-0.2488879116196588	6
+Delayed activity reduction (+/-)	ZNF652	WNT_stemness	1d	-0.24595910628407633	5
+Delayed activity reduction (+/-)	ZNF652	WNT_stemness	4d	-0.8509073617213192	5
+Delayed activity reduction (+/-)	ZNF652	YAP_regeneration	1d	0.4269747619499511	4
+Delayed activity reduction (+/-)	ZNF652	YAP_regeneration	4d	-0.8524536984078016	4
+Early and sustained reduction (-/-)	ABT1	EMT_TGFbeta	1d	0.49481194770036324	5
+Early and sustained reduction (-/-)	ABT1	EMT_TGFbeta	4d	1.4398847677551165	5
+Early and sustained reduction (-/-)	ABT1	Epithelial_identity	1d	2.758760027118109	4
+Early and sustained reduction (-/-)	ABT1	Epithelial_identity	4d	-2.6860952088694465	4
+Early and sustained reduction (-/-)	ABT1	Hypoxia	1d	1.3929020885409962	3
+Early and sustained reduction (-/-)	ABT1	Hypoxia	4d	-0.7258371168518548	3
+Early and sustained reduction (-/-)	ABT1	Inflammatory_signaling	1d	-0.5122022610937014	4
+Early and sustained reduction (-/-)	ABT1	Inflammatory_signaling	4d	1.1560589432990913	4
+Early and sustained reduction (-/-)	ABT1	MYC_E2F_proliferation	1d	-1.79343028932717	6
+Early and sustained reduction (-/-)	ABT1	MYC_E2F_proliferation	4d	-0.8922946007166032	6
+Early and sustained reduction (-/-)	ABT1	WNT_stemness	1d	0.25915020770821917	5
+Early and sustained reduction (-/-)	ABT1	WNT_stemness	4d	0.697871617457472	5
+Early and sustained reduction (-/-)	ABT1	YAP_regeneration	1d	-0.5302211514207953	4
+Early and sustained reduction (-/-)	ABT1	YAP_regeneration	4d	0.03944578221860151	4
+Early and sustained reduction (-/-)	ASCC2	EMT_TGFbeta	1d	-0.284267583360316	5
+Early and sustained reduction (-/-)	ASCC2	EMT_TGFbeta	4d	1.8944634247394618	5
+Early and sustained reduction (-/-)	ASCC2	Epithelial_identity	1d	2.0525908678054843	4
+Early and sustained reduction (-/-)	ASCC2	Epithelial_identity	4d	-0.7413539894905175	4
+Early and sustained reduction (-/-)	ASCC2	Hypoxia	1d	-0.07897367229120555	3
+Early and sustained reduction (-/-)	ASCC2	Hypoxia	4d	0.2573305348974073	3
+Early and sustained reduction (-/-)	ASCC2	Inflammatory_signaling	1d	-0.3569122846489758	4
+Early and sustained reduction (-/-)	ASCC2	Inflammatory_signaling	4d	1.082961659362578	4
+Early and sustained reduction (-/-)	ASCC2	MYC_E2F_proliferation	1d	0.8629460365928087	6
+Early and sustained reduction (-/-)	ASCC2	MYC_E2F_proliferation	4d	0.2797421700705438	6
+Early and sustained reduction (-/-)	ASCC2	WNT_stemness	1d	-1.0221153315072118	5
+Early and sustained reduction (-/-)	ASCC2	WNT_stemness	4d	0.7239998072646665	5
+Early and sustained reduction (-/-)	ASCC2	YAP_regeneration	1d	-1.1977486878009416	4
+Early and sustained reduction (-/-)	ASCC2	YAP_regeneration	4d	0.8612946098364084	4
+Early and sustained reduction (-/-)	C1D	EMT_TGFbeta	1d	-1.195962723877416	5
+Early and sustained reduction (-/-)	C1D	EMT_TGFbeta	4d	0.05751144870330438	5
+Early and sustained reduction (-/-)	C1D	Epithelial_identity	1d	2.6405804299846456	4
+Early and sustained reduction (-/-)	C1D	Epithelial_identity	4d	1.8467895219996857	4
+Early and sustained reduction (-/-)	C1D	Hypoxia	1d	-0.31252263773501804	3
+Early and sustained reduction (-/-)	C1D	Hypoxia	4d	0.2200741607645528	3
+Early and sustained reduction (-/-)	C1D	Inflammatory_signaling	1d	0.24116662437868253	4
+Early and sustained reduction (-/-)	C1D	Inflammatory_signaling	4d	-0.16924206781382667	4
+Early and sustained reduction (-/-)	C1D	MYC_E2F_proliferation	1d	-1.2286633376285077	6
+Early and sustained reduction (-/-)	C1D	MYC_E2F_proliferation	4d	0.7816415365565202	6
+Early and sustained reduction (-/-)	C1D	WNT_stemness	1d	0.33281789739937234	5
+Early and sustained reduction (-/-)	C1D	WNT_stemness	4d	0.014458851775680159	5
+Early and sustained reduction (-/-)	C1D	YAP_regeneration	1d	-0.4840013899019771	4
+Early and sustained reduction (-/-)	C1D	YAP_regeneration	4d	-0.478315206331994	4
+Early and sustained reduction (-/-)	CBX3	EMT_TGFbeta	1d	1.2454413854324617	5
+Early and sustained reduction (-/-)	CBX3	EMT_TGFbeta	4d	0.647384293427697	5
+Early and sustained reduction (-/-)	CBX3	Epithelial_identity	1d	-0.9016838400506121	4
+Early and sustained reduction (-/-)	CBX3	Epithelial_identity	4d	2.467238558385462	4
+Early and sustained reduction (-/-)	CBX3	Hypoxia	1d	0.05187285420672557	3
+Early and sustained reduction (-/-)	CBX3	Hypoxia	4d	0.7088100796161715	3
+Early and sustained reduction (-/-)	CBX3	Inflammatory_signaling	1d	0.5413882090252273	4
+Early and sustained reduction (-/-)	CBX3	Inflammatory_signaling	4d	0.20913317087134176	4
+Early and sustained reduction (-/-)	CBX3	MYC_E2F_proliferation	1d	-0.26193801777174025	6
+Early and sustained reduction (-/-)	CBX3	MYC_E2F_proliferation	4d	0.5397643012419108	6
+Early and sustained reduction (-/-)	CBX3	WNT_stemness	1d	0.09181386578984477	5
+Early and sustained reduction (-/-)	CBX3	WNT_stemness	4d	0.5527891559600699	5
+Early and sustained reduction (-/-)	CBX3	YAP_regeneration	1d	0.5134184876682354	4
+Early and sustained reduction (-/-)	CBX3	YAP_regeneration	4d	0.8725370118726763	4
+Early and sustained reduction (-/-)	CCAR1	EMT_TGFbeta	1d	-0.42530839713575724	5
+Early and sustained reduction (-/-)	CCAR1	EMT_TGFbeta	4d	0.18457334738458764	5
+Early and sustained reduction (-/-)	CCAR1	Epithelial_identity	1d	-0.7700573186827	4
+Early and sustained reduction (-/-)	CCAR1	Epithelial_identity	4d	0.9175160765510935	4
+Early and sustained reduction (-/-)	CCAR1	Hypoxia	1d	0.21802762370052267	3
+Early and sustained reduction (-/-)	CCAR1	Hypoxia	4d	0.4516870861760906	3
+Early and sustained reduction (-/-)	CCAR1	Inflammatory_signaling	1d	0.6931220573797553	4
+Early and sustained reduction (-/-)	CCAR1	Inflammatory_signaling	4d	-0.5050369856431829	4
+Early and sustained reduction (-/-)	CCAR1	MYC_E2F_proliferation	1d	-0.8822245830904413	6
+Early and sustained reduction (-/-)	CCAR1	MYC_E2F_proliferation	4d	-0.3041941348490623	6
+Early and sustained reduction (-/-)	CCAR1	WNT_stemness	1d	-1.2200108645701886	5
+Early and sustained reduction (-/-)	CCAR1	WNT_stemness	4d	-1.337075463761089	5
+Early and sustained reduction (-/-)	CCAR1	YAP_regeneration	1d	-0.712867949017371	4
+Early and sustained reduction (-/-)	CCAR1	YAP_regeneration	4d	-0.35799983969902516	4
+Early and sustained reduction (-/-)	CDKN2A	EMT_TGFbeta	1d	0.07857415982985214	5
+Early and sustained reduction (-/-)	CDKN2A	EMT_TGFbeta	4d	1.3384374617089723	5
+Early and sustained reduction (-/-)	CDKN2A	Epithelial_identity	1d	3.5551897616229957	4
+Early and sustained reduction (-/-)	CDKN2A	Epithelial_identity	4d	2.5598300889022854	4
+Early and sustained reduction (-/-)	CDKN2A	Hypoxia	1d	0.11904530437113407	3
+Early and sustained reduction (-/-)	CDKN2A	Hypoxia	4d	1.5046469143650985	3
+Early and sustained reduction (-/-)	CDKN2A	Inflammatory_signaling	1d	1.5162007729251599	4
+Early and sustained reduction (-/-)	CDKN2A	Inflammatory_signaling	4d	0.03741501753916576	4
+Early and sustained reduction (-/-)	CDKN2A	MYC_E2F_proliferation	1d	-1.4806796603615393	6
+Early and sustained reduction (-/-)	CDKN2A	MYC_E2F_proliferation	4d	0.792570680710134	6
+Early and sustained reduction (-/-)	CDKN2A	WNT_stemness	1d	0.7220303421170158	5
+Early and sustained reduction (-/-)	CDKN2A	WNT_stemness	4d	0.21901653106932653	5
+Early and sustained reduction (-/-)	CDKN2A	YAP_regeneration	1d	-0.42472841088579644	4
+Early and sustained reduction (-/-)	CDKN2A	YAP_regeneration	4d	1.0056838007386588	4
+Early and sustained reduction (-/-)	CENPK	EMT_TGFbeta	1d	-0.3833240430911919	5
+Early and sustained reduction (-/-)	CENPK	EMT_TGFbeta	4d	-1.2979546314368462	5
+Early and sustained reduction (-/-)	CENPK	Epithelial_identity	1d	1.4365264054009654	4
+Early and sustained reduction (-/-)	CENPK	Epithelial_identity	4d	2.917071899781037	4
+Early and sustained reduction (-/-)	CENPK	Hypoxia	1d	1.6731833699595062	3
+Early and sustained reduction (-/-)	CENPK	Hypoxia	4d	-1.181884778449302	3
+Early and sustained reduction (-/-)	CENPK	Inflammatory_signaling	1d	-0.36275397681616733	4
+Early and sustained reduction (-/-)	CENPK	Inflammatory_signaling	4d	-0.7773697151337053	4
+Early and sustained reduction (-/-)	CENPK	MYC_E2F_proliferation	1d	-1.1160283215036897	6
+Early and sustained reduction (-/-)	CENPK	MYC_E2F_proliferation	4d	-0.4374460941241263	6
+Early and sustained reduction (-/-)	CENPK	WNT_stemness	1d	0.7583926817012503	5
+Early and sustained reduction (-/-)	CENPK	WNT_stemness	4d	-0.40896916681179646	5
+Early and sustained reduction (-/-)	CENPK	YAP_regeneration	1d	-0.7020065662078676	4
+Early and sustained reduction (-/-)	CENPK	YAP_regeneration	4d	-1.3190573578942106	4
+Early and sustained reduction (-/-)	DDX1	EMT_TGFbeta	1d	0.2853663524509753	5
+Early and sustained reduction (-/-)	DDX1	EMT_TGFbeta	4d	-0.5718720486690362	5
+Early and sustained reduction (-/-)	DDX1	Epithelial_identity	1d	1.2864137161903677	4
+Early and sustained reduction (-/-)	DDX1	Epithelial_identity	4d	-0.9554156573310668	4
+Early and sustained reduction (-/-)	DDX1	Hypoxia	1d	-0.9299168054266197	3
+Early and sustained reduction (-/-)	DDX1	Hypoxia	4d	-0.43048522372002385	3
+Early and sustained reduction (-/-)	DDX1	Inflammatory_signaling	1d	-0.5056934035234746	4
+Early and sustained reduction (-/-)	DDX1	Inflammatory_signaling	4d	-0.4698466828459048	4
+Early and sustained reduction (-/-)	DDX1	MYC_E2F_proliferation	1d	-1.1649047928779355	6
+Early and sustained reduction (-/-)	DDX1	MYC_E2F_proliferation	4d	-0.3386960093047895	6
+Early and sustained reduction (-/-)	DDX1	WNT_stemness	1d	0.30001078649688023	5
+Early and sustained reduction (-/-)	DDX1	WNT_stemness	4d	-1.6076990353980363	5
+Early and sustained reduction (-/-)	DDX1	YAP_regeneration	1d	-0.3883022233998639	4
+Early and sustained reduction (-/-)	DDX1	YAP_regeneration	4d	-0.3061237405738499	4
+Early and sustained reduction (-/-)	ETS2	EMT_TGFbeta	1d	0.7787873673060475	5
+Early and sustained reduction (-/-)	ETS2	EMT_TGFbeta	4d	-1.4392820102750443	5
+Early and sustained reduction (-/-)	ETS2	Epithelial_identity	1d	-1.5490968070811182	4
+Early and sustained reduction (-/-)	ETS2	Epithelial_identity	4d	2.296299312467284	4
+Early and sustained reduction (-/-)	ETS2	Hypoxia	1d	-0.03322367078337196	3
+Early and sustained reduction (-/-)	ETS2	Hypoxia	4d	0.4337297504075381	3
+Early and sustained reduction (-/-)	ETS2	Inflammatory_signaling	1d	0.8583084131128252	4
+Early and sustained reduction (-/-)	ETS2	Inflammatory_signaling	4d	-0.8796787560113809	4
+Early and sustained reduction (-/-)	ETS2	MYC_E2F_proliferation	1d	0.9470396063774462	6
+Early and sustained reduction (-/-)	ETS2	MYC_E2F_proliferation	4d	-0.8795388251357327	6
+Early and sustained reduction (-/-)	ETS2	WNT_stemness	1d	1.0677089660149206	5
+Early and sustained reduction (-/-)	ETS2	WNT_stemness	4d	0.03725313650891304	5
+Early and sustained reduction (-/-)	ETS2	YAP_regeneration	1d	1.3017168097560263	4
+Early and sustained reduction (-/-)	ETS2	YAP_regeneration	4d	-0.7330948968180505	4
+Early and sustained reduction (-/-)	FOSL1	EMT_TGFbeta	1d	0.2502829341225127	5
+Early and sustained reduction (-/-)	FOSL1	EMT_TGFbeta	4d	0.016346559613522917	5
+Early and sustained reduction (-/-)	FOSL1	Epithelial_identity	1d	-0.6882018828373367	4
+Early and sustained reduction (-/-)	FOSL1	Epithelial_identity	4d	-0.2045948635529013	4
+Early and sustained reduction (-/-)	FOSL1	Hypoxia	1d	-0.3906731505023056	3
+Early and sustained reduction (-/-)	FOSL1	Hypoxia	4d	0.37261238408029157	3
+Early and sustained reduction (-/-)	FOSL1	Inflammatory_signaling	1d	0.5748835229236773	4
+Early and sustained reduction (-/-)	FOSL1	Inflammatory_signaling	4d	-1.0183705630403643	4
+Early and sustained reduction (-/-)	FOSL1	MYC_E2F_proliferation	1d	-0.813212147468611	6
+Early and sustained reduction (-/-)	FOSL1	MYC_E2F_proliferation	4d	0.036241560006243234	6
+Early and sustained reduction (-/-)	FOSL1	WNT_stemness	1d	0.29329036514530715	5
+Early and sustained reduction (-/-)	FOSL1	WNT_stemness	4d	0.6275165159786108	5
+Early and sustained reduction (-/-)	FOSL1	YAP_regeneration	1d	-0.37727140644811924	4
+Early and sustained reduction (-/-)	FOSL1	YAP_regeneration	4d	-0.1923503354356706	4
+Early and sustained reduction (-/-)	GATAD1	EMT_TGFbeta	1d	1.3604080196355786	5
+Early and sustained reduction (-/-)	GATAD1	EMT_TGFbeta	4d	-0.3766215924067321	5
+Early and sustained reduction (-/-)	GATAD1	Epithelial_identity	1d	-3.2454082750559308	4
+Early and sustained reduction (-/-)	GATAD1	Epithelial_identity	4d	-1.9152639514397394	4
+Early and sustained reduction (-/-)	GATAD1	Hypoxia	1d	-0.08648423227102094	3
+Early and sustained reduction (-/-)	GATAD1	Hypoxia	4d	0.11081066664966881	3
+Early and sustained reduction (-/-)	GATAD1	Inflammatory_signaling	1d	1.105923613889047	4
+Early and sustained reduction (-/-)	GATAD1	Inflammatory_signaling	4d	0.567767799127793	4
+Early and sustained reduction (-/-)	GATAD1	MYC_E2F_proliferation	1d	0.16238786657301252	6
+Early and sustained reduction (-/-)	GATAD1	MYC_E2F_proliferation	4d	-0.7964571063157736	6
+Early and sustained reduction (-/-)	GATAD1	WNT_stemness	1d	0.49111908649693686	5
+Early and sustained reduction (-/-)	GATAD1	WNT_stemness	4d	-0.52273028374486	5
+Early and sustained reduction (-/-)	GATAD1	YAP_regeneration	1d	0.9090788082331281	4
+Early and sustained reduction (-/-)	GATAD1	YAP_regeneration	4d	-0.8700875648165951	4
+Early and sustained reduction (-/-)	HDAC8	EMT_TGFbeta	1d	-1.4798324638565503	5
+Early and sustained reduction (-/-)	HDAC8	EMT_TGFbeta	4d	-1.5218719723155218	5
+Early and sustained reduction (-/-)	HDAC8	Epithelial_identity	1d	1.0053234340660375	4
+Early and sustained reduction (-/-)	HDAC8	Epithelial_identity	4d	2.3907486806123015	4
+Early and sustained reduction (-/-)	HDAC8	Hypoxia	1d	-1.1549092625168558	3
+Early and sustained reduction (-/-)	HDAC8	Hypoxia	4d	0.20361663117573592	3
+Early and sustained reduction (-/-)	HDAC8	Inflammatory_signaling	1d	-1.4348075058069945	4
+Early and sustained reduction (-/-)	HDAC8	Inflammatory_signaling	4d	-0.46282477864380994	4
+Early and sustained reduction (-/-)	HDAC8	MYC_E2F_proliferation	1d	0.7816148089411802	6
+Early and sustained reduction (-/-)	HDAC8	MYC_E2F_proliferation	4d	-0.8720421744353718	6
+Early and sustained reduction (-/-)	HDAC8	WNT_stemness	1d	0.16973272553573354	5
+Early and sustained reduction (-/-)	HDAC8	WNT_stemness	4d	-0.04153523274999591	5
+Early and sustained reduction (-/-)	HDAC8	YAP_regeneration	1d	-0.8027268021873883	4
+Early and sustained reduction (-/-)	HDAC8	YAP_regeneration	4d	-0.30127700069571095	4
+Early and sustained reduction (-/-)	HELLS	EMT_TGFbeta	1d	0.5584035886916618	5
+Early and sustained reduction (-/-)	HELLS	EMT_TGFbeta	4d	-1.3404792974758521	5
+Early and sustained reduction (-/-)	HELLS	Epithelial_identity	1d	2.502941678422467	4
+Early and sustained reduction (-/-)	HELLS	Epithelial_identity	4d	2.993704985185323	4
+Early and sustained reduction (-/-)	HELLS	Hypoxia	1d	1.2738406602223031	3
+Early and sustained reduction (-/-)	HELLS	Hypoxia	4d	0.4544012299302078	3
+Early and sustained reduction (-/-)	HELLS	Inflammatory_signaling	1d	-0.7633763921843986	4
+Early and sustained reduction (-/-)	HELLS	Inflammatory_signaling	4d	-0.6375599084219807	4
+Early and sustained reduction (-/-)	HELLS	MYC_E2F_proliferation	1d	-0.3619200389926402	6
+Early and sustained reduction (-/-)	HELLS	MYC_E2F_proliferation	4d	-0.7825948729213174	6
+Early and sustained reduction (-/-)	HELLS	WNT_stemness	1d	1.1863602460690155	5
+Early and sustained reduction (-/-)	HELLS	WNT_stemness	4d	-1.0572598648176594	5
+Early and sustained reduction (-/-)	HELLS	YAP_regeneration	1d	-0.1777906653098924	4
+Early and sustained reduction (-/-)	HELLS	YAP_regeneration	4d	-0.3659256261016685	4
+Early and sustained reduction (-/-)	HMG20B	EMT_TGFbeta	1d	0.05704949687133265	5
+Early and sustained reduction (-/-)	HMG20B	EMT_TGFbeta	4d	0.6906995833955746	5
+Early and sustained reduction (-/-)	HMG20B	Epithelial_identity	1d	2.540403561755266	4
+Early and sustained reduction (-/-)	HMG20B	Epithelial_identity	4d	-1.3909729216056597	4
+Early and sustained reduction (-/-)	HMG20B	Hypoxia	1d	0.557590644393866	3
+Early and sustained reduction (-/-)	HMG20B	Hypoxia	4d	1.4917974975184212	3
+Early and sustained reduction (-/-)	HMG20B	Inflammatory_signaling	1d	1.3039234469586283	4
+Early and sustained reduction (-/-)	HMG20B	Inflammatory_signaling	4d	-1.4407709211257966	4
+Early and sustained reduction (-/-)	HMG20B	MYC_E2F_proliferation	1d	-0.8562364110838736	6
+Early and sustained reduction (-/-)	HMG20B	MYC_E2F_proliferation	4d	0.12567498098428995	6
+Early and sustained reduction (-/-)	HMG20B	WNT_stemness	1d	-0.2605871202526039	5
+Early and sustained reduction (-/-)	HMG20B	WNT_stemness	4d	1.4749650408772483	5
+Early and sustained reduction (-/-)	HMG20B	YAP_regeneration	1d	-0.33251596343148027	4
+Early and sustained reduction (-/-)	HMG20B	YAP_regeneration	4d	0.30775653272215986	4
+Early and sustained reduction (-/-)	HSBP1	EMT_TGFbeta	1d	0.5338169092157548	5
+Early and sustained reduction (-/-)	HSBP1	EMT_TGFbeta	4d	0.4213534458725123	5
+Early and sustained reduction (-/-)	HSBP1	Epithelial_identity	1d	-3.287020681794208	4
+Early and sustained reduction (-/-)	HSBP1	Epithelial_identity	4d	2.124754511305393	4
+Early and sustained reduction (-/-)	HSBP1	Hypoxia	1d	-0.10627195151694924	3
+Early and sustained reduction (-/-)	HSBP1	Hypoxia	4d	1.8070375020078242	3
+Early and sustained reduction (-/-)	HSBP1	Inflammatory_signaling	1d	0.2864678559682783	4
+Early and sustained reduction (-/-)	HSBP1	Inflammatory_signaling	4d	-1.3440724299171718	4
+Early and sustained reduction (-/-)	HSBP1	MYC_E2F_proliferation	1d	-1.119027536180955	6
+Early and sustained reduction (-/-)	HSBP1	MYC_E2F_proliferation	4d	0.27677745691601807	6
+Early and sustained reduction (-/-)	HSBP1	WNT_stemness	1d	0.7260261762359864	5
+Early and sustained reduction (-/-)	HSBP1	WNT_stemness	4d	0.15606461998928522	5
+Early and sustained reduction (-/-)	HSBP1	YAP_regeneration	1d	-0.48459634174236976	4
+Early and sustained reduction (-/-)	HSBP1	YAP_regeneration	4d	-0.22404960760635959	4
+Early and sustained reduction (-/-)	JUN	EMT_TGFbeta	1d	-1.4455785190008839	5
+Early and sustained reduction (-/-)	JUN	EMT_TGFbeta	4d	0.022127624667992098	5
+Early and sustained reduction (-/-)	JUN	Epithelial_identity	1d	1.7004741380908577	4
+Early and sustained reduction (-/-)	JUN	Epithelial_identity	4d	-1.2318797072811922	4
+Early and sustained reduction (-/-)	JUN	Hypoxia	1d	-0.6896783328964834	3
+Early and sustained reduction (-/-)	JUN	Hypoxia	4d	1.4039760305915798	3
+Early and sustained reduction (-/-)	JUN	Inflammatory_signaling	1d	-0.1762917326934726	4
+Early and sustained reduction (-/-)	JUN	Inflammatory_signaling	4d	-0.6659505936470076	4
+Early and sustained reduction (-/-)	JUN	MYC_E2F_proliferation	1d	-0.3512640151090132	6
+Early and sustained reduction (-/-)	JUN	MYC_E2F_proliferation	4d	-1.1062899912574766	6
+Early and sustained reduction (-/-)	JUN	WNT_stemness	1d	0.07958944038908192	5
+Early and sustained reduction (-/-)	JUN	WNT_stemness	4d	-0.7002888708702135	5
+Early and sustained reduction (-/-)	JUN	YAP_regeneration	1d	-1.1022809890569736	4
+Early and sustained reduction (-/-)	JUN	YAP_regeneration	4d	-0.5063591517702177	4
+Early and sustained reduction (-/-)	MACC1	EMT_TGFbeta	1d	0.026319306156139487	5
+Early and sustained reduction (-/-)	MACC1	EMT_TGFbeta	4d	-0.6734359962386168	5
+Early and sustained reduction (-/-)	MACC1	Epithelial_identity	1d	2.077695021945213	4
+Early and sustained reduction (-/-)	MACC1	Epithelial_identity	4d	0.4752636089853849	4
+Early and sustained reduction (-/-)	MACC1	Hypoxia	1d	-0.0718736080577677	3
+Early and sustained reduction (-/-)	MACC1	Hypoxia	4d	0.2846199512404756	3
+Early and sustained reduction (-/-)	MACC1	Inflammatory_signaling	1d	0.45416315389522205	4
+Early and sustained reduction (-/-)	MACC1	Inflammatory_signaling	4d	0.12278921226620088	4
+Early and sustained reduction (-/-)	MACC1	MYC_E2F_proliferation	1d	-0.6756223612514933	6
+Early and sustained reduction (-/-)	MACC1	MYC_E2F_proliferation	4d	-0.059962786929030974	6
+Early and sustained reduction (-/-)	MACC1	WNT_stemness	1d	0.32436508135452025	5
+Early and sustained reduction (-/-)	MACC1	WNT_stemness	4d	-0.178849855469185	5
+Early and sustained reduction (-/-)	MACC1	YAP_regeneration	1d	-0.9971185001521495	4
+Early and sustained reduction (-/-)	MACC1	YAP_regeneration	4d	0.1550038890717913	4
+Early and sustained reduction (-/-)	MCM3	EMT_TGFbeta	1d	-0.033400260898443834	5
+Early and sustained reduction (-/-)	MCM3	EMT_TGFbeta	4d	0.4524498066375077	5
+Early and sustained reduction (-/-)	MCM3	Epithelial_identity	1d	2.413163279234562	4
+Early and sustained reduction (-/-)	MCM3	Epithelial_identity	4d	3.6408305662258487	4
+Early and sustained reduction (-/-)	MCM3	Hypoxia	1d	1.4141812238894858	3
+Early and sustained reduction (-/-)	MCM3	Hypoxia	4d	1.678136520501267	3
+Early and sustained reduction (-/-)	MCM3	Inflammatory_signaling	1d	1.254817644527666	4
+Early and sustained reduction (-/-)	MCM3	Inflammatory_signaling	4d	0.09731668311766617	4
+Early and sustained reduction (-/-)	MCM3	MYC_E2F_proliferation	1d	-0.745979148499284	6
+Early and sustained reduction (-/-)	MCM3	MYC_E2F_proliferation	4d	-0.24041603944815015	6
+Early and sustained reduction (-/-)	MCM3	WNT_stemness	1d	1.229141474581892	5
+Early and sustained reduction (-/-)	MCM3	WNT_stemness	4d	0.84411183181723	5
+Early and sustained reduction (-/-)	MCM3	YAP_regeneration	1d	-0.609567609319438	4
+Early and sustained reduction (-/-)	MCM3	YAP_regeneration	4d	-0.6649367125615797	4
+Early and sustained reduction (-/-)	MCM4	EMT_TGFbeta	1d	0.18745387339456904	5
+Early and sustained reduction (-/-)	MCM4	EMT_TGFbeta	4d	-1.146641445241843	5
+Early and sustained reduction (-/-)	MCM4	Epithelial_identity	1d	-0.2467304230595087	4
+Early and sustained reduction (-/-)	MCM4	Epithelial_identity	4d	2.356169519697276	4
+Early and sustained reduction (-/-)	MCM4	Hypoxia	1d	-0.1767355922619366	3
+Early and sustained reduction (-/-)	MCM4	Hypoxia	4d	-0.5830943359656097	3
+Early and sustained reduction (-/-)	MCM4	Inflammatory_signaling	1d	-0.1596779519209296	4
+Early and sustained reduction (-/-)	MCM4	Inflammatory_signaling	4d	0.2653983466250172	4
+Early and sustained reduction (-/-)	MCM4	MYC_E2F_proliferation	1d	-0.16663430878971894	6
+Early and sustained reduction (-/-)	MCM4	MYC_E2F_proliferation	4d	-0.30271673256900994	6
+Early and sustained reduction (-/-)	MCM4	WNT_stemness	1d	0.5164786590683869	5
+Early and sustained reduction (-/-)	MCM4	WNT_stemness	4d	0.27210819882749326	5
+Early and sustained reduction (-/-)	MCM4	YAP_regeneration	1d	0.18101806468730042	4
+Early and sustained reduction (-/-)	MCM4	YAP_regeneration	4d	-0.807896097643482	4
+Early and sustained reduction (-/-)	MED10	EMT_TGFbeta	1d	0.6757151240479147	5
+Early and sustained reduction (-/-)	MED10	EMT_TGFbeta	4d	0.6123190796680913	5
+Early and sustained reduction (-/-)	MED10	Epithelial_identity	1d	-1.1320889678478843	4
+Early and sustained reduction (-/-)	MED10	Epithelial_identity	4d	2.462922189574327	4
+Early and sustained reduction (-/-)	MED10	Hypoxia	1d	1.4500197802955943	3
+Early and sustained reduction (-/-)	MED10	Hypoxia	4d	2.1584024461920204	3
+Early and sustained reduction (-/-)	MED10	Inflammatory_signaling	1d	0.047848921465567795	4
+Early and sustained reduction (-/-)	MED10	Inflammatory_signaling	4d	1.4566137792805107	4
+Early and sustained reduction (-/-)	MED10	MYC_E2F_proliferation	1d	-0.09027239112072061	6
+Early and sustained reduction (-/-)	MED10	MYC_E2F_proliferation	4d	-1.35132270371572	6
+Early and sustained reduction (-/-)	MED10	WNT_stemness	1d	-0.4242660349883212	5
+Early and sustained reduction (-/-)	MED10	WNT_stemness	4d	0.9520730076527721	5
+Early and sustained reduction (-/-)	MED10	YAP_regeneration	1d	0.20468273114580537	4
+Early and sustained reduction (-/-)	MED10	YAP_regeneration	4d	0.8361220455019722	4
+Early and sustained reduction (-/-)	NFIC	EMT_TGFbeta	1d	1.226352089623243	5
+Early and sustained reduction (-/-)	NFIC	EMT_TGFbeta	4d	-1.3641043555409966	5
+Early and sustained reduction (-/-)	NFIC	Epithelial_identity	1d	2.342072810270047	4
+Early and sustained reduction (-/-)	NFIC	Epithelial_identity	4d	3.125794568561439	4
+Early and sustained reduction (-/-)	NFIC	Hypoxia	1d	0.3916751649928804	3
+Early and sustained reduction (-/-)	NFIC	Hypoxia	4d	-1.40383109041042	3
+Early and sustained reduction (-/-)	NFIC	Inflammatory_signaling	1d	-1.278692838327978	4
+Early and sustained reduction (-/-)	NFIC	Inflammatory_signaling	4d	-1.3963335963194055	4
+Early and sustained reduction (-/-)	NFIC	MYC_E2F_proliferation	1d	0.9261150118266839	6
+Early and sustained reduction (-/-)	NFIC	MYC_E2F_proliferation	4d	0.4658167748497634	6
+Early and sustained reduction (-/-)	NFIC	WNT_stemness	1d	-0.20415604058763845	5
+Early and sustained reduction (-/-)	NFIC	WNT_stemness	4d	0.33679871885326945	5
+Early and sustained reduction (-/-)	NFIC	YAP_regeneration	1d	-0.015700329049155803	4
+Early and sustained reduction (-/-)	NFIC	YAP_regeneration	4d	-0.8705603505153845	4
+Early and sustained reduction (-/-)	PCBD2	EMT_TGFbeta	1d	-1.3635882911829846	5
+Early and sustained reduction (-/-)	PCBD2	EMT_TGFbeta	4d	-0.4002647330713721	5
+Early and sustained reduction (-/-)	PCBD2	Epithelial_identity	1d	1.8950898271972674	4
+Early and sustained reduction (-/-)	PCBD2	Epithelial_identity	4d	2.7249203759343135	4
+Early and sustained reduction (-/-)	PCBD2	Hypoxia	1d	-1.2423870763208236	3
+Early and sustained reduction (-/-)	PCBD2	Hypoxia	4d	0.6657464885249554	3
+Early and sustained reduction (-/-)	PCBD2	Inflammatory_signaling	1d	-1.3145992078638327	4
+Early and sustained reduction (-/-)	PCBD2	Inflammatory_signaling	4d	0.6789955591706851	4
+Early and sustained reduction (-/-)	PCBD2	MYC_E2F_proliferation	1d	0.6178596006284486	6
+Early and sustained reduction (-/-)	PCBD2	MYC_E2F_proliferation	4d	0.7638959561803981	6
+Early and sustained reduction (-/-)	PCBD2	WNT_stemness	1d	-0.698657808207966	5
+Early and sustained reduction (-/-)	PCBD2	WNT_stemness	4d	-0.3679918745943598	5
+Early and sustained reduction (-/-)	PCBD2	YAP_regeneration	1d	-1.2597296227521793	4
+Early and sustained reduction (-/-)	PCBD2	YAP_regeneration	4d	0.34402489818644655	4
+Early and sustained reduction (-/-)	PNRC2	EMT_TGFbeta	1d	-0.7338083518665333	5
+Early and sustained reduction (-/-)	PNRC2	EMT_TGFbeta	4d	0.2256738930461605	5
+Early and sustained reduction (-/-)	PNRC2	Epithelial_identity	1d	1.3134464270635906	4
+Early and sustained reduction (-/-)	PNRC2	Epithelial_identity	4d	-1.5680517299131183	4
+Early and sustained reduction (-/-)	PNRC2	Hypoxia	1d	0.6029281014596374	3
+Early and sustained reduction (-/-)	PNRC2	Hypoxia	4d	0.49025415669054384	3
+Early and sustained reduction (-/-)	PNRC2	Inflammatory_signaling	1d	-0.7138517563939711	4
+Early and sustained reduction (-/-)	PNRC2	Inflammatory_signaling	4d	1.3127708433601826	4
+Early and sustained reduction (-/-)	PNRC2	MYC_E2F_proliferation	1d	-1.3636759498650157	6
+Early and sustained reduction (-/-)	PNRC2	MYC_E2F_proliferation	4d	0.1001588531930135	6
+Early and sustained reduction (-/-)	PNRC2	WNT_stemness	1d	-0.13430748479479346	5
+Early and sustained reduction (-/-)	PNRC2	WNT_stemness	4d	-1.3427873423085492	5
+Early and sustained reduction (-/-)	PNRC2	YAP_regeneration	1d	-0.7667434262370866	4
+Early and sustained reduction (-/-)	PNRC2	YAP_regeneration	4d	0.25510048063536045	4
+Early and sustained reduction (-/-)	POLR2I	EMT_TGFbeta	1d	-0.29638991033295425	5
+Early and sustained reduction (-/-)	POLR2I	EMT_TGFbeta	4d	-0.22525645307447945	5
+Early and sustained reduction (-/-)	POLR2I	Epithelial_identity	1d	0.8264995216080524	4
+Early and sustained reduction (-/-)	POLR2I	Epithelial_identity	4d	1.4055390246071953	4
+Early and sustained reduction (-/-)	POLR2I	Hypoxia	1d	1.7882281581767794	3
+Early and sustained reduction (-/-)	POLR2I	Hypoxia	4d	2.0643819943128636	3
+Early and sustained reduction (-/-)	POLR2I	Inflammatory_signaling	1d	0.6637400643731565	4
+Early and sustained reduction (-/-)	POLR2I	Inflammatory_signaling	4d	0.36528760518151926	4
+Early and sustained reduction (-/-)	POLR2I	MYC_E2F_proliferation	1d	-0.6704450543303181	6
+Early and sustained reduction (-/-)	POLR2I	MYC_E2F_proliferation	4d	-0.6517054625767672	6
+Early and sustained reduction (-/-)	POLR2I	WNT_stemness	1d	0.2140352974737323	5
+Early and sustained reduction (-/-)	POLR2I	WNT_stemness	4d	0.2430766269182863	5
+Early and sustained reduction (-/-)	POLR2I	YAP_regeneration	1d	0.6546651428264477	4
+Early and sustained reduction (-/-)	POLR2I	YAP_regeneration	4d	0.862872098483238	4
+Early and sustained reduction (-/-)	PPP1R8	EMT_TGFbeta	1d	-0.29694128372054207	5
+Early and sustained reduction (-/-)	PPP1R8	EMT_TGFbeta	4d	-1.7274020382084287	5
+Early and sustained reduction (-/-)	PPP1R8	Epithelial_identity	1d	-1.4824994967029508	4
+Early and sustained reduction (-/-)	PPP1R8	Epithelial_identity	4d	2.435263194658561	4
+Early and sustained reduction (-/-)	PPP1R8	Hypoxia	1d	-1.7455855602847297	3
+Early and sustained reduction (-/-)	PPP1R8	Hypoxia	4d	0.2382369803971076	3
+Early and sustained reduction (-/-)	PPP1R8	Inflammatory_signaling	1d	0.4330261908439295	4
+Early and sustained reduction (-/-)	PPP1R8	Inflammatory_signaling	4d	-1.4639021481024752	4
+Early and sustained reduction (-/-)	PPP1R8	MYC_E2F_proliferation	1d	-1.2160386948408115	6
+Early and sustained reduction (-/-)	PPP1R8	MYC_E2F_proliferation	4d	0.8229288215141879	6
+Early and sustained reduction (-/-)	PPP1R8	WNT_stemness	1d	-0.09260575696283009	5
+Early and sustained reduction (-/-)	PPP1R8	WNT_stemness	4d	-0.8566154269682539	5
+Early and sustained reduction (-/-)	PPP1R8	YAP_regeneration	1d	-0.1985364010352032	4
+Early and sustained reduction (-/-)	PPP1R8	YAP_regeneration	4d	-0.9144556799214046	4
+Early and sustained reduction (-/-)	PRDX3	EMT_TGFbeta	1d	0.0370943710529724	5
+Early and sustained reduction (-/-)	PRDX3	EMT_TGFbeta	4d	-0.11182865293273632	5
+Early and sustained reduction (-/-)	PRDX3	Epithelial_identity	1d	1.6012019350006033	4
+Early and sustained reduction (-/-)	PRDX3	Epithelial_identity	4d	2.5519977701414858	4
+Early and sustained reduction (-/-)	PRDX3	Hypoxia	1d	0.4148022101601862	3
+Early and sustained reduction (-/-)	PRDX3	Hypoxia	4d	0.7037918118294627	3
+Early and sustained reduction (-/-)	PRDX3	Inflammatory_signaling	1d	0.5796870805706343	4
+Early and sustained reduction (-/-)	PRDX3	Inflammatory_signaling	4d	1.0741433953094783	4
+Early and sustained reduction (-/-)	PRDX3	MYC_E2F_proliferation	1d	0.26054480349392184	6
+Early and sustained reduction (-/-)	PRDX3	MYC_E2F_proliferation	4d	-0.1271821246895424	6
+Early and sustained reduction (-/-)	PRDX3	WNT_stemness	1d	-0.3424718892107626	5
+Early and sustained reduction (-/-)	PRDX3	WNT_stemness	4d	0.3402825539632882	5
+Early and sustained reduction (-/-)	PRDX3	YAP_regeneration	1d	-0.48466756126387167	4
+Early and sustained reduction (-/-)	PRDX3	YAP_regeneration	4d	0.05416894583663423	4
+Early and sustained reduction (-/-)	PRKDC	EMT_TGFbeta	1d	-1.3939219314202038	5
+Early and sustained reduction (-/-)	PRKDC	EMT_TGFbeta	4d	-1.160918866875773	5
+Early and sustained reduction (-/-)	PRKDC	Epithelial_identity	1d	1.4119938383189048	4
+Early and sustained reduction (-/-)	PRKDC	Epithelial_identity	4d	-1.1052900452697358	4
+Early and sustained reduction (-/-)	PRKDC	Hypoxia	1d	1.8094967360847665	3
+Early and sustained reduction (-/-)	PRKDC	Hypoxia	4d	-0.3955218702196974	3
+Early and sustained reduction (-/-)	PRKDC	Inflammatory_signaling	1d	-0.4919167975993782	4
+Early and sustained reduction (-/-)	PRKDC	Inflammatory_signaling	4d	-0.12276629817649809	4
+Early and sustained reduction (-/-)	PRKDC	MYC_E2F_proliferation	1d	-0.7874558092209055	6
+Early and sustained reduction (-/-)	PRKDC	MYC_E2F_proliferation	4d	-0.4972739437365952	6
+Early and sustained reduction (-/-)	PRKDC	WNT_stemness	1d	0.12597309107975602	5
+Early and sustained reduction (-/-)	PRKDC	WNT_stemness	4d	-0.710285340024645	5
+Early and sustained reduction (-/-)	PRKDC	YAP_regeneration	1d	-0.902422623645257	4
+Early and sustained reduction (-/-)	PRKDC	YAP_regeneration	4d	0.9020866226668205	4
+Early and sustained reduction (-/-)	RBBP4	EMT_TGFbeta	1d	-0.5845481991697768	5
+Early and sustained reduction (-/-)	RBBP4	EMT_TGFbeta	4d	0.5209292072561471	5
+Early and sustained reduction (-/-)	RBBP4	Epithelial_identity	1d	0.12154172329476165	4
+Early and sustained reduction (-/-)	RBBP4	Epithelial_identity	4d	-2.6896332777405094	4
+Early and sustained reduction (-/-)	RBBP4	Hypoxia	1d	0.26662434442740784	3
+Early and sustained reduction (-/-)	RBBP4	Hypoxia	4d	-1.7320829422959958	3
+Early and sustained reduction (-/-)	RBBP4	Inflammatory_signaling	1d	0.5146568200863365	4
+Early and sustained reduction (-/-)	RBBP4	Inflammatory_signaling	4d	-0.19230656484997044	4
+Early and sustained reduction (-/-)	RBBP4	MYC_E2F_proliferation	1d	-0.8393835252662233	6
+Early and sustained reduction (-/-)	RBBP4	MYC_E2F_proliferation	4d	-0.5615215098436367	6
+Early and sustained reduction (-/-)	RBBP4	WNT_stemness	1d	-1.4384512407407735	5
+Early and sustained reduction (-/-)	RBBP4	WNT_stemness	4d	-0.551234071105521	5
+Early and sustained reduction (-/-)	RBBP4	YAP_regeneration	1d	-0.4146096891526458	4
+Early and sustained reduction (-/-)	RBBP4	YAP_regeneration	4d	0.5725847746312672	4
+Early and sustained reduction (-/-)	RFXANK	EMT_TGFbeta	1d	-0.7487399218538998	5
+Early and sustained reduction (-/-)	RFXANK	EMT_TGFbeta	4d	-1.22439805445769	5
+Early and sustained reduction (-/-)	RFXANK	Epithelial_identity	1d	2.7334266285187034	4
+Early and sustained reduction (-/-)	RFXANK	Epithelial_identity	4d	1.8928539284163948	4
+Early and sustained reduction (-/-)	RFXANK	Hypoxia	1d	1.4546385641169375	3
+Early and sustained reduction (-/-)	RFXANK	Hypoxia	4d	-1.3280429303061605	3
+Early and sustained reduction (-/-)	RFXANK	Inflammatory_signaling	1d	0.38692490021694786	4
+Early and sustained reduction (-/-)	RFXANK	Inflammatory_signaling	4d	-0.3292912398633167	4
+Early and sustained reduction (-/-)	RFXANK	MYC_E2F_proliferation	1d	0.3848100023451025	6
+Early and sustained reduction (-/-)	RFXANK	MYC_E2F_proliferation	4d	-0.36877460858382843	6
+Early and sustained reduction (-/-)	RFXANK	WNT_stemness	1d	-0.00785384897948287	5
+Early and sustained reduction (-/-)	RFXANK	WNT_stemness	4d	-0.16309430336984057	5
+Early and sustained reduction (-/-)	RFXANK	YAP_regeneration	1d	0.7134162598206102	4
+Early and sustained reduction (-/-)	RFXANK	YAP_regeneration	4d	-1.3197571725450277	4
+Early and sustained reduction (-/-)	RUVBL1	EMT_TGFbeta	1d	0.022622993524264647	5
+Early and sustained reduction (-/-)	RUVBL1	EMT_TGFbeta	4d	0.06438294397282193	5
+Early and sustained reduction (-/-)	RUVBL1	Epithelial_identity	1d	2.164904887579784	4
+Early and sustained reduction (-/-)	RUVBL1	Epithelial_identity	4d	1.094382328179221	4
+Early and sustained reduction (-/-)	RUVBL1	Hypoxia	1d	0.5632880149774261	3
+Early and sustained reduction (-/-)	RUVBL1	Hypoxia	4d	1.4159216541912885	3
+Early and sustained reduction (-/-)	RUVBL1	Inflammatory_signaling	1d	0.18682519719075485	4
+Early and sustained reduction (-/-)	RUVBL1	Inflammatory_signaling	4d	0.15076821226478293	4
+Early and sustained reduction (-/-)	RUVBL1	MYC_E2F_proliferation	1d	-1.254007185265206	6
+Early and sustained reduction (-/-)	RUVBL1	MYC_E2F_proliferation	4d	-0.5928134015788203	6
+Early and sustained reduction (-/-)	RUVBL1	WNT_stemness	1d	0.4756221457187831	5
+Early and sustained reduction (-/-)	RUVBL1	WNT_stemness	4d	-0.3623835729824302	5
+Early and sustained reduction (-/-)	RUVBL1	YAP_regeneration	1d	-0.01580929655579577	4
+Early and sustained reduction (-/-)	RUVBL1	YAP_regeneration	4d	-1.306778251107779	4
+Early and sustained reduction (-/-)	RUVBL2	EMT_TGFbeta	1d	-0.6726429875637976	5
+Early and sustained reduction (-/-)	RUVBL2	EMT_TGFbeta	4d	0.5279634187352776	5
+Early and sustained reduction (-/-)	RUVBL2	Epithelial_identity	1d	1.4803490664551147	4
+Early and sustained reduction (-/-)	RUVBL2	Epithelial_identity	4d	1.1094532927387566	4
+Early and sustained reduction (-/-)	RUVBL2	Hypoxia	1d	0.5886418704730713	3
+Early and sustained reduction (-/-)	RUVBL2	Hypoxia	4d	-0.035019278058957326	3
+Early and sustained reduction (-/-)	RUVBL2	Inflammatory_signaling	1d	-0.3260009034000824	4
+Early and sustained reduction (-/-)	RUVBL2	Inflammatory_signaling	4d	0.4099563883427953	4
+Early and sustained reduction (-/-)	RUVBL2	MYC_E2F_proliferation	1d	0.06834195415301059	6
+Early and sustained reduction (-/-)	RUVBL2	MYC_E2F_proliferation	4d	-0.7694022644197531	6
+Early and sustained reduction (-/-)	RUVBL2	WNT_stemness	1d	1.4519817412293756	5
+Early and sustained reduction (-/-)	RUVBL2	WNT_stemness	4d	-0.39279856468582297	5
+Early and sustained reduction (-/-)	RUVBL2	YAP_regeneration	1d	-0.17942717099060168	4
+Early and sustained reduction (-/-)	RUVBL2	YAP_regeneration	4d	-0.8273727144845311	4
+Early and sustained reduction (-/-)	SLC2A4RG	EMT_TGFbeta	1d	-0.38661411931830314	5
+Early and sustained reduction (-/-)	SLC2A4RG	EMT_TGFbeta	4d	0.05596131313053161	5
+Early and sustained reduction (-/-)	SLC2A4RG	Epithelial_identity	1d	1.6088652880014491	4
+Early and sustained reduction (-/-)	SLC2A4RG	Epithelial_identity	4d	2.5538150531210144	4
+Early and sustained reduction (-/-)	SLC2A4RG	Hypoxia	1d	-0.5255380585053122	3
+Early and sustained reduction (-/-)	SLC2A4RG	Hypoxia	4d	0.4405792420891131	3
+Early and sustained reduction (-/-)	SLC2A4RG	Inflammatory_signaling	1d	-1.219499732262474	4
+Early and sustained reduction (-/-)	SLC2A4RG	Inflammatory_signaling	4d	-0.2914435673389487	4
+Early and sustained reduction (-/-)	SLC2A4RG	MYC_E2F_proliferation	1d	0.28083095280392484	6
+Early and sustained reduction (-/-)	SLC2A4RG	MYC_E2F_proliferation	4d	-0.16576017069672774	6
+Early and sustained reduction (-/-)	SLC2A4RG	WNT_stemness	1d	-0.5945539145241406	5
+Early and sustained reduction (-/-)	SLC2A4RG	WNT_stemness	4d	0.23281644224924003	5
+Early and sustained reduction (-/-)	SLC2A4RG	YAP_regeneration	1d	-1.0993419144223846	4
+Early and sustained reduction (-/-)	SLC2A4RG	YAP_regeneration	4d	0.545180770726085	4
+Early and sustained reduction (-/-)	SLC30A9	EMT_TGFbeta	1d	0.6939352634566435	5
+Early and sustained reduction (-/-)	SLC30A9	EMT_TGFbeta	4d	-1.2795563933317056	5
+Early and sustained reduction (-/-)	SLC30A9	Epithelial_identity	1d	-0.8164839196826577	4
+Early and sustained reduction (-/-)	SLC30A9	Epithelial_identity	4d	0.10324669737247993	4
+Early and sustained reduction (-/-)	SLC30A9	Hypoxia	1d	1.4302576849113133	3
+Early and sustained reduction (-/-)	SLC30A9	Hypoxia	4d	-1.8628769232432127	3
+Early and sustained reduction (-/-)	SLC30A9	Inflammatory_signaling	1d	0.5539342360600308	4
+Early and sustained reduction (-/-)	SLC30A9	Inflammatory_signaling	4d	-0.30488243238286916	4
+Early and sustained reduction (-/-)	SLC30A9	MYC_E2F_proliferation	1d	-1.1167062866795108	6
+Early and sustained reduction (-/-)	SLC30A9	MYC_E2F_proliferation	4d	0.7952048557940757	6
+Early and sustained reduction (-/-)	SLC30A9	WNT_stemness	1d	-0.014396455226032057	5
+Early and sustained reduction (-/-)	SLC30A9	WNT_stemness	4d	0.36172863794918836	5
+Early and sustained reduction (-/-)	SLC30A9	YAP_regeneration	1d	0.05457187760017568	4
+Early and sustained reduction (-/-)	SLC30A9	YAP_regeneration	4d	-0.8526444083294406	4
+Early and sustained reduction (-/-)	SMARCA1	EMT_TGFbeta	1d	0.203874698825458	5
+Early and sustained reduction (-/-)	SMARCA1	EMT_TGFbeta	4d	0.8740381891892653	5
+Early and sustained reduction (-/-)	SMARCA1	Epithelial_identity	1d	2.268387404266859	4
+Early and sustained reduction (-/-)	SMARCA1	Epithelial_identity	4d	0.8118225975188093	4
+Early and sustained reduction (-/-)	SMARCA1	Hypoxia	1d	0.06721275447765818	3
+Early and sustained reduction (-/-)	SMARCA1	Hypoxia	4d	1.5794257318842773	3
+Early and sustained reduction (-/-)	SMARCA1	Inflammatory_signaling	1d	0.6806342742924236	4
+Early and sustained reduction (-/-)	SMARCA1	Inflammatory_signaling	4d	0.6072744694075831	4
+Early and sustained reduction (-/-)	SMARCA1	MYC_E2F_proliferation	1d	-1.5434499789754392	6
+Early and sustained reduction (-/-)	SMARCA1	MYC_E2F_proliferation	4d	0.43570653495942074	6
+Early and sustained reduction (-/-)	SMARCA1	WNT_stemness	1d	-0.20587077431503445	5
+Early and sustained reduction (-/-)	SMARCA1	WNT_stemness	4d	-0.45109736406406087	5
+Early and sustained reduction (-/-)	SMARCA1	YAP_regeneration	1d	-0.9388393494989711	4
+Early and sustained reduction (-/-)	SMARCA1	YAP_regeneration	4d	0.6392744210538721	4
+Early and sustained reduction (-/-)	STAT6	EMT_TGFbeta	1d	-0.42778219252506666	5
+Early and sustained reduction (-/-)	STAT6	EMT_TGFbeta	4d	1.3323907515657705	5
+Early and sustained reduction (-/-)	STAT6	Epithelial_identity	1d	2.560717419153953	4
+Early and sustained reduction (-/-)	STAT6	Epithelial_identity	4d	-1.379410139257942	4
+Early and sustained reduction (-/-)	STAT6	Hypoxia	1d	0.3982932042847856	3
+Early and sustained reduction (-/-)	STAT6	Hypoxia	4d	0.6902121855600639	3
+Early and sustained reduction (-/-)	STAT6	Inflammatory_signaling	1d	-0.5848050667401941	4
+Early and sustained reduction (-/-)	STAT6	Inflammatory_signaling	4d	0.929799620567227	4
+Early and sustained reduction (-/-)	STAT6	MYC_E2F_proliferation	1d	-0.676013019580873	6
+Early and sustained reduction (-/-)	STAT6	MYC_E2F_proliferation	4d	0.46679489761383214	6
+Early and sustained reduction (-/-)	STAT6	WNT_stemness	1d	0.4342902816071529	5
+Early and sustained reduction (-/-)	STAT6	WNT_stemness	4d	-0.9827035596071522	5
+Early and sustained reduction (-/-)	STAT6	YAP_regeneration	1d	-0.8720926417252444	4
+Early and sustained reduction (-/-)	STAT6	YAP_regeneration	4d	-0.3292427631081538	4
+Early and sustained reduction (-/-)	SUMO1	EMT_TGFbeta	1d	-0.6892719741520461	5
+Early and sustained reduction (-/-)	SUMO1	EMT_TGFbeta	4d	-0.38031864994249537	5
+Early and sustained reduction (-/-)	SUMO1	Epithelial_identity	1d	2.4712874048277462	4
+Early and sustained reduction (-/-)	SUMO1	Epithelial_identity	4d	2.7744150711269517	4
+Early and sustained reduction (-/-)	SUMO1	Hypoxia	1d	-1.123160663645633	3
+Early and sustained reduction (-/-)	SUMO1	Hypoxia	4d	0.41592820002866393	3
+Early and sustained reduction (-/-)	SUMO1	Inflammatory_signaling	1d	-0.5648544067858066	4
+Early and sustained reduction (-/-)	SUMO1	Inflammatory_signaling	4d	-0.6486405687093972	4
+Early and sustained reduction (-/-)	SUMO1	MYC_E2F_proliferation	1d	1.2588430143989042	6
+Early and sustained reduction (-/-)	SUMO1	MYC_E2F_proliferation	4d	0.007147661847538123	6
+Early and sustained reduction (-/-)	SUMO1	WNT_stemness	1d	0.6754684115773746	5
+Early and sustained reduction (-/-)	SUMO1	WNT_stemness	4d	0.6091068574965975	5
+Early and sustained reduction (-/-)	SUMO1	YAP_regeneration	1d	0.30672133416634384	4
+Early and sustained reduction (-/-)	SUMO1	YAP_regeneration	4d	0.32905499038036784	4
+Early and sustained reduction (-/-)	SUZ12	EMT_TGFbeta	1d	1.3772158355259108	5
+Early and sustained reduction (-/-)	SUZ12	EMT_TGFbeta	4d	0.18698144846774709	5
+Early and sustained reduction (-/-)	SUZ12	Epithelial_identity	1d	-0.5646918260863214	4
+Early and sustained reduction (-/-)	SUZ12	Epithelial_identity	4d	-0.7996898536033543	4
+Early and sustained reduction (-/-)	SUZ12	Hypoxia	1d	1.5149288996023456	3
+Early and sustained reduction (-/-)	SUZ12	Hypoxia	4d	0.30291857287409246	3
+Early and sustained reduction (-/-)	SUZ12	Inflammatory_signaling	1d	1.5293611622115757	4
+Early and sustained reduction (-/-)	SUZ12	Inflammatory_signaling	4d	1.662446144039487	4
+Early and sustained reduction (-/-)	SUZ12	MYC_E2F_proliferation	1d	-0.002813334157603727	6
+Early and sustained reduction (-/-)	SUZ12	MYC_E2F_proliferation	4d	-0.9389592381620773	6
+Early and sustained reduction (-/-)	SUZ12	WNT_stemness	1d	-0.7937996748407917	5
+Early and sustained reduction (-/-)	SUZ12	WNT_stemness	4d	-0.4522745178653985	5
+Early and sustained reduction (-/-)	SUZ12	YAP_regeneration	1d	0.62866368611879	4
+Early and sustained reduction (-/-)	SUZ12	YAP_regeneration	4d	-0.5747897726224696	4
+Early and sustained reduction (-/-)	TAF11	EMT_TGFbeta	1d	-1.2632342010051385	5
+Early and sustained reduction (-/-)	TAF11	EMT_TGFbeta	4d	0.5237087791824002	5
+Early and sustained reduction (-/-)	TAF11	Epithelial_identity	1d	3.126204924671704	4
+Early and sustained reduction (-/-)	TAF11	Epithelial_identity	4d	-1.1577659385636774	4
+Early and sustained reduction (-/-)	TAF11	Hypoxia	1d	0.5890884052494338	3
+Early and sustained reduction (-/-)	TAF11	Hypoxia	4d	0.7286265299306672	3
+Early and sustained reduction (-/-)	TAF11	Inflammatory_signaling	1d	-0.624089349780225	4
+Early and sustained reduction (-/-)	TAF11	Inflammatory_signaling	4d	0.31534271259016156	4
+Early and sustained reduction (-/-)	TAF11	MYC_E2F_proliferation	1d	-0.6421225702371184	6
+Early and sustained reduction (-/-)	TAF11	MYC_E2F_proliferation	4d	-0.4375930302628584	6
+Early and sustained reduction (-/-)	TAF11	WNT_stemness	1d	-0.6857303261767662	5
+Early and sustained reduction (-/-)	TAF11	WNT_stemness	4d	1.109664984212593	5
+Early and sustained reduction (-/-)	TAF11	YAP_regeneration	1d	-1.2524603895620823	4
+Early and sustained reduction (-/-)	TAF11	YAP_regeneration	4d	0.11613911509220476	4
+Early and sustained reduction (-/-)	TAF2	EMT_TGFbeta	1d	-0.4693792421001425	5
+Early and sustained reduction (-/-)	TAF2	EMT_TGFbeta	4d	-0.9321949387602284	5
+Early and sustained reduction (-/-)	TAF2	Epithelial_identity	1d	0.929644700941704	4
+Early and sustained reduction (-/-)	TAF2	Epithelial_identity	4d	-0.04433373828791398	4
+Early and sustained reduction (-/-)	TAF2	Hypoxia	1d	-0.10925785997492636	3
+Early and sustained reduction (-/-)	TAF2	Hypoxia	4d	0.17736107101641152	3
+Early and sustained reduction (-/-)	TAF2	Inflammatory_signaling	1d	-1.2344974831310052	4
+Early and sustained reduction (-/-)	TAF2	Inflammatory_signaling	4d	-0.3487076735387205	4
+Early and sustained reduction (-/-)	TAF2	MYC_E2F_proliferation	1d	0.7949925363188016	6
+Early and sustained reduction (-/-)	TAF2	MYC_E2F_proliferation	4d	0.1350408391601793	6
+Early and sustained reduction (-/-)	TAF2	WNT_stemness	1d	-0.39647664117592757	5
+Early and sustained reduction (-/-)	TAF2	WNT_stemness	4d	-1.8922706761285206	5
+Early and sustained reduction (-/-)	TAF2	YAP_regeneration	1d	0.3530081677040807	4
+Early and sustained reduction (-/-)	TAF2	YAP_regeneration	4d	-1.0420100372927792	4
+Early and sustained reduction (-/-)	TCF3	EMT_TGFbeta	1d	-1.3876622286657614	5
+Early and sustained reduction (-/-)	TCF3	EMT_TGFbeta	4d	-1.0941457113181579	5
+Early and sustained reduction (-/-)	TCF3	Epithelial_identity	1d	2.1230621924860693	4
+Early and sustained reduction (-/-)	TCF3	Epithelial_identity	4d	1.7620493103721406	4
+Early and sustained reduction (-/-)	TCF3	Hypoxia	1d	-1.175143037059392	3
+Early and sustained reduction (-/-)	TCF3	Hypoxia	4d	-0.28968421632959496	3
+Early and sustained reduction (-/-)	TCF3	Inflammatory_signaling	1d	-0.6187119910780623	4
+Early and sustained reduction (-/-)	TCF3	Inflammatory_signaling	4d	-1.3772347728427858	4
+Early and sustained reduction (-/-)	TCF3	MYC_E2F_proliferation	1d	0.6205488331742656	6
+Early and sustained reduction (-/-)	TCF3	MYC_E2F_proliferation	4d	-0.3775563870742176	6
+Early and sustained reduction (-/-)	TCF3	WNT_stemness	1d	-0.5229232854187525	5
+Early and sustained reduction (-/-)	TCF3	WNT_stemness	4d	-1.4176211979858457	5
+Early and sustained reduction (-/-)	TCF3	YAP_regeneration	1d	-0.9468321957634784	4
+Early and sustained reduction (-/-)	TCF3	YAP_regeneration	4d	-1.0313261382277286	4
+Early and sustained reduction (-/-)	TFAM	EMT_TGFbeta	1d	0.6219443491591231	5
+Early and sustained reduction (-/-)	TFAM	EMT_TGFbeta	4d	0.1395957950294907	5
+Early and sustained reduction (-/-)	TFAM	Epithelial_identity	1d	2.0946943952089194	4
+Early and sustained reduction (-/-)	TFAM	Epithelial_identity	4d	2.512904401165268	4
+Early and sustained reduction (-/-)	TFAM	Hypoxia	1d	0.2940569925906133	3
+Early and sustained reduction (-/-)	TFAM	Hypoxia	4d	0.3368959789001386	3
+Early and sustained reduction (-/-)	TFAM	Inflammatory_signaling	1d	-0.2587515838477166	4
+Early and sustained reduction (-/-)	TFAM	Inflammatory_signaling	4d	1.4122378729141816	4
+Early and sustained reduction (-/-)	TFAM	MYC_E2F_proliferation	1d	-0.8285904312151264	6
+Early and sustained reduction (-/-)	TFAM	MYC_E2F_proliferation	4d	-0.547168060829263	6
+Early and sustained reduction (-/-)	TFAM	WNT_stemness	1d	-0.7306037122343653	5
+Early and sustained reduction (-/-)	TFAM	WNT_stemness	4d	-1.0400144561578604	5
+Early and sustained reduction (-/-)	TFAM	YAP_regeneration	1d	-1.1583981672985197	4
+Early and sustained reduction (-/-)	TFAM	YAP_regeneration	4d	-0.04131546219812718	4
+Early and sustained reduction (-/-)	YEATS4	EMT_TGFbeta	1d	0.26313338180483997	5
+Early and sustained reduction (-/-)	YEATS4	EMT_TGFbeta	4d	-0.6211883731229273	5
+Early and sustained reduction (-/-)	YEATS4	Epithelial_identity	1d	1.1512832322094377	4
+Early and sustained reduction (-/-)	YEATS4	Epithelial_identity	4d	0.963649615273477	4
+Early and sustained reduction (-/-)	YEATS4	Hypoxia	1d	0.5225538046567187	3
+Early and sustained reduction (-/-)	YEATS4	Hypoxia	4d	0.09475054309859739	3
+Early and sustained reduction (-/-)	YEATS4	Inflammatory_signaling	1d	1.0756571377363973	4
+Early and sustained reduction (-/-)	YEATS4	Inflammatory_signaling	4d	-0.4933260038141969	4
+Early and sustained reduction (-/-)	YEATS4	MYC_E2F_proliferation	1d	-0.5801119362622811	6
+Early and sustained reduction (-/-)	YEATS4	MYC_E2F_proliferation	4d	-0.23092088993329105	6
+Early and sustained reduction (-/-)	YEATS4	WNT_stemness	1d	-0.32103875499793666	5
+Early and sustained reduction (-/-)	YEATS4	WNT_stemness	4d	-0.6445076198563295	5
+Early and sustained reduction (-/-)	YEATS4	YAP_regeneration	1d	0.3115837487084814	4
+Early and sustained reduction (-/-)	YEATS4	YAP_regeneration	4d	-0.44621866769435126	4
+Early and sustained reduction (-/-)	ZDHHC13	EMT_TGFbeta	1d	1.3642283854149118	5
+Early and sustained reduction (-/-)	ZDHHC13	EMT_TGFbeta	4d	-0.7158392957828825	5
+Early and sustained reduction (-/-)	ZDHHC13	Epithelial_identity	1d	-0.9362638970390853	4
+Early and sustained reduction (-/-)	ZDHHC13	Epithelial_identity	4d	1.969408023438442	4
+Early and sustained reduction (-/-)	ZDHHC13	Hypoxia	1d	0.2484510517028419	3
+Early and sustained reduction (-/-)	ZDHHC13	Hypoxia	4d	0.503098055919836	3
+Early and sustained reduction (-/-)	ZDHHC13	Inflammatory_signaling	1d	1.6995027724903506	4
+Early and sustained reduction (-/-)	ZDHHC13	Inflammatory_signaling	4d	-1.5688592707358249	4
+Early and sustained reduction (-/-)	ZDHHC13	MYC_E2F_proliferation	1d	-1.2407346997320559	6
+Early and sustained reduction (-/-)	ZDHHC13	MYC_E2F_proliferation	4d	-0.19087812618083277	6
+Early and sustained reduction (-/-)	ZDHHC13	WNT_stemness	1d	1.0515074646258609	5
+Early and sustained reduction (-/-)	ZDHHC13	WNT_stemness	4d	-0.8569593522665384	5
+Early and sustained reduction (-/-)	ZDHHC13	YAP_regeneration	1d	0.39979746184911735	4
+Early and sustained reduction (-/-)	ZDHHC13	YAP_regeneration	4d	-1.0021545830829286	4
+Early and sustained reduction (-/-)	ZMYND11	EMT_TGFbeta	1d	0.5582099243214014	5
+Early and sustained reduction (-/-)	ZMYND11	EMT_TGFbeta	4d	-0.39003575654399614	5
+Early and sustained reduction (-/-)	ZMYND11	Epithelial_identity	1d	-1.7535365970902332	4
+Early and sustained reduction (-/-)	ZMYND11	Epithelial_identity	4d	-1.2665683284368323	4
+Early and sustained reduction (-/-)	ZMYND11	Hypoxia	1d	0.04301183561500014	3
+Early and sustained reduction (-/-)	ZMYND11	Hypoxia	4d	1.0032794076076865	3
+Early and sustained reduction (-/-)	ZMYND11	Inflammatory_signaling	1d	-0.0657823514562057	4
+Early and sustained reduction (-/-)	ZMYND11	Inflammatory_signaling	4d	1.3711423732174746	4
+Early and sustained reduction (-/-)	ZMYND11	MYC_E2F_proliferation	1d	1.4388594500879146	6
+Early and sustained reduction (-/-)	ZMYND11	MYC_E2F_proliferation	4d	-0.388229406027322	6
+Early and sustained reduction (-/-)	ZMYND11	WNT_stemness	1d	-1.7565971467610795	5
+Early and sustained reduction (-/-)	ZMYND11	WNT_stemness	4d	0.4738208407861313	5
+Early and sustained reduction (-/-)	ZMYND11	YAP_regeneration	1d	0.2307774911306739	4
+Early and sustained reduction (-/-)	ZMYND11	YAP_regeneration	4d	-1.0769531747210368	4
+Early and sustained reduction (-/-)	ZNF138	EMT_TGFbeta	1d	-0.5404939736544907	5
+Early and sustained reduction (-/-)	ZNF138	EMT_TGFbeta	4d	-0.5818804436723146	5
+Early and sustained reduction (-/-)	ZNF138	Epithelial_identity	1d	1.6560774152884008	4
+Early and sustained reduction (-/-)	ZNF138	Epithelial_identity	4d	2.922001019645073	4
+Early and sustained reduction (-/-)	ZNF138	Hypoxia	1d	1.317399259992747	3
+Early and sustained reduction (-/-)	ZNF138	Hypoxia	4d	0.06996903351640234	3
+Early and sustained reduction (-/-)	ZNF138	Inflammatory_signaling	1d	-1.4762062759676011	4
+Early and sustained reduction (-/-)	ZNF138	Inflammatory_signaling	4d	-1.5357306877004437	4
+Early and sustained reduction (-/-)	ZNF138	MYC_E2F_proliferation	1d	1.5147723318188984	6
+Early and sustained reduction (-/-)	ZNF138	MYC_E2F_proliferation	4d	-0.392007492995385	6
+Early and sustained reduction (-/-)	ZNF138	WNT_stemness	1d	0.6962724577662293	5
+Early and sustained reduction (-/-)	ZNF138	WNT_stemness	4d	-0.29066196549481227	5
+Early and sustained reduction (-/-)	ZNF138	YAP_regeneration	1d	0.050004671467261785	4
+Early and sustained reduction (-/-)	ZNF138	YAP_regeneration	4d	-1.269987702284454	4
+Early and sustained reduction (-/-)	ZNF22	EMT_TGFbeta	1d	-0.4147928935471459	5
+Early and sustained reduction (-/-)	ZNF22	EMT_TGFbeta	4d	-0.44602928373428014	5
+Early and sustained reduction (-/-)	ZNF22	Epithelial_identity	1d	2.048172597595006	4
+Early and sustained reduction (-/-)	ZNF22	Epithelial_identity	4d	2.1496813077308916	4
+Early and sustained reduction (-/-)	ZNF22	Hypoxia	1d	0.006191664039910154	3
+Early and sustained reduction (-/-)	ZNF22	Hypoxia	4d	0.17746133071835732	3
+Early and sustained reduction (-/-)	ZNF22	Inflammatory_signaling	1d	-0.3765649098504664	4
+Early and sustained reduction (-/-)	ZNF22	Inflammatory_signaling	4d	-0.28247875894072283	4
+Early and sustained reduction (-/-)	ZNF22	MYC_E2F_proliferation	1d	0.760143065143363	6
+Early and sustained reduction (-/-)	ZNF22	MYC_E2F_proliferation	4d	-0.1644153864186099	6
+Early and sustained reduction (-/-)	ZNF22	WNT_stemness	1d	0.35140213630662276	5
+Early and sustained reduction (-/-)	ZNF22	WNT_stemness	4d	-2.1446907874481047	5
+Early and sustained reduction (-/-)	ZNF22	YAP_regeneration	1d	-0.5224132578964767	4
+Early and sustained reduction (-/-)	ZNF22	YAP_regeneration	4d	0.1261958994191233	4
+Early and sustained reduction (-/-)	ZNF593	EMT_TGFbeta	1d	-0.2984469746651913	5
+Early and sustained reduction (-/-)	ZNF593	EMT_TGFbeta	4d	-0.03715085607269715	5
+Early and sustained reduction (-/-)	ZNF593	Epithelial_identity	1d	1.8433903647444105	4
+Early and sustained reduction (-/-)	ZNF593	Epithelial_identity	4d	-2.0334207073261514	4
+Early and sustained reduction (-/-)	ZNF593	Hypoxia	1d	-0.8692168902977655	3
+Early and sustained reduction (-/-)	ZNF593	Hypoxia	4d	-1.4734826120750757	3
+Early and sustained reduction (-/-)	ZNF593	Inflammatory_signaling	1d	-1.0347416410913461	4
+Early and sustained reduction (-/-)	ZNF593	Inflammatory_signaling	4d	0.4930902608562923	4
+Early and sustained reduction (-/-)	ZNF593	MYC_E2F_proliferation	1d	0.09985614529156717	6
+Early and sustained reduction (-/-)	ZNF593	MYC_E2F_proliferation	4d	-0.8868940381105413	6
+Early and sustained reduction (-/-)	ZNF593	WNT_stemness	1d	0.6511976899702254	5
+Early and sustained reduction (-/-)	ZNF593	WNT_stemness	4d	-0.43885815436996234	5
+Early and sustained reduction (-/-)	ZNF593	YAP_regeneration	1d	-1.0062118976140988	4
+Early and sustained reduction (-/-)	ZNF593	YAP_regeneration	4d	0.31159452599949305	4
+Early and sustained reduction (-/-)	ZNF749	EMT_TGFbeta	1d	1.372122312422262	5
+Early and sustained reduction (-/-)	ZNF749	EMT_TGFbeta	4d	0.253865435491207	5
+Early and sustained reduction (-/-)	ZNF749	Epithelial_identity	1d	-1.8831029319424206	4
+Early and sustained reduction (-/-)	ZNF749	Epithelial_identity	4d	-2.851314286193212	4
+Early and sustained reduction (-/-)	ZNF749	Hypoxia	1d	1.6612543289074593	3
+Early and sustained reduction (-/-)	ZNF749	Hypoxia	4d	-1.4229065520540256	3
+Early and sustained reduction (-/-)	ZNF749	Inflammatory_signaling	1d	1.372001227333233	4
+Early and sustained reduction (-/-)	ZNF749	Inflammatory_signaling	4d	0.35841546899567195	4
+Early and sustained reduction (-/-)	ZNF749	MYC_E2F_proliferation	1d	-0.8808965794064031	6
+Early and sustained reduction (-/-)	ZNF749	MYC_E2F_proliferation	4d	0.5171741750059079	6
+Early and sustained reduction (-/-)	ZNF749	WNT_stemness	1d	0.43438039185242683	5
+Early and sustained reduction (-/-)	ZNF749	WNT_stemness	4d	-1.3829670657088198	5
+Early and sustained reduction (-/-)	ZNF749	YAP_regeneration	1d	0.21716514365168488	4
+Early and sustained reduction (-/-)	ZNF749	YAP_regeneration	4d	0.3854463292290855	4
+Early and sustained reduction (-/-)	ZNHIT3	EMT_TGFbeta	1d	0.5484362838493634	5
+Early and sustained reduction (-/-)	ZNHIT3	EMT_TGFbeta	4d	0.31693195981122957	5
+Early and sustained reduction (-/-)	ZNHIT3	Epithelial_identity	1d	-0.07336105730034714	4
+Early and sustained reduction (-/-)	ZNHIT3	Epithelial_identity	4d	0.8960560003805326	4
+Early and sustained reduction (-/-)	ZNHIT3	Hypoxia	1d	-0.2442124107718453	3
+Early and sustained reduction (-/-)	ZNHIT3	Hypoxia	4d	1.9971695955347137	3
+Early and sustained reduction (-/-)	ZNHIT3	Inflammatory_signaling	1d	0.41713408193179097	4
+Early and sustained reduction (-/-)	ZNHIT3	Inflammatory_signaling	4d	0.364854755480581	4
+Early and sustained reduction (-/-)	ZNHIT3	MYC_E2F_proliferation	1d	-1.0674049339456795	6
+Early and sustained reduction (-/-)	ZNHIT3	MYC_E2F_proliferation	4d	-0.6166868728628933	6
+Early and sustained reduction (-/-)	ZNHIT3	WNT_stemness	1d	-0.16979846414377525	5
+Early and sustained reduction (-/-)	ZNHIT3	WNT_stemness	4d	-0.714756037273055	5
+Early and sustained reduction (-/-)	ZNHIT3	YAP_regeneration	1d	-0.10511101813273915	4
+Early and sustained reduction (-/-)	ZNHIT3	YAP_regeneration	4d	0.31250277018736217	4
+Late compensatory sign switch (-/+)	APEX1	EMT_TGFbeta	1d	0.6112358646846434	5
+Late compensatory sign switch (-/+)	APEX1	EMT_TGFbeta	4d	-0.18039252861397653	5
+Late compensatory sign switch (-/+)	APEX1	Epithelial_identity	1d	0.017545606254731005	4
+Late compensatory sign switch (-/+)	APEX1	Epithelial_identity	4d	2.9299968274429187	4
+Late compensatory sign switch (-/+)	APEX1	Hypoxia	1d	1.1010705484147272	3
+Late compensatory sign switch (-/+)	APEX1	Hypoxia	4d	1.5859992094822914	3
+Late compensatory sign switch (-/+)	APEX1	Inflammatory_signaling	1d	-0.19110235977969225	4
+Late compensatory sign switch (-/+)	APEX1	Inflammatory_signaling	4d	0.24894561419748418	4
+Late compensatory sign switch (-/+)	APEX1	MYC_E2F_proliferation	1d	0.8619015640726545	6
+Late compensatory sign switch (-/+)	APEX1	MYC_E2F_proliferation	4d	-0.6875988044757438	6
+Late compensatory sign switch (-/+)	APEX1	WNT_stemness	1d	-0.22573544766092296	5
+Late compensatory sign switch (-/+)	APEX1	WNT_stemness	4d	-0.3163076404996531	5
+Late compensatory sign switch (-/+)	APEX1	YAP_regeneration	1d	-0.2922529197652124	4
+Late compensatory sign switch (-/+)	APEX1	YAP_regeneration	4d	0.18277977178928106	4
+Late compensatory sign switch (-/+)	ATAD2	EMT_TGFbeta	1d	-1.2009051791928178	5
+Late compensatory sign switch (-/+)	ATAD2	EMT_TGFbeta	4d	0.17728322897548682	5
+Late compensatory sign switch (-/+)	ATAD2	Epithelial_identity	1d	1.7364490390787024	4
+Late compensatory sign switch (-/+)	ATAD2	Epithelial_identity	4d	-2.9862091833572997	4
+Late compensatory sign switch (-/+)	ATAD2	Hypoxia	1d	0.4072607813294851	3
+Late compensatory sign switch (-/+)	ATAD2	Hypoxia	4d	0.2126303542455379	3
+Late compensatory sign switch (-/+)	ATAD2	Inflammatory_signaling	1d	0.3507153340210911	4
+Late compensatory sign switch (-/+)	ATAD2	Inflammatory_signaling	4d	1.2922206146628772	4
+Late compensatory sign switch (-/+)	ATAD2	MYC_E2F_proliferation	1d	-0.769124934578855	6
+Late compensatory sign switch (-/+)	ATAD2	MYC_E2F_proliferation	4d	0.25857250611135846	6
+Late compensatory sign switch (-/+)	ATAD2	WNT_stemness	1d	-1.6643227177170974	5
+Late compensatory sign switch (-/+)	ATAD2	WNT_stemness	4d	-0.7590914629740441	5
+Late compensatory sign switch (-/+)	ATAD2	YAP_regeneration	1d	-1.193442091853317	4
+Late compensatory sign switch (-/+)	ATAD2	YAP_regeneration	4d	-0.22110432607271352	4
+Late compensatory sign switch (-/+)	ENO1	EMT_TGFbeta	1d	-0.7083040091023051	5
+Late compensatory sign switch (-/+)	ENO1	EMT_TGFbeta	4d	0.6129485903433792	5
+Late compensatory sign switch (-/+)	ENO1	Epithelial_identity	1d	-1.072895410687976	4
+Late compensatory sign switch (-/+)	ENO1	Epithelial_identity	4d	-1.299567708014818	4
+Late compensatory sign switch (-/+)	ENO1	Hypoxia	1d	-1.1340061140133402	3
+Late compensatory sign switch (-/+)	ENO1	Hypoxia	4d	1.5698181400842104	3
+Late compensatory sign switch (-/+)	ENO1	Inflammatory_signaling	1d	-0.15879662127714822	4
+Late compensatory sign switch (-/+)	ENO1	Inflammatory_signaling	4d	0.8038630723377695	4
+Late compensatory sign switch (-/+)	ENO1	MYC_E2F_proliferation	1d	-1.7100701744222384	6
+Late compensatory sign switch (-/+)	ENO1	MYC_E2F_proliferation	4d	0.6286641542750051	6
+Late compensatory sign switch (-/+)	ENO1	WNT_stemness	1d	1.3797604380842947	5
+Late compensatory sign switch (-/+)	ENO1	WNT_stemness	4d	0.4094725149515724	5
+Late compensatory sign switch (-/+)	ENO1	YAP_regeneration	1d	0.10939186756328723	4
+Late compensatory sign switch (-/+)	ENO1	YAP_regeneration	4d	0.946418951961101	4
+Late compensatory sign switch (-/+)	GATAD2B	EMT_TGFbeta	1d	-1.0368450920180907	5
+Late compensatory sign switch (-/+)	GATAD2B	EMT_TGFbeta	4d	1.1924114382220499	5
+Late compensatory sign switch (-/+)	GATAD2B	Epithelial_identity	1d	2.033088079878892	4
+Late compensatory sign switch (-/+)	GATAD2B	Epithelial_identity	4d	-1.4330371331153646	4
+Late compensatory sign switch (-/+)	GATAD2B	Hypoxia	1d	0.26125524357636243	3
+Late compensatory sign switch (-/+)	GATAD2B	Hypoxia	4d	0.6003322731872961	3
+Late compensatory sign switch (-/+)	GATAD2B	Inflammatory_signaling	1d	-1.0582738919758838	4
+Late compensatory sign switch (-/+)	GATAD2B	Inflammatory_signaling	4d	1.3307285083468243	4
+Late compensatory sign switch (-/+)	GATAD2B	MYC_E2F_proliferation	1d	0.7068917417631789	6
+Late compensatory sign switch (-/+)	GATAD2B	MYC_E2F_proliferation	4d	-0.14612266409187394	6
+Late compensatory sign switch (-/+)	GATAD2B	WNT_stemness	1d	-1.2078162116028712	5
+Late compensatory sign switch (-/+)	GATAD2B	WNT_stemness	4d	-0.3041534476855863	5
+Late compensatory sign switch (-/+)	GATAD2B	YAP_regeneration	1d	-0.1771126071678195	4
+Late compensatory sign switch (-/+)	GATAD2B	YAP_regeneration	4d	0.5149491494472729	4
+Late compensatory sign switch (-/+)	GRHL2	EMT_TGFbeta	1d	-0.350713858805754	5
+Late compensatory sign switch (-/+)	GRHL2	EMT_TGFbeta	4d	0.6490716010914049	5
+Late compensatory sign switch (-/+)	GRHL2	Epithelial_identity	1d	1.2972250209177745	4
+Late compensatory sign switch (-/+)	GRHL2	Epithelial_identity	4d	2.772120399315169	4
+Late compensatory sign switch (-/+)	GRHL2	Hypoxia	1d	-0.08166326659833996	3
+Late compensatory sign switch (-/+)	GRHL2	Hypoxia	4d	0.440883010918845	3
+Late compensatory sign switch (-/+)	GRHL2	Inflammatory_signaling	1d	-0.010523034798844089	4
+Late compensatory sign switch (-/+)	GRHL2	Inflammatory_signaling	4d	-0.8062932176303139	4
+Late compensatory sign switch (-/+)	GRHL2	MYC_E2F_proliferation	1d	-0.5768835442431207	6
+Late compensatory sign switch (-/+)	GRHL2	MYC_E2F_proliferation	4d	0.15819402410669592	6
+Late compensatory sign switch (-/+)	GRHL2	WNT_stemness	1d	1.699974059685647	5
+Late compensatory sign switch (-/+)	GRHL2	WNT_stemness	4d	2.0176863715058984	5
+Late compensatory sign switch (-/+)	GRHL2	YAP_regeneration	1d	0.041441243210850964	4
+Late compensatory sign switch (-/+)	GRHL2	YAP_regeneration	4d	-0.07672734987174479	4
+Late compensatory sign switch (-/+)	GTF2A2	EMT_TGFbeta	1d	0.21513063458111334	5
+Late compensatory sign switch (-/+)	GTF2A2	EMT_TGFbeta	4d	1.071564939557708	5
+Late compensatory sign switch (-/+)	GTF2A2	Epithelial_identity	1d	-0.9125375346105473	4
+Late compensatory sign switch (-/+)	GTF2A2	Epithelial_identity	4d	-0.33785646561855753	4
+Late compensatory sign switch (-/+)	GTF2A2	Hypoxia	1d	1.541336315609388	3
+Late compensatory sign switch (-/+)	GTF2A2	Hypoxia	4d	1.0589543784231228	3
+Late compensatory sign switch (-/+)	GTF2A2	Inflammatory_signaling	1d	1.0527477788406996	4
+Late compensatory sign switch (-/+)	GTF2A2	Inflammatory_signaling	4d	0.7380677488129977	4
+Late compensatory sign switch (-/+)	GTF2A2	MYC_E2F_proliferation	1d	0.2798349651539065	6
+Late compensatory sign switch (-/+)	GTF2A2	MYC_E2F_proliferation	4d	-0.5137491145843668	6
+Late compensatory sign switch (-/+)	GTF2A2	WNT_stemness	1d	-0.4111855390300022	5
+Late compensatory sign switch (-/+)	GTF2A2	WNT_stemness	4d	-1.0407972311463731	5
+Late compensatory sign switch (-/+)	GTF2A2	YAP_regeneration	1d	0.3439476136967841	4
+Late compensatory sign switch (-/+)	GTF2A2	YAP_regeneration	4d	0.9704136727464316	4
+Late compensatory sign switch (-/+)	GTF2H3	EMT_TGFbeta	1d	-0.9035459420687367	5
+Late compensatory sign switch (-/+)	GTF2H3	EMT_TGFbeta	4d	0.38222740508036235	5
+Late compensatory sign switch (-/+)	GTF2H3	Epithelial_identity	1d	-3.0953849078264435	4
+Late compensatory sign switch (-/+)	GTF2H3	Epithelial_identity	4d	3.3156994516009526	4
+Late compensatory sign switch (-/+)	GTF2H3	Hypoxia	1d	-1.7532668019229825	3
+Late compensatory sign switch (-/+)	GTF2H3	Hypoxia	4d	1.6629184400100219	3
+Late compensatory sign switch (-/+)	GTF2H3	Inflammatory_signaling	1d	0.2834008180176975	4
+Late compensatory sign switch (-/+)	GTF2H3	Inflammatory_signaling	4d	-0.5977132190986647	4
+Late compensatory sign switch (-/+)	GTF2H3	MYC_E2F_proliferation	1d	-0.9930315105577335	6
+Late compensatory sign switch (-/+)	GTF2H3	MYC_E2F_proliferation	4d	-0.01665224455859282	6
+Late compensatory sign switch (-/+)	GTF2H3	WNT_stemness	1d	-0.03653332884216787	5
+Late compensatory sign switch (-/+)	GTF2H3	WNT_stemness	4d	-0.0548291557646106	5
+Late compensatory sign switch (-/+)	GTF2H3	YAP_regeneration	1d	-0.5361009413300768	4
+Late compensatory sign switch (-/+)	GTF2H3	YAP_regeneration	4d	0.2826433909807743	4
+Late compensatory sign switch (-/+)	HMGN2	EMT_TGFbeta	1d	1.1446120275434581	5
+Late compensatory sign switch (-/+)	HMGN2	EMT_TGFbeta	4d	-0.6441685772635969	5
+Late compensatory sign switch (-/+)	HMGN2	Epithelial_identity	1d	-1.9862491977090193	4
+Late compensatory sign switch (-/+)	HMGN2	Epithelial_identity	4d	1.076797819167194	4
+Late compensatory sign switch (-/+)	HMGN2	Hypoxia	1d	1.0180923703760192	3
+Late compensatory sign switch (-/+)	HMGN2	Hypoxia	4d	0.054345730171392624	3
+Late compensatory sign switch (-/+)	HMGN2	Inflammatory_signaling	1d	0.18902669951998674	4
+Late compensatory sign switch (-/+)	HMGN2	Inflammatory_signaling	4d	-0.035437057933898175	4
+Late compensatory sign switch (-/+)	HMGN2	MYC_E2F_proliferation	1d	-1.0570929626105459	6
+Late compensatory sign switch (-/+)	HMGN2	MYC_E2F_proliferation	4d	1.0934534399622589	6
+Late compensatory sign switch (-/+)	HMGN2	WNT_stemness	1d	0.21279758483787745	5
+Late compensatory sign switch (-/+)	HMGN2	WNT_stemness	4d	-1.5657091144099238	5
+Late compensatory sign switch (-/+)	HMGN2	YAP_regeneration	1d	-0.23109115258657675	4
+Late compensatory sign switch (-/+)	HMGN2	YAP_regeneration	4d	0.21572404607997034	4
+Late compensatory sign switch (-/+)	HTATIP2	EMT_TGFbeta	1d	0.9866204419089033	5
+Late compensatory sign switch (-/+)	HTATIP2	EMT_TGFbeta	4d	0.8641783154537267	5
+Late compensatory sign switch (-/+)	HTATIP2	Epithelial_identity	1d	-1.0223050070949797	4
+Late compensatory sign switch (-/+)	HTATIP2	Epithelial_identity	4d	-0.8644039887093906	4
+Late compensatory sign switch (-/+)	HTATIP2	Hypoxia	1d	1.5249757717252141	3
+Late compensatory sign switch (-/+)	HTATIP2	Hypoxia	4d	1.377381556886343	3
+Late compensatory sign switch (-/+)	HTATIP2	Inflammatory_signaling	1d	1.0600570154070157	4
+Late compensatory sign switch (-/+)	HTATIP2	Inflammatory_signaling	4d	-0.11575758553212734	4
+Late compensatory sign switch (-/+)	HTATIP2	MYC_E2F_proliferation	1d	-1.2754835223497354	6
+Late compensatory sign switch (-/+)	HTATIP2	MYC_E2F_proliferation	4d	0.2176687204019853	6
+Late compensatory sign switch (-/+)	HTATIP2	WNT_stemness	1d	0.7691022276942766	5
+Late compensatory sign switch (-/+)	HTATIP2	WNT_stemness	4d	-1.0874083899325953	5
+Late compensatory sign switch (-/+)	HTATIP2	YAP_regeneration	1d	-0.42646117166051845	4
+Late compensatory sign switch (-/+)	HTATIP2	YAP_regeneration	4d	0.13814603723400543	4
+Late compensatory sign switch (-/+)	KDM5B	EMT_TGFbeta	1d	-0.14549478813850464	5
+Late compensatory sign switch (-/+)	KDM5B	EMT_TGFbeta	4d	-1.269977364126451	5
+Late compensatory sign switch (-/+)	KDM5B	Epithelial_identity	1d	1.4694439384858313	4
+Late compensatory sign switch (-/+)	KDM5B	Epithelial_identity	4d	3.5274846797863546	4
+Late compensatory sign switch (-/+)	KDM5B	Hypoxia	1d	-0.5983587720048854	3
+Late compensatory sign switch (-/+)	KDM5B	Hypoxia	4d	-0.5346536159337895	3
+Late compensatory sign switch (-/+)	KDM5B	Inflammatory_signaling	1d	-0.5400254590126995	4
+Late compensatory sign switch (-/+)	KDM5B	Inflammatory_signaling	4d	-0.6685534648452333	4
+Late compensatory sign switch (-/+)	KDM5B	MYC_E2F_proliferation	1d	-0.2162155923661052	6
+Late compensatory sign switch (-/+)	KDM5B	MYC_E2F_proliferation	4d	-1.1707777433868736	6
+Late compensatory sign switch (-/+)	KDM5B	WNT_stemness	1d	1.5140283966253674	5
+Late compensatory sign switch (-/+)	KDM5B	WNT_stemness	4d	-0.015666891523824233	5
+Late compensatory sign switch (-/+)	KDM5B	YAP_regeneration	1d	0.1898342051186614	4
+Late compensatory sign switch (-/+)	KDM5B	YAP_regeneration	4d	-1.3959271044999877	4
+Late compensatory sign switch (-/+)	KLF12	EMT_TGFbeta	1d	-0.2655305949794064	5
+Late compensatory sign switch (-/+)	KLF12	EMT_TGFbeta	4d	1.0842921671980286	5
+Late compensatory sign switch (-/+)	KLF12	Epithelial_identity	1d	2.1600696809571662	4
+Late compensatory sign switch (-/+)	KLF12	Epithelial_identity	4d	2.9896611328419995	4
+Late compensatory sign switch (-/+)	KLF12	Hypoxia	1d	0.23093299629101435	3
+Late compensatory sign switch (-/+)	KLF12	Hypoxia	4d	0.9524457138057111	3
+Late compensatory sign switch (-/+)	KLF12	Inflammatory_signaling	1d	-0.45963151994435325	4
+Late compensatory sign switch (-/+)	KLF12	Inflammatory_signaling	4d	-0.46198130456513853	4
+Late compensatory sign switch (-/+)	KLF12	MYC_E2F_proliferation	1d	-1.0864916534230822	6
+Late compensatory sign switch (-/+)	KLF12	MYC_E2F_proliferation	4d	0.6570510589838611	6
+Late compensatory sign switch (-/+)	KLF12	WNT_stemness	1d	0.29485387230927307	5
+Late compensatory sign switch (-/+)	KLF12	WNT_stemness	4d	0.4511028249585022	5
+Late compensatory sign switch (-/+)	KLF12	YAP_regeneration	1d	-0.47307028544650587	4
+Late compensatory sign switch (-/+)	KLF12	YAP_regeneration	4d	-0.1625427146549681	4
+Late compensatory sign switch (-/+)	LEO1	EMT_TGFbeta	1d	-1.2313636786461326	5
+Late compensatory sign switch (-/+)	LEO1	EMT_TGFbeta	4d	-1.2620668672740796	5
+Late compensatory sign switch (-/+)	LEO1	Epithelial_identity	1d	2.7079100639808167	4
+Late compensatory sign switch (-/+)	LEO1	Epithelial_identity	4d	2.5272886502092846	4
+Late compensatory sign switch (-/+)	LEO1	Hypoxia	1d	-0.32919614598735697	3
+Late compensatory sign switch (-/+)	LEO1	Hypoxia	4d	0.1303767509799366	3
+Late compensatory sign switch (-/+)	LEO1	Inflammatory_signaling	1d	-1.5541098085316423	4
+Late compensatory sign switch (-/+)	LEO1	Inflammatory_signaling	4d	-0.5220196766409203	4
+Late compensatory sign switch (-/+)	LEO1	MYC_E2F_proliferation	1d	1.0659418442344568	6
+Late compensatory sign switch (-/+)	LEO1	MYC_E2F_proliferation	4d	-0.5503403362018934	6
+Late compensatory sign switch (-/+)	LEO1	WNT_stemness	1d	-0.7001929357037254	5
+Late compensatory sign switch (-/+)	LEO1	WNT_stemness	4d	-0.7669474117531235	5
+Late compensatory sign switch (-/+)	LEO1	YAP_regeneration	1d	-0.6013412823860635	4
+Late compensatory sign switch (-/+)	LEO1	YAP_regeneration	4d	0.4927697427196386	4
+Late compensatory sign switch (-/+)	LPIN2	EMT_TGFbeta	1d	-1.0916627443596043	5
+Late compensatory sign switch (-/+)	LPIN2	EMT_TGFbeta	4d	-0.4676797304579837	5
+Late compensatory sign switch (-/+)	LPIN2	Epithelial_identity	1d	-1.268518858810339	4
+Late compensatory sign switch (-/+)	LPIN2	Epithelial_identity	4d	2.268905713791217	4
+Late compensatory sign switch (-/+)	LPIN2	Hypoxia	1d	-1.5171643203693759	3
+Late compensatory sign switch (-/+)	LPIN2	Hypoxia	4d	0.6093211286672102	3
+Late compensatory sign switch (-/+)	LPIN2	Inflammatory_signaling	1d	0.6136407941155531	4
+Late compensatory sign switch (-/+)	LPIN2	Inflammatory_signaling	4d	-0.14437432062123912	4
+Late compensatory sign switch (-/+)	LPIN2	MYC_E2F_proliferation	1d	-1.1181372407018773	6
+Late compensatory sign switch (-/+)	LPIN2	MYC_E2F_proliferation	4d	0.17345172746258797	6
+Late compensatory sign switch (-/+)	LPIN2	WNT_stemness	1d	-0.538771517904064	5
+Late compensatory sign switch (-/+)	LPIN2	WNT_stemness	4d	-0.5962270607440443	5
+Late compensatory sign switch (-/+)	LPIN2	YAP_regeneration	1d	-0.4691731593100621	4
+Late compensatory sign switch (-/+)	LPIN2	YAP_regeneration	4d	0.3260254138592856	4
+Late compensatory sign switch (-/+)	MEAF6	EMT_TGFbeta	1d	-0.24944581383352502	5
+Late compensatory sign switch (-/+)	MEAF6	EMT_TGFbeta	4d	1.6231129757760496	5
+Late compensatory sign switch (-/+)	MEAF6	Epithelial_identity	1d	0.3197047001011561	4
+Late compensatory sign switch (-/+)	MEAF6	Epithelial_identity	4d	-1.9862983672852397	4
+Late compensatory sign switch (-/+)	MEAF6	Hypoxia	1d	-0.043634954237036006	3
+Late compensatory sign switch (-/+)	MEAF6	Hypoxia	4d	0.5409068549616792	3
+Late compensatory sign switch (-/+)	MEAF6	Inflammatory_signaling	1d	-0.32215113612575913	4
+Late compensatory sign switch (-/+)	MEAF6	Inflammatory_signaling	4d	1.030652054411707	4
+Late compensatory sign switch (-/+)	MEAF6	MYC_E2F_proliferation	1d	-0.9385748619851091	6
+Late compensatory sign switch (-/+)	MEAF6	MYC_E2F_proliferation	4d	0.4491225417312216	6
+Late compensatory sign switch (-/+)	MEAF6	WNT_stemness	1d	-0.06207590889726666	5
+Late compensatory sign switch (-/+)	MEAF6	WNT_stemness	4d	0.3891813040619053	5
+Late compensatory sign switch (-/+)	MEAF6	YAP_regeneration	1d	-0.856870961460453	4
+Late compensatory sign switch (-/+)	MEAF6	YAP_regeneration	4d	1.4919565550595804	4
+Late compensatory sign switch (-/+)	NOLC1	EMT_TGFbeta	1d	-0.5139186873534072	5
+Late compensatory sign switch (-/+)	NOLC1	EMT_TGFbeta	4d	-0.6108194180414481	5
+Late compensatory sign switch (-/+)	NOLC1	Epithelial_identity	1d	2.899645384952837	4
+Late compensatory sign switch (-/+)	NOLC1	Epithelial_identity	4d	1.5458692586422376	4
+Late compensatory sign switch (-/+)	NOLC1	Hypoxia	1d	0.6629459573207546	3
+Late compensatory sign switch (-/+)	NOLC1	Hypoxia	4d	0.042253487709723446	3
+Late compensatory sign switch (-/+)	NOLC1	Inflammatory_signaling	1d	0.6338472390164468	4
+Late compensatory sign switch (-/+)	NOLC1	Inflammatory_signaling	4d	-0.6612748315706858	4
+Late compensatory sign switch (-/+)	NOLC1	MYC_E2F_proliferation	1d	-1.4346913366565925	6
+Late compensatory sign switch (-/+)	NOLC1	MYC_E2F_proliferation	4d	-0.10539203618515318	6
+Late compensatory sign switch (-/+)	NOLC1	WNT_stemness	1d	0.46538654870338353	5
+Late compensatory sign switch (-/+)	NOLC1	WNT_stemness	4d	0.28446405748185716	5
+Late compensatory sign switch (-/+)	NOLC1	YAP_regeneration	1d	-0.06125501085833024	4
+Late compensatory sign switch (-/+)	NOLC1	YAP_regeneration	4d	-0.5192571139152884	4
+Late compensatory sign switch (-/+)	PA2G4	EMT_TGFbeta	1d	-0.8092616218510456	5
+Late compensatory sign switch (-/+)	PA2G4	EMT_TGFbeta	4d	-0.8722666715201226	5
+Late compensatory sign switch (-/+)	PA2G4	Epithelial_identity	1d	2.3327573366408254	4
+Late compensatory sign switch (-/+)	PA2G4	Epithelial_identity	4d	-1.8650518882799512	4
+Late compensatory sign switch (-/+)	PA2G4	Hypoxia	1d	0.06171983969328639	3
+Late compensatory sign switch (-/+)	PA2G4	Hypoxia	4d	-2.08625522146912	3
+Late compensatory sign switch (-/+)	PA2G4	Inflammatory_signaling	1d	-0.4579220874305499	4
+Late compensatory sign switch (-/+)	PA2G4	Inflammatory_signaling	4d	-1.434341137791637	4
+Late compensatory sign switch (-/+)	PA2G4	MYC_E2F_proliferation	1d	-0.9795958327625996	6
+Late compensatory sign switch (-/+)	PA2G4	MYC_E2F_proliferation	4d	1.0309258664322742	6
+Late compensatory sign switch (-/+)	PA2G4	WNT_stemness	1d	-0.6709984423638933	5
+Late compensatory sign switch (-/+)	PA2G4	WNT_stemness	4d	-1.2970486467291216	5
+Late compensatory sign switch (-/+)	PA2G4	YAP_regeneration	1d	-0.5932103081067496	4
+Late compensatory sign switch (-/+)	PA2G4	YAP_regeneration	4d	-0.6404538494870544	4
+Late compensatory sign switch (-/+)	RBCK1	EMT_TGFbeta	1d	0.1577717323087641	5
+Late compensatory sign switch (-/+)	RBCK1	EMT_TGFbeta	4d	-1.4974615181585533	5
+Late compensatory sign switch (-/+)	RBCK1	Epithelial_identity	1d	1.4625749767270917	4
+Late compensatory sign switch (-/+)	RBCK1	Epithelial_identity	4d	1.6055794417045457	4
+Late compensatory sign switch (-/+)	RBCK1	Hypoxia	1d	1.5335901031416832	3
+Late compensatory sign switch (-/+)	RBCK1	Hypoxia	4d	0.31141909871801293	3
+Late compensatory sign switch (-/+)	RBCK1	Inflammatory_signaling	1d	0.22812985265704144	4
+Late compensatory sign switch (-/+)	RBCK1	Inflammatory_signaling	4d	-0.38721918295711255	4
+Late compensatory sign switch (-/+)	RBCK1	MYC_E2F_proliferation	1d	-1.171710765478858	6
+Late compensatory sign switch (-/+)	RBCK1	MYC_E2F_proliferation	4d	-0.5837562467100788	6
+Late compensatory sign switch (-/+)	RBCK1	WNT_stemness	1d	0.5173161278816	5
+Late compensatory sign switch (-/+)	RBCK1	WNT_stemness	4d	-0.3067477847249479	5
+Late compensatory sign switch (-/+)	RBCK1	YAP_regeneration	1d	-0.3271277576761934	4
+Late compensatory sign switch (-/+)	RBCK1	YAP_regeneration	4d	-1.2315373088695527	4
+Late compensatory sign switch (-/+)	TAF10	EMT_TGFbeta	1d	-0.7440983062835469	5
+Late compensatory sign switch (-/+)	TAF10	EMT_TGFbeta	4d	1.0898971794952614	5
+Late compensatory sign switch (-/+)	TAF10	Epithelial_identity	1d	1.2508306960807183	4
+Late compensatory sign switch (-/+)	TAF10	Epithelial_identity	4d	-3.512685696759032	4
+Late compensatory sign switch (-/+)	TAF10	Hypoxia	1d	-0.3960064559053846	3
+Late compensatory sign switch (-/+)	TAF10	Hypoxia	4d	0.5632265927832268	3
+Late compensatory sign switch (-/+)	TAF10	Inflammatory_signaling	1d	-0.03412056192261864	4
+Late compensatory sign switch (-/+)	TAF10	Inflammatory_signaling	4d	1.2157042992030085	4
+Late compensatory sign switch (-/+)	TAF10	MYC_E2F_proliferation	1d	0.9345619139263525	6
+Late compensatory sign switch (-/+)	TAF10	MYC_E2F_proliferation	4d	0.05445587705859967	6
+Late compensatory sign switch (-/+)	TAF10	WNT_stemness	1d	0.08749262065349424	5
+Late compensatory sign switch (-/+)	TAF10	WNT_stemness	4d	-1.4440230319934153	5
+Late compensatory sign switch (-/+)	TAF10	YAP_regeneration	1d	-0.8428328109460125	4
+Late compensatory sign switch (-/+)	TAF10	YAP_regeneration	4d	-0.05818045189683513	4
+Late compensatory sign switch (-/+)	TCEAL4	EMT_TGFbeta	1d	0.040477877050800304	5
+Late compensatory sign switch (-/+)	TCEAL4	EMT_TGFbeta	4d	0.9661474665173815	5
+Late compensatory sign switch (-/+)	TCEAL4	Epithelial_identity	1d	-0.9949599104328855	4
+Late compensatory sign switch (-/+)	TCEAL4	Epithelial_identity	4d	1.310005182930256	4
+Late compensatory sign switch (-/+)	TCEAL4	Hypoxia	1d	-1.4832287678333635	3
+Late compensatory sign switch (-/+)	TCEAL4	Hypoxia	4d	0.6881047069461749	3
+Late compensatory sign switch (-/+)	TCEAL4	Inflammatory_signaling	1d	0.8857494538822475	4
+Late compensatory sign switch (-/+)	TCEAL4	Inflammatory_signaling	4d	1.4696040724291524	4
+Late compensatory sign switch (-/+)	TCEAL4	MYC_E2F_proliferation	1d	-1.3655050754241147	6
+Late compensatory sign switch (-/+)	TCEAL4	MYC_E2F_proliferation	4d	-0.029924831811828884	6
+Late compensatory sign switch (-/+)	TCEAL4	WNT_stemness	1d	-0.9471754631655831	5
+Late compensatory sign switch (-/+)	TCEAL4	WNT_stemness	4d	0.3077300053940357	5
+Late compensatory sign switch (-/+)	TCEAL4	YAP_regeneration	1d	-0.9154289581941175	4
+Late compensatory sign switch (-/+)	TCEAL4	YAP_regeneration	4d	-0.10621063922347398	4
+Late compensatory sign switch (-/+)	THOC1	EMT_TGFbeta	1d	-1.3764701878591699	5
+Late compensatory sign switch (-/+)	THOC1	EMT_TGFbeta	4d	-0.511168413724096	5
+Late compensatory sign switch (-/+)	THOC1	Epithelial_identity	1d	2.7975242611672058	4
+Late compensatory sign switch (-/+)	THOC1	Epithelial_identity	4d	2.0101632046764593	4
+Late compensatory sign switch (-/+)	THOC1	Hypoxia	1d	0.1992756309949956	3
+Late compensatory sign switch (-/+)	THOC1	Hypoxia	4d	0.0670037814366673	3
+Late compensatory sign switch (-/+)	THOC1	Inflammatory_signaling	1d	-1.485150087775107	4
+Late compensatory sign switch (-/+)	THOC1	Inflammatory_signaling	4d	-1.3508125878650699	4
+Late compensatory sign switch (-/+)	THOC1	MYC_E2F_proliferation	1d	-1.005028986315823	6
+Late compensatory sign switch (-/+)	THOC1	MYC_E2F_proliferation	4d	0.5487693737023345	6
+Late compensatory sign switch (-/+)	THOC1	WNT_stemness	1d	-0.9875004086465442	5
+Late compensatory sign switch (-/+)	THOC1	WNT_stemness	4d	0.3289825653268902	5
+Late compensatory sign switch (-/+)	THOC1	YAP_regeneration	1d	-1.2403909528777421	4
+Late compensatory sign switch (-/+)	THOC1	YAP_regeneration	4d	-0.0800826889596189	4
+Late compensatory sign switch (-/+)	WWC1	EMT_TGFbeta	1d	-0.7296123671722847	5
+Late compensatory sign switch (-/+)	WWC1	EMT_TGFbeta	4d	0.6447677518954886	5
+Late compensatory sign switch (-/+)	WWC1	Epithelial_identity	1d	1.0132614856211397	4
+Late compensatory sign switch (-/+)	WWC1	Epithelial_identity	4d	2.4616124696641757	4
+Late compensatory sign switch (-/+)	WWC1	Hypoxia	1d	0.7627825645105073	3
+Late compensatory sign switch (-/+)	WWC1	Hypoxia	4d	0.38528159369808757	3
+Late compensatory sign switch (-/+)	WWC1	Inflammatory_signaling	1d	0.6454216371458336	4
+Late compensatory sign switch (-/+)	WWC1	Inflammatory_signaling	4d	-0.3068942367898396	4
+Late compensatory sign switch (-/+)	WWC1	MYC_E2F_proliferation	1d	0.7553281430298506	6
+Late compensatory sign switch (-/+)	WWC1	MYC_E2F_proliferation	4d	0.02629252403216094	6
+Late compensatory sign switch (-/+)	WWC1	WNT_stemness	1d	-1.443705318907509	5
+Late compensatory sign switch (-/+)	WWC1	WNT_stemness	4d	-0.930533994907945	5
+Late compensatory sign switch (-/+)	WWC1	YAP_regeneration	1d	0.6888362908194708	4
+Late compensatory sign switch (-/+)	WWC1	YAP_regeneration	4d	0.4278537537119813	4
+Late compensatory sign switch (-/+)	XRCC6	EMT_TGFbeta	1d	0.4938376247798736	5
+Late compensatory sign switch (-/+)	XRCC6	EMT_TGFbeta	4d	0.49086446840306674	5
+Late compensatory sign switch (-/+)	XRCC6	Epithelial_identity	1d	1.097266218581501	4
+Late compensatory sign switch (-/+)	XRCC6	Epithelial_identity	4d	-2.4090406676837097	4
+Late compensatory sign switch (-/+)	XRCC6	Hypoxia	1d	1.6922709372135023	3
+Late compensatory sign switch (-/+)	XRCC6	Hypoxia	4d	0.15458277959978028	3
+Late compensatory sign switch (-/+)	XRCC6	Inflammatory_signaling	1d	0.22743788397004483	4
+Late compensatory sign switch (-/+)	XRCC6	Inflammatory_signaling	4d	0.015202716246599302	4
+Late compensatory sign switch (-/+)	XRCC6	MYC_E2F_proliferation	1d	-1.0281694867345177	6
+Late compensatory sign switch (-/+)	XRCC6	MYC_E2F_proliferation	4d	-0.9885361470360062	6
+Late compensatory sign switch (-/+)	XRCC6	WNT_stemness	1d	0.7949692633846095	5
+Late compensatory sign switch (-/+)	XRCC6	WNT_stemness	4d	0.4693822285580859	5
+Late compensatory sign switch (-/+)	XRCC6	YAP_regeneration	1d	0.3453085411072294	4
+Late compensatory sign switch (-/+)	XRCC6	YAP_regeneration	4d	-0.07967964899189972	4
+Late compensatory sign switch (-/+)	ZDHHC16	EMT_TGFbeta	1d	0.4544156000868548	5
+Late compensatory sign switch (-/+)	ZDHHC16	EMT_TGFbeta	4d	0.4109464120395673	5
+Late compensatory sign switch (-/+)	ZDHHC16	Epithelial_identity	1d	1.2225946372448726	4
+Late compensatory sign switch (-/+)	ZDHHC16	Epithelial_identity	4d	-0.8582366091122711	4
+Late compensatory sign switch (-/+)	ZDHHC16	Hypoxia	1d	0.1760436070336527	3
+Late compensatory sign switch (-/+)	ZDHHC16	Hypoxia	4d	-0.3372420621300056	3
+Late compensatory sign switch (-/+)	ZDHHC16	Inflammatory_signaling	1d	-0.43176682634334435	4
+Late compensatory sign switch (-/+)	ZDHHC16	Inflammatory_signaling	4d	0.5132991220016889	4
+Late compensatory sign switch (-/+)	ZDHHC16	MYC_E2F_proliferation	1d	-0.2602628320410079	6
+Late compensatory sign switch (-/+)	ZDHHC16	MYC_E2F_proliferation	4d	-0.9731865252393245	6
+Late compensatory sign switch (-/+)	ZDHHC16	WNT_stemness	1d	0.8374519061201827	5
+Late compensatory sign switch (-/+)	ZDHHC16	WNT_stemness	4d	0.6740481217670045	5
+Late compensatory sign switch (-/+)	ZDHHC16	YAP_regeneration	1d	-1.1121843549932315	4
+Late compensatory sign switch (-/+)	ZDHHC16	YAP_regeneration	4d	-0.9936405387451934	4
+Late compensatory sign switch (-/+)	ZDHHC20	EMT_TGFbeta	1d	0.38413860075245604	5
+Late compensatory sign switch (-/+)	ZDHHC20	EMT_TGFbeta	4d	0.5051181876618065	5
+Late compensatory sign switch (-/+)	ZDHHC20	Epithelial_identity	1d	-0.8130995334751282	4
+Late compensatory sign switch (-/+)	ZDHHC20	Epithelial_identity	4d	-1.2059485855127496	4
+Late compensatory sign switch (-/+)	ZDHHC20	Hypoxia	1d	-0.906981538622249	3
+Late compensatory sign switch (-/+)	ZDHHC20	Hypoxia	4d	0.6981123323281997	3
+Late compensatory sign switch (-/+)	ZDHHC20	Inflammatory_signaling	1d	1.3276108558155069	4
+Late compensatory sign switch (-/+)	ZDHHC20	Inflammatory_signaling	4d	0.42133755687583274	4
+Late compensatory sign switch (-/+)	ZDHHC20	MYC_E2F_proliferation	1d	-0.6098536700952665	6
+Late compensatory sign switch (-/+)	ZDHHC20	MYC_E2F_proliferation	4d	-0.4563847419555603	6
+Late compensatory sign switch (-/+)	ZDHHC20	WNT_stemness	1d	-1.6306349297005442	5
+Late compensatory sign switch (-/+)	ZDHHC20	WNT_stemness	4d	-0.4621971713574634	5
+Late compensatory sign switch (-/+)	ZDHHC20	YAP_regeneration	1d	-0.6462447251845407	4
+Late compensatory sign switch (-/+)	ZDHHC20	YAP_regeneration	4d	0.5394088944608038	4
+Late compensatory sign switch (-/+)	ZMYM1	EMT_TGFbeta	1d	0.661718404813769	5
+Late compensatory sign switch (-/+)	ZMYM1	EMT_TGFbeta	4d	-0.7034073549920349	5
+Late compensatory sign switch (-/+)	ZMYM1	Epithelial_identity	1d	-1.0407594102570439	4
+Late compensatory sign switch (-/+)	ZMYM1	Epithelial_identity	4d	1.02386935484998	4
+Late compensatory sign switch (-/+)	ZMYM1	Hypoxia	1d	0.5357559837052911	3
+Late compensatory sign switch (-/+)	ZMYM1	Hypoxia	4d	0.32799922509454316	3
+Late compensatory sign switch (-/+)	ZMYM1	Inflammatory_signaling	1d	-0.22639880376450028	4
+Late compensatory sign switch (-/+)	ZMYM1	Inflammatory_signaling	4d	-0.3431220120366916	4
+Late compensatory sign switch (-/+)	ZMYM1	MYC_E2F_proliferation	1d	-0.14364633104092928	6
+Late compensatory sign switch (-/+)	ZMYM1	MYC_E2F_proliferation	4d	0.6715845181891497	6
+Late compensatory sign switch (-/+)	ZMYM1	WNT_stemness	1d	-1.5584487912471705	5
+Late compensatory sign switch (-/+)	ZMYM1	WNT_stemness	4d	-0.7513578780257076	5
+Late compensatory sign switch (-/+)	ZMYM1	YAP_regeneration	1d	-0.9531834762118521	4
+Late compensatory sign switch (-/+)	ZMYM1	YAP_regeneration	4d	-0.2631833805150497	4
+Late compensatory sign switch (-/+)	ZNF680	EMT_TGFbeta	1d	-0.11601015730938236	5
+Late compensatory sign switch (-/+)	ZNF680	EMT_TGFbeta	4d	0.3055435776898487	5
+Late compensatory sign switch (-/+)	ZNF680	Epithelial_identity	1d	2.4036938309715645	4
+Late compensatory sign switch (-/+)	ZNF680	Epithelial_identity	4d	0.22697525715051758	4
+Late compensatory sign switch (-/+)	ZNF680	Hypoxia	1d	0.1377732135387688	3
+Late compensatory sign switch (-/+)	ZNF680	Hypoxia	4d	-0.872452613313809	3
+Late compensatory sign switch (-/+)	ZNF680	Inflammatory_signaling	1d	0.5930100510390444	4
+Late compensatory sign switch (-/+)	ZNF680	Inflammatory_signaling	4d	0.3501101111679949	4
+Late compensatory sign switch (-/+)	ZNF680	MYC_E2F_proliferation	1d	-0.5052580924304907	6
+Late compensatory sign switch (-/+)	ZNF680	MYC_E2F_proliferation	4d	-0.7657985260058151	6
+Late compensatory sign switch (-/+)	ZNF680	WNT_stemness	1d	-0.043125043647055786	5
+Late compensatory sign switch (-/+)	ZNF680	WNT_stemness	4d	-0.48288352269566853	5
+Late compensatory sign switch (-/+)	ZNF680	YAP_regeneration	1d	-0.06793932408322584	4
+Late compensatory sign switch (-/+)	ZNF680	YAP_regeneration	4d	-0.7776101405812806	4
+Late compensatory sign switch (-/+)	ZNHIT1	EMT_TGFbeta	1d	-0.36383350131572717	5
+Late compensatory sign switch (-/+)	ZNHIT1	EMT_TGFbeta	4d	-1.2825279970993955	5
+Late compensatory sign switch (-/+)	ZNHIT1	Epithelial_identity	1d	3.180693034090515	4
+Late compensatory sign switch (-/+)	ZNHIT1	Epithelial_identity	4d	2.1077146933280146	4
+Late compensatory sign switch (-/+)	ZNHIT1	Hypoxia	1d	1.4539064689517451	3
+Late compensatory sign switch (-/+)	ZNHIT1	Hypoxia	4d	-0.21364028099035615	3
+Late compensatory sign switch (-/+)	ZNHIT1	Inflammatory_signaling	1d	-0.26516033570927955	4
+Late compensatory sign switch (-/+)	ZNHIT1	Inflammatory_signaling	4d	-0.25759112547690677	4
+Late compensatory sign switch (-/+)	ZNHIT1	MYC_E2F_proliferation	1d	-0.4899327845101998	6
+Late compensatory sign switch (-/+)	ZNHIT1	MYC_E2F_proliferation	4d	0.5041654443198176	6
+Late compensatory sign switch (-/+)	ZNHIT1	WNT_stemness	1d	-0.2785203325891262	5
+Late compensatory sign switch (-/+)	ZNHIT1	WNT_stemness	4d	-1.0672556941147247	5
+Late compensatory sign switch (-/+)	ZNHIT1	YAP_regeneration	1d	-1.0409906897678582	4
+Late compensatory sign switch (-/+)	ZNHIT1	YAP_regeneration	4d	-0.5493941423116819	4
+Sustained non-negative activity (+/+)	CAMTA1	EMT_TGFbeta	1d	-0.12825121730429928	5
+Sustained non-negative activity (+/+)	CAMTA1	EMT_TGFbeta	4d	0.4550402914682639	5
+Sustained non-negative activity (+/+)	CAMTA1	Epithelial_identity	1d	-1.555870565508421	4
+Sustained non-negative activity (+/+)	CAMTA1	Epithelial_identity	4d	-1.1680697685955674	4
+Sustained non-negative activity (+/+)	CAMTA1	Hypoxia	1d	-1.2713689020045955	3
+Sustained non-negative activity (+/+)	CAMTA1	Hypoxia	4d	-0.9442192919686877	3
+Sustained non-negative activity (+/+)	CAMTA1	Inflammatory_signaling	1d	-0.45321403867287124	4
+Sustained non-negative activity (+/+)	CAMTA1	Inflammatory_signaling	4d	-0.36203015609923006	4
+Sustained non-negative activity (+/+)	CAMTA1	MYC_E2F_proliferation	1d	0.7712227652133161	6
+Sustained non-negative activity (+/+)	CAMTA1	MYC_E2F_proliferation	4d	0.08388719622078733	6
+Sustained non-negative activity (+/+)	CAMTA1	WNT_stemness	1d	0.4395393559454672	5
+Sustained non-negative activity (+/+)	CAMTA1	WNT_stemness	4d	-0.831367234934808	5
+Sustained non-negative activity (+/+)	CAMTA1	YAP_regeneration	1d	0.26376390038300196	4
+Sustained non-negative activity (+/+)	CAMTA1	YAP_regeneration	4d	0.2587238944355043	4
+Sustained non-negative activity (+/+)	CARHSP1	EMT_TGFbeta	1d	-0.13827307082436668	5
+Sustained non-negative activity (+/+)	CARHSP1	EMT_TGFbeta	4d	-0.15235853148816397	5
+Sustained non-negative activity (+/+)	CARHSP1	Epithelial_identity	1d	-0.5326840065762899	4
+Sustained non-negative activity (+/+)	CARHSP1	Epithelial_identity	4d	1.3109823280964417	4
+Sustained non-negative activity (+/+)	CARHSP1	Hypoxia	1d	-0.437839163777997	3
+Sustained non-negative activity (+/+)	CARHSP1	Hypoxia	4d	-0.19312641677769662	3
+Sustained non-negative activity (+/+)	CARHSP1	Inflammatory_signaling	1d	0.5764217742999349	4
+Sustained non-negative activity (+/+)	CARHSP1	Inflammatory_signaling	4d	-0.4835583135842152	4
+Sustained non-negative activity (+/+)	CARHSP1	MYC_E2F_proliferation	1d	-0.47525569469466444	6
+Sustained non-negative activity (+/+)	CARHSP1	MYC_E2F_proliferation	4d	0.48513699879851435	6
+Sustained non-negative activity (+/+)	CARHSP1	WNT_stemness	1d	-0.3017878957454002	5
+Sustained non-negative activity (+/+)	CARHSP1	WNT_stemness	4d	-0.8955739418252904	5
+Sustained non-negative activity (+/+)	CARHSP1	YAP_regeneration	1d	-0.5105955977883165	4
+Sustained non-negative activity (+/+)	CARHSP1	YAP_regeneration	4d	-0.6706067055386981	4
+Sustained non-negative activity (+/+)	CDCA7	EMT_TGFbeta	1d	-0.17401941142145533	5
+Sustained non-negative activity (+/+)	CDCA7	EMT_TGFbeta	4d	-1.484336699600131	5
+Sustained non-negative activity (+/+)	CDCA7	Epithelial_identity	1d	-0.7571445016700924	4
+Sustained non-negative activity (+/+)	CDCA7	Epithelial_identity	4d	0.25186001747265463	4
+Sustained non-negative activity (+/+)	CDCA7	Hypoxia	1d	-1.8679854845702177	3
+Sustained non-negative activity (+/+)	CDCA7	Hypoxia	4d	-0.1956808121576601	3
+Sustained non-negative activity (+/+)	CDCA7	Inflammatory_signaling	1d	-0.24230777709403928	4
+Sustained non-negative activity (+/+)	CDCA7	Inflammatory_signaling	4d	-1.2943223162771396	4
+Sustained non-negative activity (+/+)	CDCA7	MYC_E2F_proliferation	1d	0.33587783235090346	6
+Sustained non-negative activity (+/+)	CDCA7	MYC_E2F_proliferation	4d	-0.5029402004440517	6
+Sustained non-negative activity (+/+)	CDCA7	WNT_stemness	1d	0.4708909062398957	5
+Sustained non-negative activity (+/+)	CDCA7	WNT_stemness	4d	0.08812569616652075	5
+Sustained non-negative activity (+/+)	CDCA7	YAP_regeneration	1d	-0.24419034845460474	4
+Sustained non-negative activity (+/+)	CDCA7	YAP_regeneration	4d	-1.5246992888741893	4
+Sustained non-negative activity (+/+)	CDCA7L	EMT_TGFbeta	1d	-0.24840813681436144	5
+Sustained non-negative activity (+/+)	CDCA7L	EMT_TGFbeta	4d	1.471483927610577	5
+Sustained non-negative activity (+/+)	CDCA7L	Epithelial_identity	1d	-0.3387016368492076	4
+Sustained non-negative activity (+/+)	CDCA7L	Epithelial_identity	4d	-1.9295029200403973	4
+Sustained non-negative activity (+/+)	CDCA7L	Hypoxia	1d	0.15554695943442468	3
+Sustained non-negative activity (+/+)	CDCA7L	Hypoxia	4d	-1.651439340098257	3
+Sustained non-negative activity (+/+)	CDCA7L	Inflammatory_signaling	1d	-0.5289570795792286	4
+Sustained non-negative activity (+/+)	CDCA7L	Inflammatory_signaling	4d	0.8112743363564414	4
+Sustained non-negative activity (+/+)	CDCA7L	MYC_E2F_proliferation	1d	0.613643282526958	6
+Sustained non-negative activity (+/+)	CDCA7L	MYC_E2F_proliferation	4d	0.6807079325829939	6
+Sustained non-negative activity (+/+)	CDCA7L	WNT_stemness	1d	-1.473607946237991	5
+Sustained non-negative activity (+/+)	CDCA7L	WNT_stemness	4d	-0.25157789924774104	5
+Sustained non-negative activity (+/+)	CDCA7L	YAP_regeneration	1d	-0.8220031465230182	4
+Sustained non-negative activity (+/+)	CDCA7L	YAP_regeneration	4d	0.2039825056971219	4
+Sustained non-negative activity (+/+)	CDK8	EMT_TGFbeta	1d	1.3012566506512737	5
+Sustained non-negative activity (+/+)	CDK8	EMT_TGFbeta	4d	1.2197127793104776	5
+Sustained non-negative activity (+/+)	CDK8	Epithelial_identity	1d	2.3781597482604955	4
+Sustained non-negative activity (+/+)	CDK8	Epithelial_identity	4d	-1.4521126145181311	4
+Sustained non-negative activity (+/+)	CDK8	Hypoxia	1d	-0.21396501419210515	3
+Sustained non-negative activity (+/+)	CDK8	Hypoxia	4d	1.5519942969108067	3
+Sustained non-negative activity (+/+)	CDK8	Inflammatory_signaling	1d	1.1953717977612202	4
+Sustained non-negative activity (+/+)	CDK8	Inflammatory_signaling	4d	-0.017788183046164807	4
+Sustained non-negative activity (+/+)	CDK8	MYC_E2F_proliferation	1d	0.08022143273361633	6
+Sustained non-negative activity (+/+)	CDK8	MYC_E2F_proliferation	4d	-0.5254678560528505	6
+Sustained non-negative activity (+/+)	CDK8	WNT_stemness	1d	-0.29050025765122045	5
+Sustained non-negative activity (+/+)	CDK8	WNT_stemness	4d	-0.6073633452769569	5
+Sustained non-negative activity (+/+)	CDK8	YAP_regeneration	1d	0.3554808789521603	4
+Sustained non-negative activity (+/+)	CDK8	YAP_regeneration	4d	0.2233381010530665	4
+Sustained non-negative activity (+/+)	CHD4	EMT_TGFbeta	1d	-0.7635000090611623	5
+Sustained non-negative activity (+/+)	CHD4	EMT_TGFbeta	4d	0.4734908304430167	5
+Sustained non-negative activity (+/+)	CHD4	Epithelial_identity	1d	-2.027021592362241	4
+Sustained non-negative activity (+/+)	CHD4	Epithelial_identity	4d	-1.0739368467488402	4
+Sustained non-negative activity (+/+)	CHD4	Hypoxia	1d	0.21637215647520658	3
+Sustained non-negative activity (+/+)	CHD4	Hypoxia	4d	0.16891457233130103	3
+Sustained non-negative activity (+/+)	CHD4	Inflammatory_signaling	1d	0.36705076428394146	4
+Sustained non-negative activity (+/+)	CHD4	Inflammatory_signaling	4d	0.7652853622559527	4
+Sustained non-negative activity (+/+)	CHD4	MYC_E2F_proliferation	1d	0.10809763751090136	6
+Sustained non-negative activity (+/+)	CHD4	MYC_E2F_proliferation	4d	1.0236304617156589	6
+Sustained non-negative activity (+/+)	CHD4	WNT_stemness	1d	0.7166265717410709	5
+Sustained non-negative activity (+/+)	CHD4	WNT_stemness	4d	-1.0488244785821392	5
+Sustained non-negative activity (+/+)	CHD4	YAP_regeneration	1d	-0.16578387803674977	4
+Sustained non-negative activity (+/+)	CHD4	YAP_regeneration	4d	0.6390433660712643	4
+Sustained non-negative activity (+/+)	CHURC1	EMT_TGFbeta	1d	-0.7989683855306061	5
+Sustained non-negative activity (+/+)	CHURC1	EMT_TGFbeta	4d	-0.2766027510126263	5
+Sustained non-negative activity (+/+)	CHURC1	Epithelial_identity	1d	2.340511036499856	4
+Sustained non-negative activity (+/+)	CHURC1	Epithelial_identity	4d	-0.9059495833610274	4
+Sustained non-negative activity (+/+)	CHURC1	Hypoxia	1d	-1.4601427111283591	3
+Sustained non-negative activity (+/+)	CHURC1	Hypoxia	4d	-1.441934382835728	3
+Sustained non-negative activity (+/+)	CHURC1	Inflammatory_signaling	1d	-1.0542684776532223	4
+Sustained non-negative activity (+/+)	CHURC1	Inflammatory_signaling	4d	-1.6636787669318696	4
+Sustained non-negative activity (+/+)	CHURC1	MYC_E2F_proliferation	1d	0.6952212357694872	6
+Sustained non-negative activity (+/+)	CHURC1	MYC_E2F_proliferation	4d	-0.43199196630369757	6
+Sustained non-negative activity (+/+)	CHURC1	WNT_stemness	1d	0.25063800526470004	5
+Sustained non-negative activity (+/+)	CHURC1	WNT_stemness	4d	-0.540589293416481	5
+Sustained non-negative activity (+/+)	CHURC1	YAP_regeneration	1d	-0.7739709130142709	4
+Sustained non-negative activity (+/+)	CHURC1	YAP_regeneration	4d	-0.9394549804544654	4
+Sustained non-negative activity (+/+)	ELP2	EMT_TGFbeta	1d	0.29692925091451616	5
+Sustained non-negative activity (+/+)	ELP2	EMT_TGFbeta	4d	-0.7979425655088936	5
+Sustained non-negative activity (+/+)	ELP2	Epithelial_identity	1d	3.5840500424474806	4
+Sustained non-negative activity (+/+)	ELP2	Epithelial_identity	4d	-2.1958372003779365	4
+Sustained non-negative activity (+/+)	ELP2	Hypoxia	1d	0.497037835855532	3
+Sustained non-negative activity (+/+)	ELP2	Hypoxia	4d	-1.6378170085383157	3
+Sustained non-negative activity (+/+)	ELP2	Inflammatory_signaling	1d	-0.6060221809058945	4
+Sustained non-negative activity (+/+)	ELP2	Inflammatory_signaling	4d	-0.5086599925020601	4
+Sustained non-negative activity (+/+)	ELP2	MYC_E2F_proliferation	1d	-0.7249352722744838	6
+Sustained non-negative activity (+/+)	ELP2	MYC_E2F_proliferation	4d	1.1204414762605805	6
+Sustained non-negative activity (+/+)	ELP2	WNT_stemness	1d	0.44177289265155445	5
+Sustained non-negative activity (+/+)	ELP2	WNT_stemness	4d	-1.7141059797595513	5
+Sustained non-negative activity (+/+)	ELP2	YAP_regeneration	1d	-0.014941623944001892	4
+Sustained non-negative activity (+/+)	ELP2	YAP_regeneration	4d	-0.5261913127492963	4
+Sustained non-negative activity (+/+)	ERF	EMT_TGFbeta	1d	-1.3234395688664147	5
+Sustained non-negative activity (+/+)	ERF	EMT_TGFbeta	4d	-1.227360314575527	5
+Sustained non-negative activity (+/+)	ERF	Epithelial_identity	1d	3.418964732683959	4
+Sustained non-negative activity (+/+)	ERF	Epithelial_identity	4d	2.3989413284361745	4
+Sustained non-negative activity (+/+)	ERF	Hypoxia	1d	1.3885100314201617	3
+Sustained non-negative activity (+/+)	ERF	Hypoxia	4d	-1.2079460243000175	3
+Sustained non-negative activity (+/+)	ERF	Inflammatory_signaling	1d	-0.01615840006044733	4
+Sustained non-negative activity (+/+)	ERF	Inflammatory_signaling	4d	-0.3267084216345821	4
+Sustained non-negative activity (+/+)	ERF	MYC_E2F_proliferation	1d	-0.8140579518113681	6
+Sustained non-negative activity (+/+)	ERF	MYC_E2F_proliferation	4d	-0.6159350209590736	6
+Sustained non-negative activity (+/+)	ERF	WNT_stemness	1d	0.11013085938402156	5
+Sustained non-negative activity (+/+)	ERF	WNT_stemness	4d	-0.9601116024396988	5
+Sustained non-negative activity (+/+)	ERF	YAP_regeneration	1d	-0.9839828189825508	4
+Sustained non-negative activity (+/+)	ERF	YAP_regeneration	4d	-0.9865239058560223	4
+Sustained non-negative activity (+/+)	ESRRA	EMT_TGFbeta	1d	1.1054311712141396	5
+Sustained non-negative activity (+/+)	ESRRA	EMT_TGFbeta	4d	-0.8965861968939672	5
+Sustained non-negative activity (+/+)	ESRRA	Epithelial_identity	1d	-1.4114100439993023	4
+Sustained non-negative activity (+/+)	ESRRA	Epithelial_identity	4d	3.108811636617707	4
+Sustained non-negative activity (+/+)	ESRRA	Hypoxia	1d	-0.908638126376137	3
+Sustained non-negative activity (+/+)	ESRRA	Hypoxia	4d	1.6088151577120986	3
+Sustained non-negative activity (+/+)	ESRRA	Inflammatory_signaling	1d	1.3425923856448119	4
+Sustained non-negative activity (+/+)	ESRRA	Inflammatory_signaling	4d	-0.5839276962018469	4
+Sustained non-negative activity (+/+)	ESRRA	MYC_E2F_proliferation	1d	-1.0264854803996828	6
+Sustained non-negative activity (+/+)	ESRRA	MYC_E2F_proliferation	4d	0.9632668614899179	6
+Sustained non-negative activity (+/+)	ESRRA	WNT_stemness	1d	0.7426295201725142	5
+Sustained non-negative activity (+/+)	ESRRA	WNT_stemness	4d	0.9017872142127935	5
+Sustained non-negative activity (+/+)	ESRRA	YAP_regeneration	1d	1.1975442559750653	4
+Sustained non-negative activity (+/+)	ESRRA	YAP_regeneration	4d	-0.34624311732728674	4
+Sustained non-negative activity (+/+)	EWSR1	EMT_TGFbeta	1d	-1.5199300235182296	5
+Sustained non-negative activity (+/+)	EWSR1	EMT_TGFbeta	4d	0.12608246097908604	5
+Sustained non-negative activity (+/+)	EWSR1	Epithelial_identity	1d	-0.08339190432761379	4
+Sustained non-negative activity (+/+)	EWSR1	Epithelial_identity	4d	-0.7585666052109719	4
+Sustained non-negative activity (+/+)	EWSR1	Hypoxia	1d	-1.5017134492885955	3
+Sustained non-negative activity (+/+)	EWSR1	Hypoxia	4d	0.5687445907332941	3
+Sustained non-negative activity (+/+)	EWSR1	Inflammatory_signaling	1d	-1.274799298369536	4
+Sustained non-negative activity (+/+)	EWSR1	Inflammatory_signaling	4d	0.32008643695681577	4
+Sustained non-negative activity (+/+)	EWSR1	MYC_E2F_proliferation	1d	-0.23548812769549152	6
+Sustained non-negative activity (+/+)	EWSR1	MYC_E2F_proliferation	4d	-0.2464580233779071	6
+Sustained non-negative activity (+/+)	EWSR1	WNT_stemness	1d	-0.5451720562777387	5
+Sustained non-negative activity (+/+)	EWSR1	WNT_stemness	4d	-0.27268483767490304	5
+Sustained non-negative activity (+/+)	EWSR1	YAP_regeneration	1d	-1.1787970607986424	4
+Sustained non-negative activity (+/+)	EWSR1	YAP_regeneration	4d	-0.23075143206162108	4
+Sustained non-negative activity (+/+)	KDM1A	EMT_TGFbeta	1d	1.0761499897156601	5
+Sustained non-negative activity (+/+)	KDM1A	EMT_TGFbeta	4d	0.894597039367925	5
+Sustained non-negative activity (+/+)	KDM1A	Epithelial_identity	1d	0.3688598208930936	4
+Sustained non-negative activity (+/+)	KDM1A	Epithelial_identity	4d	2.81649875092424	4
+Sustained non-negative activity (+/+)	KDM1A	Hypoxia	1d	0.3241370235695667	3
+Sustained non-negative activity (+/+)	KDM1A	Hypoxia	4d	1.2207385598116816	3
+Sustained non-negative activity (+/+)	KDM1A	Inflammatory_signaling	1d	0.566872657889218	4
+Sustained non-negative activity (+/+)	KDM1A	Inflammatory_signaling	4d	-0.4323878711482137	4
+Sustained non-negative activity (+/+)	KDM1A	MYC_E2F_proliferation	1d	-0.755892686248818	6
+Sustained non-negative activity (+/+)	KDM1A	MYC_E2F_proliferation	4d	0.1987767334027505	6
+Sustained non-negative activity (+/+)	KDM1A	WNT_stemness	1d	0.4019227348489277	5
+Sustained non-negative activity (+/+)	KDM1A	WNT_stemness	4d	0.129747933566091	5
+Sustained non-negative activity (+/+)	KDM1A	YAP_regeneration	1d	0.04493426688735369	4
+Sustained non-negative activity (+/+)	KDM1A	YAP_regeneration	4d	-0.45998978200252516	4
+Sustained non-negative activity (+/+)	KHSRP	EMT_TGFbeta	1d	0.14068195490525906	5
+Sustained non-negative activity (+/+)	KHSRP	EMT_TGFbeta	4d	1.6072240507843376	5
+Sustained non-negative activity (+/+)	KHSRP	Epithelial_identity	1d	0.4596247572100317	4
+Sustained non-negative activity (+/+)	KHSRP	Epithelial_identity	4d	-3.451850010263498	4
+Sustained non-negative activity (+/+)	KHSRP	Hypoxia	1d	1.6198262031316786	3
+Sustained non-negative activity (+/+)	KHSRP	Hypoxia	4d	0.006020446237347358	3
+Sustained non-negative activity (+/+)	KHSRP	Inflammatory_signaling	1d	1.3283257260876278	4
+Sustained non-negative activity (+/+)	KHSRP	Inflammatory_signaling	4d	0.7952370776271251	4
+Sustained non-negative activity (+/+)	KHSRP	MYC_E2F_proliferation	1d	0.3617725987110667	6
+Sustained non-negative activity (+/+)	KHSRP	MYC_E2F_proliferation	4d	0.05533746176788227	6
+Sustained non-negative activity (+/+)	KHSRP	WNT_stemness	1d	-0.5230953644616216	5
+Sustained non-negative activity (+/+)	KHSRP	WNT_stemness	4d	0.6655384956922082	5
+Sustained non-negative activity (+/+)	KHSRP	YAP_regeneration	1d	0.8047969032291786	4
+Sustained non-negative activity (+/+)	KHSRP	YAP_regeneration	4d	1.2218559480639732	4
+Sustained non-negative activity (+/+)	LRPPRC	EMT_TGFbeta	1d	-1.1261316378686272	5
+Sustained non-negative activity (+/+)	LRPPRC	EMT_TGFbeta	4d	-0.09259475266572803	5
+Sustained non-negative activity (+/+)	LRPPRC	Epithelial_identity	1d	0.3191483919552191	4
+Sustained non-negative activity (+/+)	LRPPRC	Epithelial_identity	4d	-0.03180993170236335	4
+Sustained non-negative activity (+/+)	LRPPRC	Hypoxia	1d	0.00903866719930102	3
+Sustained non-negative activity (+/+)	LRPPRC	Hypoxia	4d	-1.6076626910684055	3
+Sustained non-negative activity (+/+)	LRPPRC	Inflammatory_signaling	1d	0.29276180844267174	4
+Sustained non-negative activity (+/+)	LRPPRC	Inflammatory_signaling	4d	-0.18258889976730042	4
+Sustained non-negative activity (+/+)	LRPPRC	MYC_E2F_proliferation	1d	-0.3146934124333367	6
+Sustained non-negative activity (+/+)	LRPPRC	MYC_E2F_proliferation	4d	-0.43560316225252455	6
+Sustained non-negative activity (+/+)	LRPPRC	WNT_stemness	1d	-0.6050589700455431	5
+Sustained non-negative activity (+/+)	LRPPRC	WNT_stemness	4d	0.556838500872314	5
+Sustained non-negative activity (+/+)	LRPPRC	YAP_regeneration	1d	-0.1327562093129132	4
+Sustained non-negative activity (+/+)	LRPPRC	YAP_regeneration	4d	-0.47578734557314895	4
+Sustained non-negative activity (+/+)	MAF1	EMT_TGFbeta	1d	-0.8037693055053466	5
+Sustained non-negative activity (+/+)	MAF1	EMT_TGFbeta	4d	-1.4198952912452547	5
+Sustained non-negative activity (+/+)	MAF1	Epithelial_identity	1d	-0.1963525752783825	4
+Sustained non-negative activity (+/+)	MAF1	Epithelial_identity	4d	1.5206604831619313	4
+Sustained non-negative activity (+/+)	MAF1	Hypoxia	1d	-0.12813246007078205	3
+Sustained non-negative activity (+/+)	MAF1	Hypoxia	4d	-0.642405970954902	3
+Sustained non-negative activity (+/+)	MAF1	Inflammatory_signaling	1d	-0.021936657274086627	4
+Sustained non-negative activity (+/+)	MAF1	Inflammatory_signaling	4d	-0.6624424097004675	4
+Sustained non-negative activity (+/+)	MAF1	MYC_E2F_proliferation	1d	0.06403384990537238	6
+Sustained non-negative activity (+/+)	MAF1	MYC_E2F_proliferation	4d	-0.4334318936768145	6
+Sustained non-negative activity (+/+)	MAF1	WNT_stemness	1d	0.47217549232734723	5
+Sustained non-negative activity (+/+)	MAF1	WNT_stemness	4d	-0.6015786552072686	5
+Sustained non-negative activity (+/+)	MAF1	YAP_regeneration	1d	0.13881360811593405	4
+Sustained non-negative activity (+/+)	MAF1	YAP_regeneration	4d	-0.38014577016778184	4
+Sustained non-negative activity (+/+)	MEF2A	EMT_TGFbeta	1d	0.07135370088753441	5
+Sustained non-negative activity (+/+)	MEF2A	EMT_TGFbeta	4d	-0.49822431335975226	5
+Sustained non-negative activity (+/+)	MEF2A	Epithelial_identity	1d	-1.7254155740895474	4
+Sustained non-negative activity (+/+)	MEF2A	Epithelial_identity	4d	-1.5607796621230408	4
+Sustained non-negative activity (+/+)	MEF2A	Hypoxia	1d	-0.1316513900799796	3
+Sustained non-negative activity (+/+)	MEF2A	Hypoxia	4d	-1.2197187526750541	3
+Sustained non-negative activity (+/+)	MEF2A	Inflammatory_signaling	1d	1.232157544518428	4
+Sustained non-negative activity (+/+)	MEF2A	Inflammatory_signaling	4d	0.12075266894440828	4
+Sustained non-negative activity (+/+)	MEF2A	MYC_E2F_proliferation	1d	-0.1443611080587364	6
+Sustained non-negative activity (+/+)	MEF2A	MYC_E2F_proliferation	4d	-0.027440847541736108	6
+Sustained non-negative activity (+/+)	MEF2A	WNT_stemness	1d	0.3791018390329487	5
+Sustained non-negative activity (+/+)	MEF2A	WNT_stemness	4d	-1.0273536569158639	5
+Sustained non-negative activity (+/+)	MEF2A	YAP_regeneration	1d	0.09902585693053234	4
+Sustained non-negative activity (+/+)	MEF2A	YAP_regeneration	4d	-0.23658921503240016	4
+Sustained non-negative activity (+/+)	MNAT1	EMT_TGFbeta	1d	0.4212380242539363	5
+Sustained non-negative activity (+/+)	MNAT1	EMT_TGFbeta	4d	0.09753739537322517	5
+Sustained non-negative activity (+/+)	MNAT1	Epithelial_identity	1d	1.621778499550095	4
+Sustained non-negative activity (+/+)	MNAT1	Epithelial_identity	4d	-1.0087113666154108	4
+Sustained non-negative activity (+/+)	MNAT1	Hypoxia	1d	-0.23102705323230519	3
+Sustained non-negative activity (+/+)	MNAT1	Hypoxia	4d	1.8350113163059643	3
+Sustained non-negative activity (+/+)	MNAT1	Inflammatory_signaling	1d	0.24390325499368293	4
+Sustained non-negative activity (+/+)	MNAT1	Inflammatory_signaling	4d	1.3972997821390085	4
+Sustained non-negative activity (+/+)	MNAT1	MYC_E2F_proliferation	1d	-0.9351768493964677	6
+Sustained non-negative activity (+/+)	MNAT1	MYC_E2F_proliferation	4d	-0.5773412283207189	6
+Sustained non-negative activity (+/+)	MNAT1	WNT_stemness	1d	1.6137551240904628	5
+Sustained non-negative activity (+/+)	MNAT1	WNT_stemness	4d	-1.3032117966796692	5
+Sustained non-negative activity (+/+)	MNAT1	YAP_regeneration	1d	0.20002057443081722	4
+Sustained non-negative activity (+/+)	MNAT1	YAP_regeneration	4d	0.3459526309560325	4
+Sustained non-negative activity (+/+)	MTDH	EMT_TGFbeta	1d	-1.06498006618691	5
+Sustained non-negative activity (+/+)	MTDH	EMT_TGFbeta	4d	-0.3959470139445532	5
+Sustained non-negative activity (+/+)	MTDH	Epithelial_identity	1d	-0.2703841209059411	4
+Sustained non-negative activity (+/+)	MTDH	Epithelial_identity	4d	-0.8221377211366552	4
+Sustained non-negative activity (+/+)	MTDH	Hypoxia	1d	-0.3081511216668275	3
+Sustained non-negative activity (+/+)	MTDH	Hypoxia	4d	-1.7644731369940665	3
+Sustained non-negative activity (+/+)	MTDH	Inflammatory_signaling	1d	0.31991210241748436	4
+Sustained non-negative activity (+/+)	MTDH	Inflammatory_signaling	4d	-0.6611813999216144	4
+Sustained non-negative activity (+/+)	MTDH	MYC_E2F_proliferation	1d	-0.9349166148262409	6
+Sustained non-negative activity (+/+)	MTDH	MYC_E2F_proliferation	4d	-0.047130413315121765	6
+Sustained non-negative activity (+/+)	MTDH	WNT_stemness	1d	-1.0092988134660423	5
+Sustained non-negative activity (+/+)	MTDH	WNT_stemness	4d	-0.29178374615418534	5
+Sustained non-negative activity (+/+)	MTDH	YAP_regeneration	1d	-0.6874233406868016	4
+Sustained non-negative activity (+/+)	MTDH	YAP_regeneration	4d	-1.3509897748629913	4
+Sustained non-negative activity (+/+)	NEDD8	EMT_TGFbeta	1d	-0.2753212328086771	5
+Sustained non-negative activity (+/+)	NEDD8	EMT_TGFbeta	4d	-0.6204185067393042	5
+Sustained non-negative activity (+/+)	NEDD8	Epithelial_identity	1d	-2.2017205934843616	4
+Sustained non-negative activity (+/+)	NEDD8	Epithelial_identity	4d	-1.484763139474375	4
+Sustained non-negative activity (+/+)	NEDD8	Hypoxia	1d	-1.0247834894799108	3
+Sustained non-negative activity (+/+)	NEDD8	Hypoxia	4d	-1.250227097765352	3
+Sustained non-negative activity (+/+)	NEDD8	Inflammatory_signaling	1d	0.6538816348997105	4
+Sustained non-negative activity (+/+)	NEDD8	Inflammatory_signaling	4d	-0.5927947086554295	4
+Sustained non-negative activity (+/+)	NEDD8	MYC_E2F_proliferation	1d	1.0824802380632101	6
+Sustained non-negative activity (+/+)	NEDD8	MYC_E2F_proliferation	4d	-0.43560411481803046	6
+Sustained non-negative activity (+/+)	NEDD8	WNT_stemness	1d	-0.03299915046569302	5
+Sustained non-negative activity (+/+)	NEDD8	WNT_stemness	4d	-0.3333609611400439	5
+Sustained non-negative activity (+/+)	NEDD8	YAP_regeneration	1d	1.2731771489105475	4
+Sustained non-negative activity (+/+)	NEDD8	YAP_regeneration	4d	-0.14420161123134706	4
+Sustained non-negative activity (+/+)	NFE2L3	EMT_TGFbeta	1d	0.1173868558805505	5
+Sustained non-negative activity (+/+)	NFE2L3	EMT_TGFbeta	4d	0.7014385371240047	5
+Sustained non-negative activity (+/+)	NFE2L3	Epithelial_identity	1d	-2.637929705880941	4
+Sustained non-negative activity (+/+)	NFE2L3	Epithelial_identity	4d	2.3283044893683535	4
+Sustained non-negative activity (+/+)	NFE2L3	Hypoxia	1d	-1.6050387441100824	3
+Sustained non-negative activity (+/+)	NFE2L3	Hypoxia	4d	1.9068161293709072	3
+Sustained non-negative activity (+/+)	NFE2L3	Inflammatory_signaling	1d	0.3697057425209711	4
+Sustained non-negative activity (+/+)	NFE2L3	Inflammatory_signaling	4d	0.01622437021816625	4
+Sustained non-negative activity (+/+)	NFE2L3	MYC_E2F_proliferation	1d	-1.1665201277016044	6
+Sustained non-negative activity (+/+)	NFE2L3	MYC_E2F_proliferation	4d	-1.173140550042563	6
+Sustained non-negative activity (+/+)	NFE2L3	WNT_stemness	1d	-0.5928543807399607	5
+Sustained non-negative activity (+/+)	NFE2L3	WNT_stemness	4d	0.277117663521589	5
+Sustained non-negative activity (+/+)	NFE2L3	YAP_regeneration	1d	-0.5563583916509933	4
+Sustained non-negative activity (+/+)	NFE2L3	YAP_regeneration	4d	0.8785961217914697	4
+Sustained non-negative activity (+/+)	NMRAL1	EMT_TGFbeta	1d	-0.9636074867325162	5
+Sustained non-negative activity (+/+)	NMRAL1	EMT_TGFbeta	4d	0.22222061992612446	5
+Sustained non-negative activity (+/+)	NMRAL1	Epithelial_identity	1d	2.678525118151226	4
+Sustained non-negative activity (+/+)	NMRAL1	Epithelial_identity	4d	-1.0868179972467698	4
+Sustained non-negative activity (+/+)	NMRAL1	Hypoxia	1d	1.309253364862877	3
+Sustained non-negative activity (+/+)	NMRAL1	Hypoxia	4d	-0.5697048751237018	3
+Sustained non-negative activity (+/+)	NMRAL1	Inflammatory_signaling	1d	-0.6844132519756196	4
+Sustained non-negative activity (+/+)	NMRAL1	Inflammatory_signaling	4d	0.19454392711881896	4
+Sustained non-negative activity (+/+)	NMRAL1	MYC_E2F_proliferation	1d	-0.7446152337600838	6
+Sustained non-negative activity (+/+)	NMRAL1	MYC_E2F_proliferation	4d	-0.08841834627547089	6
+Sustained non-negative activity (+/+)	NMRAL1	WNT_stemness	1d	-0.5218850796148331	5
+Sustained non-negative activity (+/+)	NMRAL1	WNT_stemness	4d	-0.6785473200744935	5
+Sustained non-negative activity (+/+)	NMRAL1	YAP_regeneration	1d	-0.6139055233477415	4
+Sustained non-negative activity (+/+)	NMRAL1	YAP_regeneration	4d	-0.43695409112380884	4
+Sustained non-negative activity (+/+)	PBX1	EMT_TGFbeta	1d	1.0214328381147186	5
+Sustained non-negative activity (+/+)	PBX1	EMT_TGFbeta	4d	-0.86441276711467	5
+Sustained non-negative activity (+/+)	PBX1	Epithelial_identity	1d	0.058721329387020904	4
+Sustained non-negative activity (+/+)	PBX1	Epithelial_identity	4d	0.9491211430178228	4
+Sustained non-negative activity (+/+)	PBX1	Hypoxia	1d	-0.39606121826818635	3
+Sustained non-negative activity (+/+)	PBX1	Hypoxia	4d	-1.332943925414918	3
+Sustained non-negative activity (+/+)	PBX1	Inflammatory_signaling	1d	0.31849358863962174	4
+Sustained non-negative activity (+/+)	PBX1	Inflammatory_signaling	4d	0.26695874322344304	4
+Sustained non-negative activity (+/+)	PBX1	MYC_E2F_proliferation	1d	-1.0987002804007675	6
+Sustained non-negative activity (+/+)	PBX1	MYC_E2F_proliferation	4d	-0.13682297408468752	6
+Sustained non-negative activity (+/+)	PBX1	WNT_stemness	1d	1.273130946896833	5
+Sustained non-negative activity (+/+)	PBX1	WNT_stemness	4d	0.2110626458111143	5
+Sustained non-negative activity (+/+)	PBX1	YAP_regeneration	1d	1.0062504988784837	4
+Sustained non-negative activity (+/+)	PBX1	YAP_regeneration	4d	-0.02111629525456804	4
+Sustained non-negative activity (+/+)	PCBD1	EMT_TGFbeta	1d	0.26467164591058	5
+Sustained non-negative activity (+/+)	PCBD1	EMT_TGFbeta	4d	0.2669064591008525	5
+Sustained non-negative activity (+/+)	PCBD1	Epithelial_identity	1d	-3.998178993738561	4
+Sustained non-negative activity (+/+)	PCBD1	Epithelial_identity	4d	-1.6352933143084538	4
+Sustained non-negative activity (+/+)	PCBD1	Hypoxia	1d	-0.3316733146242182	3
+Sustained non-negative activity (+/+)	PCBD1	Hypoxia	4d	-1.2997229893961582	3
+Sustained non-negative activity (+/+)	PCBD1	Inflammatory_signaling	1d	0.724811128268481	4
+Sustained non-negative activity (+/+)	PCBD1	Inflammatory_signaling	4d	1.652301172568185	4
+Sustained non-negative activity (+/+)	PCBD1	MYC_E2F_proliferation	1d	0.0498890305989006	6
+Sustained non-negative activity (+/+)	PCBD1	MYC_E2F_proliferation	4d	-0.9114535880137943	6
+Sustained non-negative activity (+/+)	PCBD1	WNT_stemness	1d	0.22310772222932265	5
+Sustained non-negative activity (+/+)	PCBD1	WNT_stemness	4d	-0.5883983057965042	5
+Sustained non-negative activity (+/+)	PCBD1	YAP_regeneration	1d	0.30753983863986434	4
+Sustained non-negative activity (+/+)	PCBD1	YAP_regeneration	4d	-0.7011954824371441	4
+Sustained non-negative activity (+/+)	RFC1	EMT_TGFbeta	1d	0.47151687336738357	5
+Sustained non-negative activity (+/+)	RFC1	EMT_TGFbeta	4d	1.284354986808696	5
+Sustained non-negative activity (+/+)	RFC1	Epithelial_identity	1d	2.2971072216220643	4
+Sustained non-negative activity (+/+)	RFC1	Epithelial_identity	4d	-1.2868628693375652	4
+Sustained non-negative activity (+/+)	RFC1	Hypoxia	1d	1.5012959241252695	3
+Sustained non-negative activity (+/+)	RFC1	Hypoxia	4d	1.8533676336534004	3
+Sustained non-negative activity (+/+)	RFC1	Inflammatory_signaling	1d	-0.5181604254904032	4
+Sustained non-negative activity (+/+)	RFC1	Inflammatory_signaling	4d	0.5899298611852127	4
+Sustained non-negative activity (+/+)	RFC1	MYC_E2F_proliferation	1d	0.1298579770127631	6
+Sustained non-negative activity (+/+)	RFC1	MYC_E2F_proliferation	4d	0.0992152555771193	6
+Sustained non-negative activity (+/+)	RFC1	WNT_stemness	1d	-0.5661729011773783	5
+Sustained non-negative activity (+/+)	RFC1	WNT_stemness	4d	-0.22315074882218672	5
+Sustained non-negative activity (+/+)	RFC1	YAP_regeneration	1d	0.17505518163360256	4
+Sustained non-negative activity (+/+)	RFC1	YAP_regeneration	4d	0.4549172946979951	4
+Sustained non-negative activity (+/+)	SUPT5H	EMT_TGFbeta	1d	0.5022048286024277	5
+Sustained non-negative activity (+/+)	SUPT5H	EMT_TGFbeta	4d	1.521615266027673	5
+Sustained non-negative activity (+/+)	SUPT5H	Epithelial_identity	1d	1.5460562895116303	4
+Sustained non-negative activity (+/+)	SUPT5H	Epithelial_identity	4d	-0.49734918591123034	4
+Sustained non-negative activity (+/+)	SUPT5H	Hypoxia	1d	0.8154558874247207	3
+Sustained non-negative activity (+/+)	SUPT5H	Hypoxia	4d	2.79570137990225	3
+Sustained non-negative activity (+/+)	SUPT5H	Inflammatory_signaling	1d	0.4169859063139629	4
+Sustained non-negative activity (+/+)	SUPT5H	Inflammatory_signaling	4d	2.394512379189309	4
+Sustained non-negative activity (+/+)	SUPT5H	MYC_E2F_proliferation	1d	0.788847898629204	6
+Sustained non-negative activity (+/+)	SUPT5H	MYC_E2F_proliferation	4d	-1.7910341782621926	6
+Sustained non-negative activity (+/+)	SUPT5H	WNT_stemness	1d	-1.205929610511411	5
+Sustained non-negative activity (+/+)	SUPT5H	WNT_stemness	4d	0.19712304598769972	5
+Sustained non-negative activity (+/+)	SUPT5H	YAP_regeneration	1d	1.0271367299094614	4
+Sustained non-negative activity (+/+)	SUPT5H	YAP_regeneration	4d	1.3496747635651754	4
+Sustained non-negative activity (+/+)	SUPT6H	EMT_TGFbeta	1d	0.9738534255919067	5
+Sustained non-negative activity (+/+)	SUPT6H	EMT_TGFbeta	4d	1.2610264875485817	5
+Sustained non-negative activity (+/+)	SUPT6H	Epithelial_identity	1d	-0.8126008694925436	4
+Sustained non-negative activity (+/+)	SUPT6H	Epithelial_identity	4d	2.2619755480480723	4
+Sustained non-negative activity (+/+)	SUPT6H	Hypoxia	1d	1.9743656824892506	3
+Sustained non-negative activity (+/+)	SUPT6H	Hypoxia	4d	2.3762046721484755	3
+Sustained non-negative activity (+/+)	SUPT6H	Inflammatory_signaling	1d	0.4032539267511311	4
+Sustained non-negative activity (+/+)	SUPT6H	Inflammatory_signaling	4d	2.098603530030115	4
+Sustained non-negative activity (+/+)	SUPT6H	MYC_E2F_proliferation	1d	-0.8502683070851904	6
+Sustained non-negative activity (+/+)	SUPT6H	MYC_E2F_proliferation	4d	-1.5764479163428324	6
+Sustained non-negative activity (+/+)	SUPT6H	WNT_stemness	1d	0.2869996021851369	5
+Sustained non-negative activity (+/+)	SUPT6H	WNT_stemness	4d	1.0646589438180192	5
+Sustained non-negative activity (+/+)	SUPT6H	YAP_regeneration	1d	0.5187066895843759	4
+Sustained non-negative activity (+/+)	SUPT6H	YAP_regeneration	4d	1.1317189771455305	4
+Sustained non-negative activity (+/+)	TDG	EMT_TGFbeta	1d	-1.4531563530865328	5
+Sustained non-negative activity (+/+)	TDG	EMT_TGFbeta	4d	-0.6529170005624436	5
+Sustained non-negative activity (+/+)	TDG	Epithelial_identity	1d	1.5048239895696132	4
+Sustained non-negative activity (+/+)	TDG	Epithelial_identity	4d	3.7676286159093877	4
+Sustained non-negative activity (+/+)	TDG	Hypoxia	1d	1.770423904057478	3
+Sustained non-negative activity (+/+)	TDG	Hypoxia	4d	1.2677369788391	3
+Sustained non-negative activity (+/+)	TDG	Inflammatory_signaling	1d	-0.255866301161034	4
+Sustained non-negative activity (+/+)	TDG	Inflammatory_signaling	4d	-0.7061113877182965	4
+Sustained non-negative activity (+/+)	TDG	MYC_E2F_proliferation	1d	-1.4348250863553487	6
+Sustained non-negative activity (+/+)	TDG	MYC_E2F_proliferation	4d	-0.3710812756642352	6
+Sustained non-negative activity (+/+)	TDG	WNT_stemness	1d	0.6923709243501776	5
+Sustained non-negative activity (+/+)	TDG	WNT_stemness	4d	-0.22078979821868608	5
+Sustained non-negative activity (+/+)	TDG	YAP_regeneration	1d	-0.8454273147935025	4
+Sustained non-negative activity (+/+)	TDG	YAP_regeneration	4d	-0.6839465043256744	4
+Sustained non-negative activity (+/+)	TESC	EMT_TGFbeta	1d	0.634031199278253	5
+Sustained non-negative activity (+/+)	TESC	EMT_TGFbeta	4d	0.04979162468611413	5
+Sustained non-negative activity (+/+)	TESC	Epithelial_identity	1d	-1.9090590535293388	4
+Sustained non-negative activity (+/+)	TESC	Epithelial_identity	4d	1.899343184112337	4
+Sustained non-negative activity (+/+)	TESC	Hypoxia	1d	0.30171126478171123	3
+Sustained non-negative activity (+/+)	TESC	Hypoxia	4d	-1.638489302494073	3
+Sustained non-negative activity (+/+)	TESC	Inflammatory_signaling	1d	-0.22719936207086283	4
+Sustained non-negative activity (+/+)	TESC	Inflammatory_signaling	4d	0.26425911388279116	4
+Sustained non-negative activity (+/+)	TESC	MYC_E2F_proliferation	1d	-0.7917089212962726	6
+Sustained non-negative activity (+/+)	TESC	MYC_E2F_proliferation	4d	-0.5550371476023966	6
+Sustained non-negative activity (+/+)	TESC	WNT_stemness	1d	0.5357276737311143	5
+Sustained non-negative activity (+/+)	TESC	WNT_stemness	4d	0.06129446694807683	5
+Sustained non-negative activity (+/+)	TESC	YAP_regeneration	1d	-0.22164742375269325	4
+Sustained non-negative activity (+/+)	TESC	YAP_regeneration	4d	-0.46300902348191175	4
+Sustained non-negative activity (+/+)	TSG101	EMT_TGFbeta	1d	-0.5519836710123158	5
+Sustained non-negative activity (+/+)	TSG101	EMT_TGFbeta	4d	1.2559625728412664	5
+Sustained non-negative activity (+/+)	TSG101	Epithelial_identity	1d	-1.5485488805766516	4
+Sustained non-negative activity (+/+)	TSG101	Epithelial_identity	4d	1.8039446357022066	4
+Sustained non-negative activity (+/+)	TSG101	Hypoxia	1d	-0.011322229041320186	3
+Sustained non-negative activity (+/+)	TSG101	Hypoxia	4d	0.2563394569205746	3
+Sustained non-negative activity (+/+)	TSG101	Inflammatory_signaling	1d	0.3050363417014241	4
+Sustained non-negative activity (+/+)	TSG101	Inflammatory_signaling	4d	-0.1362033401733851	4
+Sustained non-negative activity (+/+)	TSG101	MYC_E2F_proliferation	1d	-0.4519329445795855	6
+Sustained non-negative activity (+/+)	TSG101	MYC_E2F_proliferation	4d	0.31496937984616546	6
+Sustained non-negative activity (+/+)	TSG101	WNT_stemness	1d	-1.92189274978547	5
+Sustained non-negative activity (+/+)	TSG101	WNT_stemness	4d	-0.22644687258620738	5
+Sustained non-negative activity (+/+)	TSG101	YAP_regeneration	1d	-0.32555289926011804	4
+Sustained non-negative activity (+/+)	TSG101	YAP_regeneration	4d	0.29131772208855367	4
+Sustained non-negative activity (+/+)	VPS72	EMT_TGFbeta	1d	0.634868583927052	5
+Sustained non-negative activity (+/+)	VPS72	EMT_TGFbeta	4d	0.1149376882879817	5
+Sustained non-negative activity (+/+)	VPS72	Epithelial_identity	1d	-1.2635431030288709	4
+Sustained non-negative activity (+/+)	VPS72	Epithelial_identity	4d	3.622385514258535	4
+Sustained non-negative activity (+/+)	VPS72	Hypoxia	1d	0.295069581052081	3
+Sustained non-negative activity (+/+)	VPS72	Hypoxia	4d	0.9405667443562385	3
+Sustained non-negative activity (+/+)	VPS72	Inflammatory_signaling	1d	0.5277086000791218	4
+Sustained non-negative activity (+/+)	VPS72	Inflammatory_signaling	4d	0.3663503652480249	4
+Sustained non-negative activity (+/+)	VPS72	MYC_E2F_proliferation	1d	-1.2720760291698077	6
+Sustained non-negative activity (+/+)	VPS72	MYC_E2F_proliferation	4d	0.0763571007727926	6
+Sustained non-negative activity (+/+)	VPS72	WNT_stemness	1d	-1.0570321243508811	5
+Sustained non-negative activity (+/+)	VPS72	WNT_stemness	4d	0.4293655329683794	5
+Sustained non-negative activity (+/+)	VPS72	YAP_regeneration	1d	-0.7152079874952806	4
+Sustained non-negative activity (+/+)	VPS72	YAP_regeneration	4d	-0.3803947786424821	4
+Sustained non-negative activity (+/+)	XRN2	EMT_TGFbeta	1d	0.160573048406774	5
+Sustained non-negative activity (+/+)	XRN2	EMT_TGFbeta	4d	1.4604789517262804	5
+Sustained non-negative activity (+/+)	XRN2	Epithelial_identity	1d	-0.14687824714343126	4
+Sustained non-negative activity (+/+)	XRN2	Epithelial_identity	4d	0.2376552890875025	4
+Sustained non-negative activity (+/+)	XRN2	Hypoxia	1d	0.7663807694681509	3
+Sustained non-negative activity (+/+)	XRN2	Hypoxia	4d	0.42818953132308096	3
+Sustained non-negative activity (+/+)	XRN2	Inflammatory_signaling	1d	-0.23792606349213616	4
+Sustained non-negative activity (+/+)	XRN2	Inflammatory_signaling	4d	1.4127523953146852	4
+Sustained non-negative activity (+/+)	XRN2	MYC_E2F_proliferation	1d	-0.17183920711795828	6
+Sustained non-negative activity (+/+)	XRN2	MYC_E2F_proliferation	4d	-0.039801691423767105	6
+Sustained non-negative activity (+/+)	XRN2	WNT_stemness	1d	-0.12027154210490365	5
+Sustained non-negative activity (+/+)	XRN2	WNT_stemness	4d	0.06014660487435512	5
+Sustained non-negative activity (+/+)	XRN2	YAP_regeneration	1d	-0.07089504371436696	4
+Sustained non-negative activity (+/+)	XRN2	YAP_regeneration	4d	0.280417777243787	4
+Sustained non-negative activity (+/+)	ZNF787	EMT_TGFbeta	1d	0.23943819701502206	5
+Sustained non-negative activity (+/+)	ZNF787	EMT_TGFbeta	4d	1.0991880122148951	5
+Sustained non-negative activity (+/+)	ZNF787	Epithelial_identity	1d	2.5061641064815317	4
+Sustained non-negative activity (+/+)	ZNF787	Epithelial_identity	4d	-1.3851771500462788	4
+Sustained non-negative activity (+/+)	ZNF787	Hypoxia	1d	0.24756050740945024	3
+Sustained non-negative activity (+/+)	ZNF787	Hypoxia	4d	0.33757258180617766	3
+Sustained non-negative activity (+/+)	ZNF787	Inflammatory_signaling	1d	0.5147972944237363	4
+Sustained non-negative activity (+/+)	ZNF787	Inflammatory_signaling	4d	0.0393366754025648	4
+Sustained non-negative activity (+/+)	ZNF787	MYC_E2F_proliferation	1d	-0.9711724877366521	6
+Sustained non-negative activity (+/+)	ZNF787	MYC_E2F_proliferation	4d	1.0263055368993714	6
+Sustained non-negative activity (+/+)	ZNF787	WNT_stemness	1d	-0.2815495651485607	5
+Sustained non-negative activity (+/+)	ZNF787	WNT_stemness	4d	-1.7118511209569405	5
+Sustained non-negative activity (+/+)	ZNF787	YAP_regeneration	1d	-0.8307589542060377	4
+Sustained non-negative activity (+/+)	ZNF787	YAP_regeneration	4d	-0.8724387692764779	4

@@ -1,0 +1,9 @@
+Job 741140 task 1: 4d activity
+Input: /groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/bonsai/guide_responses_exploratory_v1
+Preparing Bonsai inputs from selected dataset: HT29_TReK_AJ065G_salvaged /groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged
+expression: signatures retained=5340, dropped=0; features retained=5590, dropped=25760
+activity: signatures retained=5340, dropped=0; features retained=5590, dropped=0
+Target-label exclusions: 0
+Prepared activity inputs: /groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/bonsai/guide_responses_exploratory_v1/4d_activity
+Storing new config-file at /groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/bonsai/guide_responses_exploratory_v1/4d_activity/bonsai_config.yaml
+Since the mpi4py-package is not installed, parallel computation is not possible. This package does not work properly on Windows, but can be installed on other operating systems.
