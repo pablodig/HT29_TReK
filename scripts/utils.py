@@ -271,6 +271,36 @@ def _evenly_spaced_positions(labels):
     return dict(zip(labels, values, strict=False))
 
 
+def cancer_panel_coverage(panels, expression_genes, activity_genes,
+                          min_members=3, min_fraction=0.5):
+    """Audit common expression/activity coverage before retaining cancer panels."""
+    expression_genes, activity_genes = set(expression_genes), set(activity_genes)
+    records, summaries, retained = [], [], {}
+    for panel, genes in panels.items():
+        present = [gene for gene in genes
+                   if gene in expression_genes and gene in activity_genes]
+        eligible = (len(present) >= min_members
+                    and len(present) / len(genes) >= min_fraction)
+        summaries.append({
+            "panel": panel, "n_requested": len(genes), "n_present": len(present),
+            "n_dropped": len(genes) - len(present), "eligible": eligible,
+            "present": ",".join(present),
+            "missing": ",".join(gene for gene in genes if gene not in present),
+        })
+        for gene in genes:
+            records.append({
+                "panel": panel, "gene": gene,
+                "in_expression_signature": gene in expression_genes,
+                "in_viper_activity": gene in activity_genes,
+                "represented_in_both": gene in present,
+                "panel_eligible": eligible,
+                "used_in_network": eligible and gene in present,
+            })
+        if eligible:
+            retained[panel] = present
+    return pd.DataFrame(records), pd.DataFrame(summaries), retained
+
+
 def build_grouped_pathway_effects(
     pathway_effects,
     cohort_membership,
@@ -390,6 +420,7 @@ def plot_turnover_effect_heatmap(
     group_col,
     target_col,
     timepoint_col,
+    collection_label="pathway",
 ):
     """Plot all perturbation-by-protein VIPER responses at both timepoints."""
     gene_order = [gene for genes in pathway_genes.values() for gene in genes]
@@ -463,7 +494,7 @@ def plot_turnover_effect_heatmap(
     )
     ax.set_yticks(np.arange(matrix.shape[0]))
     ax.set_yticklabels(matrix.index, fontsize=6.5)
-    ax.set_xlabel("Pathway protein, repeated within each timepoint")
+    ax.set_xlabel(f"{collection_label.capitalize()} protein, repeated within each timepoint")
     ax.set_ylabel("Perturbed target")
 
     # Mark pathway and timepoint blocks above the matrix.
@@ -485,7 +516,7 @@ def plot_turnover_effect_heatmap(
             ax.text(
                 (block_start + block_end - 1) / 2,
                 1.022,
-                pathway,
+                pathway.replace("_", "\n") if collection_label == "panel" else pathway,
                 transform=ax.get_xaxis_transform(),
                 ha="center",
                 va="bottom",
@@ -540,7 +571,7 @@ def plot_turnover_effect_heatmap(
     colorbar = fig.colorbar(image, ax=ax, orientation="horizontal", pad=0.08)
     colorbar.set_label("Signed pyVIPER activity after perturbation")
     fig.suptitle(
-        "All turnover-group perturbations across CRC pathway proteins",
+        f"All turnover-group perturbations across CRC {collection_label} proteins",
         fontsize=15,
         y=0.995,
     )
@@ -605,6 +636,7 @@ def plot_group_protein_dotplot(
     contrast_order,
     group_col,
     effect_threshold,
+    collection_label="pathway",
 ):
     """Plot group-median protein responses and the fraction with visible effects."""
     gene_order = [gene for genes in pathway_genes.values() for gene in genes]
@@ -673,7 +705,7 @@ def plot_group_protein_dotplot(
             ax.text(
                 (start + end - 1) / 2,
                 1.04,
-                pathway,
+                pathway.replace("_", "\n") if collection_label == "panel" else pathway,
                 transform=ax.get_xaxis_transform(),
                 ha="center",
                 va="bottom",
@@ -713,7 +745,7 @@ def plot_group_protein_dotplot(
     )
     colorbar.set_label("Median signed pyVIPER activity")
     fig.suptitle(
-        "Turnover-group effects across individual CRC pathway proteins",
+        f"Turnover-group effects across individual CRC {collection_label} proteins",
         fontsize=16,
         y=0.98,
     )
@@ -779,6 +811,7 @@ def plot_paired_regulator_activity_changes(
         figsize=(17, max(10, 0.34 * n_targets)),
         sharex=True,
     )
+    axes = np.atleast_1d(axes)
     for ax, regulator in zip(axes, regulators, strict=False):
         panel = (
             activity_changes.loc[
@@ -946,6 +979,8 @@ def plot_regulon_support_changes(
     regulators,
     top_targets,
     target_col,
+    heat_limit=None,
+    bar_limit=None,
 ):
     """Plot top regulon support changes across late-switch perturbations."""
     selected_targets = {}
@@ -970,12 +1005,14 @@ def plot_regulon_support_changes(
         ],
         ignore_index=True,
     )
-    heat_limit = float(
-        selected_rows["weighted_support_change_4d_minus_1d"].abs().max()
-    )
-    bar_limit = float(
-        selected_rows["group_median_support_change"].abs().max()
-    )
+    if heat_limit is None:
+        heat_limit = float(
+            selected_rows["weighted_support_change_4d_minus_1d"].abs().max()
+        )
+    if bar_limit is None:
+        bar_limit = float(
+            selected_rows["group_median_support_change"].abs().max()
+        )
     if not np.isfinite(heat_limit) or heat_limit == 0:
         heat_limit = 1.0
     if not np.isfinite(bar_limit) or bar_limit == 0:
@@ -1088,8 +1125,9 @@ def summarize_downstream_responses(
     group_col,
     target_col,
     timepoint_col,
+    member_aggregation="median",
 ):
-    """Return per-target and group summaries over named downstream readouts."""
+    """Summarize readouts; use mean for equal-weight cancer-panel scores."""
     output_pairs = pd.DataFrame(
         [
             {"pathway": pathway, "pathway_gene": gene}
@@ -1111,7 +1149,7 @@ def summarize_downstream_responses(
             observed=True,
         )
         .agg(
-            downstream_response=("viper_activity", "median"),
+            downstream_response=("viper_activity", member_aggregation),
             n_output_proteins=("pathway_gene", "nunique"),
         )
         .reset_index()
@@ -1139,6 +1177,7 @@ def plot_downstream_response_timecourse(
     timepoint_order,
     group_col,
     timepoint_col,
+    collection_label="pathway",
 ):
     """Plot paired group-median downstream responses with interquartile ranges."""
     y_limit = float(summary[["q25", "q75"]].abs().to_numpy().max())
@@ -1169,7 +1208,7 @@ def plot_downstream_response_timecourse(
                 markersize=7,
                 linewidth=2.2,
                 capsize=4,
-                label=pathway,
+                label=pathway.replace("_", " "),
             )
         ax.axhline(0, color="#555555", linewidth=1, linestyle="--")
         ax.set_xlim(-0.15, len(timepoint_order) - 0.85)
@@ -1180,7 +1219,10 @@ def plot_downstream_response_timecourse(
         ax.grid(axis="y", color="#E1E1E1", linewidth=0.7)
 
     for ax in axes[:, 0]:
-        ax.set_ylabel("Median downstream-response pyVIPER activity")
+        ax.set_ylabel(
+            "Median panel-mean pyVIPER activity" if collection_label == "panel"
+            else "Median downstream-response pyVIPER activity"
+        )
     for ax in axes[-1, :]:
         ax.set_xlabel("Time after perturbation")
     handles, labels = axes.flat[0].get_legend_handles_labels()
@@ -1188,15 +1230,16 @@ def plot_downstream_response_timecourse(
         handles,
         labels,
         loc="lower center",
-        ncol=len(pathway_colors),
+        ncol=min(3, len(pathway_colors)),
         frameon=False,
     )
     fig.suptitle(
-        "Descriptive downstream protein-activity response across time",
+        "Descriptive panel activity across time" if collection_label == "panel"
+        else "Descriptive downstream protein-activity response across time",
         fontsize=16,
         y=0.98,
     )
-    fig.subplots_adjust(left=0.10, right=0.98, top=0.90, bottom=0.10, hspace=0.28)
+    fig.subplots_adjust(left=0.10, right=0.98, top=0.90, bottom=0.17, hspace=0.28)
     return fig
 
 
@@ -1236,6 +1279,7 @@ def _plot_pathway_overview_panel(
     timepoint_col,
     expression_norm,
     edge_scale,
+    collection_label="pathway",
 ):
     """Draw one timepoint of the perturbation-to-pathway overview."""
     panel_edges = edges.loc[edges[timepoint_col] == timepoint].copy()
@@ -1329,7 +1373,7 @@ def _plot_pathway_overview_panel(
         ax.text(
             -0.32,
             float(np.mean(values)),
-            pathway,
+            pathway.replace("_", "\n") if collection_label == "panel" else pathway,
             ha="right",
             va="center",
             fontsize=8,
@@ -1377,7 +1421,7 @@ def _plot_pathway_overview_panel(
         ax.text(
             1.21,
             float(np.mean(values)),
-            pathway,
+            pathway.replace("_", "\n") if collection_label == "panel" else pathway,
             ha="left",
             va="center",
             fontsize=8,
@@ -1387,7 +1431,7 @@ def _plot_pathway_overview_panel(
 
     ax.set_title(f"{timepoint} response", pad=30, fontsize=13)
     ax.text(0.04, 1.005, "Perturbed target", ha="center", weight="bold")
-    ax.text(0.96, 1.005, "Pathway proteins", ha="center", weight="bold")
+    ax.text(0.96, 1.005, f"{collection_label.capitalize()} proteins", ha="center", weight="bold")
     ax.set_xlim(-0.58, 1.56)
     ax.set_ylim(0, 1)
     ax.axis("off")
@@ -1402,6 +1446,7 @@ def plot_pathway_activity_overview(
     target_col,
     timepoint_col,
     figure_title=None,
+    collection_label="pathway",
 ):
     """Return the complete perturbation-to-pathway activity overview figure."""
     expression_limit = float(
@@ -1436,6 +1481,7 @@ def plot_pathway_activity_overview(
             timepoint_col=timepoint_col,
             expression_norm=expression_norm,
             edge_scale=edge_scale,
+            collection_label=collection_label,
         )
 
     legend_handles = [
@@ -1453,7 +1499,7 @@ def plot_pathway_activity_overview(
         Line2D(
             [0], [0], marker="o", color="none", markerfacecolor="#999999",
             markeredgecolor="black", markeredgewidth=1.5, markersize=9,
-            label="Affected pathway protein",
+            label=f"Affected {collection_label} protein",
         ),
     ]
     fig.legend(
@@ -1484,6 +1530,117 @@ def plot_pathway_activity_overview(
         wspace=0.15,
     )
     return fig
+
+
+def trace_panel_effects(
+    network_edges, trace_graphs, panel_order, timepoint_order, target_col,
+    timepoint_col, selection_timepoint, max_path_edges, max_paths,
+    max_candidates, max_effects,
+):
+    """Trace fixed panel endpoints, retaining effects without an ARACNe path."""
+    # Keep selected perturbation-to-member pairs fixed across time.
+    trace_network_edges = network_edges.loc[
+        network_edges["selection_timepoint"] == selection_timepoint
+    ].copy()
+    trace_records = []
+    traced_effect_records = []
+
+    for timepoint in timepoint_order:
+        graph = trace_graphs[timepoint]
+
+        for pathway in panel_order:
+            pathway_effects_to_trace = (
+                trace_network_edges.loc[
+                    (trace_network_edges[timepoint_col] == timepoint)
+                    & (trace_network_edges["pathway"] == pathway)
+                ]
+                .sort_values("abs_viper_activity", ascending=False)
+            )
+            n_traced_for_pathway = 0
+
+            for effect in pathway_effects_to_trace.itertuples(index=False):
+                source_gene = str(getattr(effect, target_col))
+                endpoint_gene = str(effect.pathway_gene)
+                paths = highest_likelihood_shortest_paths(
+                    graph=graph,
+                    source=source_gene,
+                    target=endpoint_gene,
+                    max_path_edges=max_path_edges,
+                    max_paths=max_paths,
+                    max_candidates=max_candidates,
+                )
+                paths = [result for result in paths if len(result[0]) > 1]
+                path_found = bool(paths)
+                if not path_found:
+                    # Keep the paired regulator visible without inventing ARACNe support.
+                    paths = [([source_gene, endpoint_gene], np.nan)]
+
+                effect_id = f"{timepoint}|{pathway}|{source_gene}|{endpoint_gene}"
+                traced_effect_records.append(
+                    {
+                        "effect_id": effect_id,
+                        "selection_timepoint": selection_timepoint,
+                        timepoint_col: timepoint,
+                        target_col: source_gene,
+                        "pathway_gene": endpoint_gene,
+                        "pathway": pathway,
+                        "endpoint_viper_activity": float(effect.viper_activity),
+                        "abs_endpoint_viper_activity": float(
+                            effect.abs_viper_activity
+                        ),
+                        "aracne_path_found": path_found,
+                    }
+                )
+
+                for path_rank, (path, path_score) in enumerate(paths, start=1):
+                    for edge_order, (left, right) in enumerate(
+                        zip(path[:-1], path[1:], strict=False), start=1
+                    ):
+                        if path_found:
+                            edge_data = graph.edges[left, right]
+                            aracne_mor = float(edge_data["mor"])
+                            aracne_likelihood = float(edge_data["likelihood"])
+                        else:
+                            aracne_mor = np.nan
+                            aracne_likelihood = np.nan
+                        trace_records.append(
+                            {
+                                "effect_id": effect_id,
+                                "selection_timepoint": selection_timepoint,
+                                timepoint_col: timepoint,
+                                target_col: source_gene,
+                                "pathway_gene": endpoint_gene,
+                                "pathway": pathway,
+                                "endpoint_viper_activity": float(
+                                    effect.viper_activity
+                                ),
+                                "path_rank": path_rank,
+                                "path_nodes": "|".join(path),
+                                "path_length": len(path) - 1,
+                                "path_likelihood_product": path_score,
+                                "edge_order": edge_order,
+                                "source_regulator": left,
+                                "target_regulator": right,
+                                "aracne_path_found": path_found,
+                                "aracne_mor": aracne_mor,
+                                "aracne_likelihood": aracne_likelihood,
+                            }
+                        )
+
+                n_traced_for_pathway += 1
+                if (
+                    n_traced_for_pathway
+                    >= max_effects
+                ):
+                    break
+
+    trace_edge_table = pd.DataFrame(trace_records)
+    if trace_edge_table.empty:
+        raise ValueError(
+            "No selected perturbation effects were available for panel plots."
+        )
+    traced_effects = pd.DataFrame(traced_effect_records).drop_duplicates("effect_id")
+    return trace_edge_table, traced_effects
 
 
 def highest_likelihood_shortest_paths(
@@ -1829,6 +1986,7 @@ def plot_pathway_perturbation_network(
     activity_norm,
     target_col,
     timepoint_col,
+    collection_label="pathway",
 ):
     """Return one canonical pathway with attached ARACNe perturbation traces."""
     fig, ax = plt.subplots(figsize=(18, 10.5))
@@ -1883,7 +2041,7 @@ def plot_pathway_perturbation_network(
     ax.text(
         (min(x_values) + max(x_values)) / 2,
         max(y_values) + 0.55,
-        "Pathway",
+        collection_label.capitalize(),
         ha="center",
         va="bottom",
         fontsize=10,
@@ -1893,7 +2051,7 @@ def plot_pathway_perturbation_network(
     ax.set_xlim(min(x_values) - 1.1, max(x_values) + 8.1)
     ax.set_ylim(min(y_values) - 1.1, max(y_values) + 1.25)
     ax.set_title(
-        f"{pathway} at {timepoint}: gene-silencing effects on pathway activity",
+        f"{pathway.replace('_', ' ')} at {timepoint}: gene-silencing effects on {collection_label} activity",
         fontsize=15,
         pad=18,
     )
@@ -1902,7 +2060,7 @@ def plot_pathway_perturbation_network(
     legend_handles = [
         Line2D(
             [0], [0], marker="D", color="none", markeredgecolor="black",
-            markerfacecolor="white", markersize=9, label="Pathway protein",
+            markerfacecolor="white", markersize=9, label=f"{collection_label.capitalize()} protein",
         ),
         Line2D(
             [0], [0], marker="s", color="none", markeredgecolor="black",
@@ -1924,21 +2082,26 @@ def plot_pathway_perturbation_network(
             label="No retained ARACNe path",
         ),
     ]
+    if collection_label == "panel":
+        legend_handles = [handle for handle in legend_handles
+                          if not handle.get_label().startswith("Canonical")]
     fig.legend(
         handles=legend_handles,
         loc="lower center",
-        ncol=4,
+        ncol=3 if collection_label == "panel" else 4,
         frameon=False,
         bbox_to_anchor=(0.5, 0.015),
     )
-    colorbar_ax = fig.add_axes([0.41, 0.095, 0.18, 0.018])
+    colorbar_y = 0.14 if collection_label == "panel" else 0.095
+    colorbar_ax = fig.add_axes([0.41, colorbar_y, 0.18, 0.018])
     colorbar = fig.colorbar(
         mpl.cm.ScalarMappable(norm=activity_norm, cmap="coolwarm"),
         cax=colorbar_ax,
         orientation="horizontal",
     )
     colorbar.set_label("Perturbation-specific VIPER protein activity")
-    fig.subplots_adjust(left=0.03, right=0.98, top=0.90, bottom=0.17)
+    fig.subplots_adjust(left=0.03, right=0.98, top=0.90,
+                        bottom=0.23 if collection_label == "panel" else 0.17)
     return fig
 
 
