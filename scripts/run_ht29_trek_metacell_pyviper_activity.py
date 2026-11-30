@@ -86,6 +86,11 @@ def parse_args() -> argparse.Namespace:
         help="Optional explicit integrated pyVIPER interactome TSV.",
     )
     parser.add_argument(
+        "--allow-external-interactome",
+        action="store_true",
+        help="Allow an interactome outside the HT29 dataset for a separately named run.",
+    )
+    parser.add_argument(
         "--output-filename",
         default=None,
         help="H5AD basename written under DATA_ROOT/VIPER_activity.",
@@ -178,15 +183,22 @@ def parse_args() -> argparse.Namespace:
         )
     args.interactome_path = args.interactome_path.expanduser().resolve()
 
-    # One selected dataset must provide both upstream artifacts.
-    for label, path in {
-        "signature path": args.signature_path,
-        "interactome path": args.interactome_path,
-    }.items():
-        try:
-            path.relative_to(args.data_root)
-        except ValueError:
-            parser.error(f"{label} must be under --data-root: {path}")
+    # HT29 supplies the perturbation signatures even when the network is external.
+    if not args.signature_path.is_relative_to(args.data_root):
+        parser.error(f"signature path must be under --data-root: {args.signature_path}")
+    args.external_interactome = not args.interactome_path.is_relative_to(args.data_root)
+    if args.external_interactome:
+        if not args.allow_external_interactome:
+            parser.error("Use --allow-external-interactome for a network outside --data-root.")
+        if args.output_filename in {
+            DEFAULT_OUTPUT_FILENAME, DEFAULT_CENTERED_OUTPUT_FILENAME
+        }:
+            parser.error("Choose a distinct --output-filename for the external network.")
+        if args.run_name in {
+            f"{args.source_dataset}_1d_4d_integrated_top100",
+            f"{args.source_dataset}_timepoint_centered_1d_4d_integrated_top100",
+        }:
+            parser.error("Choose a distinct --run-name for external-network summaries.")
     return args
 
 
@@ -494,7 +506,12 @@ def main() -> None:
     print(f"Data root: {args.data_root}")
     print(f"Metacell signature: {args.signature_path}")
     print(f"Integrated interactome: {args.interactome_path}")
-    print("Interactome mode: one shared 1d/4d integrated top-100 network")
+    interactome_mode = (
+        f"external {interactome.name} shared across 1d and 4d"
+        if args.external_interactome
+        else "one shared 1d/4d integrated top-100 interactome"
+    )
+    print(f"Interactome mode: {interactome_mode}")
     print(
         "Signature centering: "
         + (
@@ -554,7 +571,7 @@ def main() -> None:
         "source_dataset": args.source_dataset,
         "data_root": str(args.data_root),
         "interactome_path": str(args.interactome_path),
-        "interactome_mode": "one shared 1d/4d integrated top-100 interactome",
+        "interactome_mode": interactome_mode,
         "interactome_run_label": interactome_name,
         "timepoints": sorted(pd.unique(adata_signature.obs[GROUPING_COL])),
         "signature_centering": (
@@ -597,7 +614,11 @@ def main() -> None:
                 "source_dataset": args.source_dataset,
                 "data_root": str(args.data_root),
                 "interactome_path": str(args.interactome_path),
-                "interactome_mode": "shared_1d_4d_integrated_top100",
+                "interactome_mode": (
+                    interactome_mode
+                    if args.external_interactome
+                    else "shared_1d_4d_integrated_top100"
+                ),
                 "signature_centering": (
                     "gene_mean_log2fc_within_timepoint"
                     if args.timepoint_center

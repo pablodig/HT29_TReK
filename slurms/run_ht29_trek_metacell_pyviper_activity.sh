@@ -28,9 +28,8 @@ export MKL_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 
-force_arguments=()
 if [[ "${FORCE:-false}" == "true" ]]; then
-    force_arguments+=(--force)
+    set -- --force "$@"
 fi
 
 python scripts/run_ht29_trek_metacell_pyviper_activity.py \
@@ -41,5 +40,4 @@ python scripts/run_ht29_trek_metacell_pyviper_activity.py \
     --output-filename "${OUTPUT_FILENAME}" \
     --njobs "${SLURM_CPUS_PER_TASK}" \
     --batch-size 2000 \
-    "${force_arguments[@]}" \
     "$@"
