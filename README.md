@@ -252,3 +252,40 @@ the default path changed. They can be visualized in place by setting
 `BONSAI_INPUT_ROOT` explicitly, or relocated on the server after completion.
 The runner skips completed results and refuses to overwrite unfinished fits.
 Use notebook sections 1–4 and 9 for visualization when the results are ready.
+
+## CREB3 subfamily RNA perturbation analysis
+
+From the repository root in the `ht29_trek` environment, run the standalone module
+on the server. Its default is `HT29_TReK_AJ065G_salvaged`, the dataset used by the
+downstream perturbation-network analysis.
+
+```bash
+python scripts/creb3_perturbation.py
+```
+
+The module reads the existing notebook 02b primary single-guide pseudobulk
+signatures. Each value is the median guide log2 fold change relative to
+same-timepoint controls. A negative value means the responding transcript
+decreased after knockdown. The 24 h and 96 h estimates are calculated separately.
+
+Five heatmaps under `results/creb3_perturbation/<dataset>/` show incoming effects
+on the four family transcripts, outgoing effects on other transcripts, TF-only
+views of each direction (human pyVIPER TF annotations), and the complete
+within-family comparison. By default the ranked plots show up to three decreases
+and three increases per focal gene across either timepoint. The full
+`creb3_rna_effects.tsv.gz` retains every measured pair and counts of guides with
+each sign. These rankings are descriptive. Sparse transcripts and opposing guide
+effects can produce unstable rankings. The guide design has no CREB3L3 knockdown,
+so its RNA can contribute only as a readout where measured.
+
+The tracked [guide efficacy plot](results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_on_target_guide_rna_1d_4d.png)
+uses the 06b on-target RNA export. To reproduce it locally, run
+`python scripts/creb3_perturbation.py --guide-qc-only --output-dir /tmp/creb3-guide-qc`
+with a fresh output directory.
+
+One prior result to check in the within-family heatmap is whether CREB3L4 RNA
+falls after CREB3L1 knockdown. Asada et al. observed reduced CREB3L4 induction
+in butyrate-treated LS174T colon cancer cells. Agreement in HT29 would extend
+that observation to another cell line and perturbation context. Direct binding
+and proteolytic activation of the TF require independent measurements.
+[Asada et al., Figure 6](https://pmc.ncbi.nlm.nih.gov/articles/PMC3318704/#F6)
