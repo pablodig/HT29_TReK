@@ -255,13 +255,21 @@ Use notebook sections 1–4 and 9 for visualization when the results are ready.
 
 ## CREB3 subfamily RNA perturbation analysis
 
-From the repository root in the `ht29_trek` environment, run the standalone module
-on the server. Its default is `HT29_TReK_AJ065G_salvaged`, the dataset used by the
+From the server checkout, submit one Slurm job for both timepoints. It activates
+`ht29_trek` and defaults to `HT29_TReK_AJ065G_salvaged`, the dataset used by the
 downstream perturbation-network analysis.
 
 ```bash
-python scripts/creb3_perturbation.py
+cd /groups/ac2248_gp/pd2853/projects/HT29_TReK
+mkdir -p logs
+sbatch slurms/run_creb3_perturbation.slurm
 ```
+
+The job requests one CPU, 8 GB of memory, and two hours. Follow its progress in
+`logs/ht29-creb3-<jobid>.out` and `.err`. The batch script accepts the same options
+as `python scripts/creb3_perturbation.py`. For a repeat run, pass
+`--output-dir results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/run2`
+after the Slurm script name to preserve earlier results.
 
 The module reads the existing notebook 02b primary single-guide pseudobulk
 signatures. Each value is the median guide log2 fold change relative to
