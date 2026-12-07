@@ -1,0 +1,55 @@
+Removed 42860 targets.
+Source dataset: HT29_TReK_AJ065G_salvaged
+Data root: /groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged
+Metacell signature: /groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/02b_pyviper_metacell_signature_generation/matrices/HT29_TReK_legacy_assigned_feature_name_pyviper_metacell_log2fc_signature.h5ad
+Integrated interactome: /groups/ac2248_gp/pd2853/data/MDA---Colon-Cancer-Colab/Celsius/pyviper/Celsius/Putative_Malignant/interactomes/pyviper_interactome_Celsius_Putative_Malignant_integrated_top100.tsv
+Interactome mode: external Celsius_Putative_Malignant_integrated_top100 shared across 1d and 4d
+Signature centering: none
+Signatures: 5,340
+Timepoints: 1d;4d
+Interactome edges retained after signature filtering: 564,940 / 607,800
+Signature genes retained: 15,081 / 31,350 (dropped 16,269)
+Activity output: /groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/VIPER_activity/HT29_TReK_metacell_Celsius_Putative_Malignant_integrated_top100_pyviper_activity.h5ad
+Protected notebook output remains unchanged: /groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/05b_metacell_viper_activity_inference/matrices/HT29_TReK_metacell_viper_activity.h5ad
+Overwrite requested: False
+Enrichment: area
+Method: None
+Expression-set filter: False
+Minimum targets per regulator: 30
+Workers: 1
+Batch size: 2,000
+Activity interpretation: negative values indicate reduced inferred activity after perturbation; positive values indicate increased inferred activity
+Preparing the association scores
+Computing regulons enrichment with aREA
+Using cpu for aREA calculations
+Rank transforming the data with averaged ranking
+Preparing the 1-tailed / 2-tailed matrices
+Tail prep using device=cpu
+Computing the likelihood matrix
+Computing the modes matrix
+Computing directed and undirected enrichment
+Enrichment using device=cpu
+Integrating enrichment
+Using cpu for aREA calculations
+Rank transforming the data with averaged ranking
+Preparing the 1-tailed / 2-tailed matrices
+Tail prep using device=cpu
+Computing the likelihood matrix
+Computing the modes matrix
+Computing directed and undirected enrichment
+Enrichment using device=cpu
+Integrating enrichment
+Using cpu for aREA calculations
+Rank transforming the data with averaged ranking
+Preparing the 1-tailed / 2-tailed matrices
+Tail prep using device=cpu
+Computing the likelihood matrix
+Computing the modes matrix
+Computing directed and undirected enrichment
+Enrichment using device=cpu
+Integrating enrichment
+Saved activity matrix: 5,340 signatures x 6,078 regulators
+Protein activity: /groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/VIPER_activity/HT29_TReK_metacell_Celsius_Putative_Malignant_integrated_top100_pyviper_activity.h5ad
+Compressed H5AD size: 239.55 MiB
+Interactome overlap: /groups/ac2248_gp/pd2853/projects/HT29_TReK/results/05b_metacell_viper_activity_inference/HT29_TReK_AJ065G_salvaged_Celsius_Putative_Malignant_integrated_top100/interactome_overlap_summary.tsv
+Run summary: /groups/ac2248_gp/pd2853/projects/HT29_TReK/results/05b_metacell_viper_activity_inference/HT29_TReK_AJ065G_salvaged_Celsius_Putative_Malignant_integrated_top100/pyviper_run_summary.tsv

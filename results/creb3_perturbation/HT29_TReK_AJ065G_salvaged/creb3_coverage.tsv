@@ -1,0 +1,9 @@
+source_dataset	timepoint	gene	designed_guides	observed_guides	rna_feature_present
+HT29_TReK_AJ065G_salvaged	1d	CREB3L1	3	3	True
+HT29_TReK_AJ065G_salvaged	1d	CREB3L2	3	3	True
+HT29_TReK_AJ065G_salvaged	1d	CREB3L3	0	0	True
+HT29_TReK_AJ065G_salvaged	1d	CREB3L4	3	3	True
+HT29_TReK_AJ065G_salvaged	4d	CREB3L1	3	3	True
+HT29_TReK_AJ065G_salvaged	4d	CREB3L2	3	2	True
+HT29_TReK_AJ065G_salvaged	4d	CREB3L3	0	0	True
+HT29_TReK_AJ065G_salvaged	4d	CREB3L4	3	3	True

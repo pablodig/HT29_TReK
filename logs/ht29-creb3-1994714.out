@@ -1,0 +1,25 @@
+Source dataset: HT29_TReK_AJ065G_salvaged
+Data root: /groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged
+tfs: 1,785 regulators loaded
+Total unique regulators loaded: 1,784
+TF annotations: human pyVIPER TFs
+RNA signature: /groups/ac2248_gp/pd2853/data/HT29_TReK_AJ065G_salvaged/analysis/02b_pyviper_metacell_signature_generation/matrices/HT29_TReK_legacy_assigned_feature_name_pyviper_metacell_log2fc_signature.h5ad
+5340 eligible guide-timepoints, 994 perturbed genes, 31350 RNA readouts
+TF view of perturbed genes: 628 retained, 366 outside the TF list
+TF view of RNA readouts: 1638 retained, 29712 outside the TF list
+timepoint    gene  designed_guides  observed_guides  rna_feature_present
+       1d CREB3L1                3                3                 True
+       1d CREB3L2                3                3                 True
+       1d CREB3L3                0                0                 True
+       1d CREB3L4                3                3                 True
+       4d CREB3L1                3                3                 True
+       4d CREB3L2                3                2                 True
+       4d CREB3L3                0                0                 True
+       4d CREB3L4                3                3                 True
+Saved /groups/ac2248_gp/pd2853/projects/HT29_TReK/results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_coverage.tsv
+Saved /groups/ac2248_gp/pd2853/projects/HT29_TReK/results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_incoming_genes_rna_1d_4d.png
+Saved /groups/ac2248_gp/pd2853/projects/HT29_TReK/results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_incoming_tfs_rna_1d_4d.png
+Saved /groups/ac2248_gp/pd2853/projects/HT29_TReK/results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_outgoing_genes_rna_1d_4d.png
+Saved /groups/ac2248_gp/pd2853/projects/HT29_TReK/results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_outgoing_tfs_rna_1d_4d.png
+Saved /groups/ac2248_gp/pd2853/projects/HT29_TReK/results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_rna_effects.tsv.gz
+Saved /groups/ac2248_gp/pd2853/projects/HT29_TReK/results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_within_family_rna_1d_4d.png
