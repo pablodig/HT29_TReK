@@ -1,0 +1,210 @@
+source_dataset	view	direction	selected_at	timepoint	perturbed_gene	responding_gene	median_log2fc	n_guides	n_down	n_up	perturbed_is_tf	responding_is_tf
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	4d	4d	ACAD8	CREB3L1	1.0008181	1	0	1	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	4d	4d	ACAD8	CREB3L4	-0.42086005	1	1	0	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	1d	1d	BTG1	CREB3L4	0.7304261	2	0	2	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	1d	4d	BTG1	CREB3L4	0.40013218	2	0	2	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	4d	1d	CHAF1A	CREB3L2	-0.15276064	3	2	1	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	4d	4d	CHAF1A	CREB3L2	1.0758665	3	0	3	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	1d	1d	E4F1	CREB3L1	-0.74462974	3	2	1	True	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	1d	4d	E4F1	CREB3L1	-0.54711324	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	1d	1d	GLI1	CREB3L4	-0.8363824	1	1	0	True	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	1d	4d	GLI1	CREB3L4	0.17554377	2	0	2	True	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	1d	1d	HABP4	CREB3L1	0.6064355	2	0	2	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	1d	4d	HABP4	CREB3L1	-0.50189155	3	2	1	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	1d	1d	IRF2BP2	CREB3L2	1.2070558	1	0	1	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	1d	4d	IRF2BP2	CREB3L2	-0.13425283	3	2	1	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	4d	1d	KLF5	CREB3L1	-0.08174115	2	1	1	True	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	4d	4d	KLF5	CREB3L1	-1.8520805	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	4d	1d	NELFCD	CREB3L2	0.27532348	3	0	3	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	4d	4d	NELFCD	CREB3L2	-0.5433619	3	2	1	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	1d	1d	NUFIP1	CREB3L2	-0.66937625	3	3	0	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	1d	4d	NUFIP1	CREB3L2	0.0026810598	3	1	2	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	4d	1d	PHTF2	CREB3L3	0.0	2	0	0	True	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	4d	4d	PHTF2	CREB3L3	0.08153433	2	0	1	True	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	4d	1d	RBM39	CREB3L4	-0.22797516	3	3	0	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	4d	4d	RBM39	CREB3L4	0.5836413	3	1	2	False	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	1d	1d	ZNF703	CREB3L3	0.128527	2	0	1	True	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	incoming	1d	4d	ZNF703	CREB3L3	0.0	3	0	0	True	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	4d	1d	CREB3L1	H1-5	-0.2337814	3	2	1	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	4d	4d	CREB3L1	H1-5	-0.8495883	3	2	1	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	1d	1d	CREB3L1	IGFL2-AS1	1.2418618	3	1	2	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	1d	4d	CREB3L1	IGFL2-AS1	0.52503794	3	1	2	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	4d	1d	CREB3L1	KRT17	0.2802794	3	1	2	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	4d	4d	CREB3L1	KRT17	1.0800325	3	1	2	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	1d	1d	CREB3L1	ZNF704	-1.1041288	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	1d	4d	CREB3L1	ZNF704	-0.21604657	3	2	1	True	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	1d	1d	CREB3L2	CCNB1	-0.81847614	3	2	1	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	1d	4d	CREB3L2	CCNB1	-0.27087852	2	2	0	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	1d	1d	CREB3L2	DKK1	1.8292942	3	1	2	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	1d	4d	CREB3L2	DKK1	0.70997286	2	1	1	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	4d	1d	CREB3L2	FGF19	-0.11913557	3	2	1	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	4d	4d	CREB3L2	FGF19	-1.1471143	2	2	0	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	4d	1d	CREB3L2	PRSS2	0.01289757	3	0	2	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	4d	4d	CREB3L2	PRSS2	1.1418471	2	0	2	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	1d	1d	CREB3L4	FAM83D	-1.7285283	3	3	0	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	1d	4d	CREB3L4	FAM83D	0.26892754	3	0	3	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	1d	1d	CREB3L4	HES6	1.1915394	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	1d	4d	CREB3L4	HES6	0.002556195	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	4d	1d	CREB3L4	MIR205HG	-0.88366675	3	2	1	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	4d	4d	CREB3L4	MIR205HG	-1.0773841	3	2	1	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	4d	1d	CREB3L4	PLD1	0.19600205	3	0	3	True	False
+HT29_TReK_AJ065G_salvaged	genes_peaks	outgoing	4d	4d	CREB3L4	PLD1	1.6096944	3	0	3	True	False
+HT29_TReK_AJ065G_salvaged	genes_persistent	incoming	1d,4d	1d	BTG1	CREB3L4	0.7304261	2	0	2	False	True
+HT29_TReK_AJ065G_salvaged	genes_persistent	incoming	1d,4d	4d	BTG1	CREB3L4	0.40013218	2	0	2	False	True
+HT29_TReK_AJ065G_salvaged	genes_persistent	incoming	1d,4d	1d	CITED4	CREB3L2	0.5875512	3	0	3	False	True
+HT29_TReK_AJ065G_salvaged	genes_persistent	incoming	1d,4d	4d	CITED4	CREB3L2	0.54449886	3	0	3	False	True
+HT29_TReK_AJ065G_salvaged	genes_persistent	incoming	1d,4d	1d	MAPK8IP1	CREB3L1	-0.36514768	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	genes_persistent	incoming	1d,4d	4d	MAPK8IP1	CREB3L1	-0.4478081	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	genes_persistent	incoming	1d,4d	1d	STAT2	CREB3L4	-0.36355847	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	genes_persistent	incoming	1d,4d	4d	STAT2	CREB3L4	-0.22334199	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	genes_persistent	incoming	1d,4d	1d	TAF1D	CREB3L2	-0.34601873	3	3	0	False	True
+HT29_TReK_AJ065G_salvaged	genes_persistent	incoming	1d,4d	4d	TAF1D	CREB3L2	-0.25501323	3	3	0	False	True
+HT29_TReK_AJ065G_salvaged	genes_persistent	incoming	1d,4d	1d	TCF7L2	CREB3L1	0.40946022	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	genes_persistent	incoming	1d,4d	4d	TCF7L2	CREB3L1	0.57643694	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	genes_persistent	outgoing	1d,4d	1d	CREB3L1	DPP4	0.44395715	3	0	3	True	False
+HT29_TReK_AJ065G_salvaged	genes_persistent	outgoing	1d,4d	4d	CREB3L1	DPP4	0.45048058	3	0	3	True	False
+HT29_TReK_AJ065G_salvaged	genes_persistent	outgoing	1d,4d	1d	CREB3L1	TMEM260	-0.49989197	3	3	0	True	False
+HT29_TReK_AJ065G_salvaged	genes_persistent	outgoing	1d,4d	4d	CREB3L1	TMEM260	-0.52227634	3	3	0	True	False
+HT29_TReK_AJ065G_salvaged	genes_persistent	outgoing	1d,4d	1d	CREB3L2	FAAP100	-0.5518175	3	3	0	True	False
+HT29_TReK_AJ065G_salvaged	genes_persistent	outgoing	1d,4d	4d	CREB3L2	FAAP100	-0.65445304	2	2	0	True	False
+HT29_TReK_AJ065G_salvaged	genes_persistent	outgoing	1d,4d	1d	CREB3L2	MAPK10	0.62878615	3	0	3	True	False
+HT29_TReK_AJ065G_salvaged	genes_persistent	outgoing	1d,4d	4d	CREB3L2	MAPK10	0.7153905	2	0	2	True	False
+HT29_TReK_AJ065G_salvaged	genes_persistent	outgoing	1d,4d	1d	CREB3L4	LINC01515	-0.7904271	3	3	0	True	False
+HT29_TReK_AJ065G_salvaged	genes_persistent	outgoing	1d,4d	4d	CREB3L4	LINC01515	-0.588617	3	3	0	True	False
+HT29_TReK_AJ065G_salvaged	genes_persistent	outgoing	1d,4d	1d	CREB3L4	TRAK2	0.39181045	3	0	3	True	False
+HT29_TReK_AJ065G_salvaged	genes_persistent	outgoing	1d,4d	4d	CREB3L4	TRAK2	0.50701755	3	0	3	True	False
+HT29_TReK_AJ065G_salvaged	overview	incoming	1d,4d	1d	BTG1	CREB3L4	0.7304261	2	0	2	False	True
+HT29_TReK_AJ065G_salvaged	overview	incoming	1d,4d	4d	BTG1	CREB3L4	0.40013218	2	0	2	False	True
+HT29_TReK_AJ065G_salvaged	overview	incoming	1d,4d	1d	CITED4	CREB3L2	0.5875512	3	0	3	False	True
+HT29_TReK_AJ065G_salvaged	overview	incoming	1d,4d	4d	CITED4	CREB3L2	0.54449886	3	0	3	False	True
+HT29_TReK_AJ065G_salvaged	overview	incoming	1d,4d	1d	MAPK8IP1	CREB3L1	-0.36514768	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	overview	incoming	1d,4d	4d	MAPK8IP1	CREB3L1	-0.4478081	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	overview	incoming	1d,4d	1d	STAT2	CREB3L4	-0.36355847	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	overview	incoming	1d,4d	4d	STAT2	CREB3L4	-0.22334199	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	overview	incoming	1d,4d	1d	TAF1D	CREB3L2	-0.34601873	3	3	0	False	True
+HT29_TReK_AJ065G_salvaged	overview	incoming	1d,4d	4d	TAF1D	CREB3L2	-0.25501323	3	3	0	False	True
+HT29_TReK_AJ065G_salvaged	overview	incoming	1d,4d	1d	TCF7L2	CREB3L1	0.40946022	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	overview	incoming	1d,4d	4d	TCF7L2	CREB3L1	0.57643694	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	overview	outgoing	1d,4d	1d	CREB3L1	DPP4	0.44395715	3	0	3	True	False
+HT29_TReK_AJ065G_salvaged	overview	outgoing	1d,4d	4d	CREB3L1	DPP4	0.45048058	3	0	3	True	False
+HT29_TReK_AJ065G_salvaged	overview	outgoing	1d,4d	1d	CREB3L1	TMEM260	-0.49989197	3	3	0	True	False
+HT29_TReK_AJ065G_salvaged	overview	outgoing	1d,4d	4d	CREB3L1	TMEM260	-0.52227634	3	3	0	True	False
+HT29_TReK_AJ065G_salvaged	overview	outgoing	1d,4d	1d	CREB3L2	FAAP100	-0.5518175	3	3	0	True	False
+HT29_TReK_AJ065G_salvaged	overview	outgoing	1d,4d	4d	CREB3L2	FAAP100	-0.65445304	2	2	0	True	False
+HT29_TReK_AJ065G_salvaged	overview	outgoing	1d,4d	1d	CREB3L2	MAPK10	0.62878615	3	0	3	True	False
+HT29_TReK_AJ065G_salvaged	overview	outgoing	1d,4d	4d	CREB3L2	MAPK10	0.7153905	2	0	2	True	False
+HT29_TReK_AJ065G_salvaged	overview	outgoing	1d,4d	1d	CREB3L4	LINC01515	-0.7904271	3	3	0	True	False
+HT29_TReK_AJ065G_salvaged	overview	outgoing	1d,4d	4d	CREB3L4	LINC01515	-0.588617	3	3	0	True	False
+HT29_TReK_AJ065G_salvaged	overview	outgoing	1d,4d	1d	CREB3L4	TRAK2	0.39181045	3	0	3	True	False
+HT29_TReK_AJ065G_salvaged	overview	outgoing	1d,4d	4d	CREB3L4	TRAK2	0.50701755	3	0	3	True	False
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	1d	CREB3L1	CREB3L2	0.103263535	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	4d	CREB3L1	CREB3L2	0.047773793	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	1d	CREB3L1	CREB3L3	0.0	3	0	1	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	4d	CREB3L1	CREB3L3	0.0	3	0	0	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	1d	CREB3L1	CREB3L4	0.16421923	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	4d	CREB3L1	CREB3L4	0.13423967	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	1d	CREB3L2	CREB3L1	0.03513083	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	4d	CREB3L2	CREB3L1	0.013794363	2	1	1	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	1d	CREB3L2	CREB3L3	0.0	3	0	0	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	4d	CREB3L2	CREB3L3	0.0	2	0	0	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	1d	CREB3L2	CREB3L4	0.009948021	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	4d	CREB3L2	CREB3L4	0.13647035	2	1	1	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	1d	CREB3L4	CREB3L1	0.071545966	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	4d	CREB3L4	CREB3L1	0.1296781	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	1d	CREB3L4	CREB3L2	-0.20663379	3	2	1	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	4d	CREB3L4	CREB3L2	-0.2721686	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	1d	CREB3L4	CREB3L3	0.0	3	0	0	True	True
+HT29_TReK_AJ065G_salvaged	overview	within_family	all measured	4d	CREB3L4	CREB3L3	0.0	3	0	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	1d	1d	BCLAF1	CREB3L4	0.6600335	1	0	1	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	1d	4d	BCLAF1	CREB3L4	0.4569171	2	0	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	1d	1d	E4F1	CREB3L1	-0.74462974	3	2	1	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	1d	4d	E4F1	CREB3L1	-0.54711324	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	1d	1d	GLI1	CREB3L4	-0.8363824	1	1	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	1d	4d	GLI1	CREB3L4	0.17554377	2	0	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	1d	1d	KLF2	CREB3L2	-0.6675122	3	2	1	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	1d	4d	KLF2	CREB3L2	0.084881335	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	4d	1d	KLF5	CREB3L1	-0.08174115	2	1	1	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	4d	4d	KLF5	CREB3L1	-1.8520805	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	4d	1d	PHTF2	CREB3L3	0.0	2	0	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	4d	4d	PHTF2	CREB3L3	0.08153433	2	0	1	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	4d	4d	TBL1X	CREB3L2	-0.50852245	1	1	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	4d	1d	YBX2	CREB3L1	0.15345971	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	4d	4d	YBX2	CREB3L1	0.81206876	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	4d	1d	ZFP36L2	CREB3L4	0.31495035	2	1	1	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	4d	4d	ZFP36L2	CREB3L4	-0.39423892	1	1	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	4d	1d	ZNF300	CREB3L4	0.017873544	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	4d	4d	ZNF300	CREB3L4	0.54684323	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	1d	1d	ZNF512B	CREB3L1	0.5100442	1	0	1	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	1d	4d	ZNF512B	CREB3L1	-0.37357235	1	1	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	4d	1d	ZNF596	CREB3L2	0.14544527	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	4d	4d	ZNF596	CREB3L2	0.99549043	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	1d	1d	ZNF703	CREB3L3	0.128527	2	0	1	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	1d	4d	ZNF703	CREB3L3	0.0	3	0	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	1d	1d	ZNF792	CREB3L2	0.72047806	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	incoming	1d	4d	ZNF792	CREB3L2	-0.16838926	2	2	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	4d	1d	CREB3L1	DDIT3	0.29627496	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	4d	4d	CREB3L1	DDIT3	-0.6292267	3	2	1	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	4d	1d	CREB3L1	HES4	-0.36933723	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	4d	4d	CREB3L1	HES4	0.6081253	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	1d	1d	CREB3L1	TSHZ2	0.83075464	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	1d	4d	CREB3L1	TSHZ2	0.23634233	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	1d	1d	CREB3L1	ZNF704	-1.1041288	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	1d	4d	CREB3L1	ZNF704	-0.21604657	3	2	1	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	1d	1d	CREB3L2	RELB	-0.6326332	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	1d	4d	CREB3L2	RELB	-0.34628123	2	2	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	4d	1d	CREB3L2	TRIM22	0.0	3	0	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	4d	4d	CREB3L2	TRIM22	0.7034818	2	0	1	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	1d	1d	CREB3L2	ZEB1	0.7030645	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	1d	4d	CREB3L2	ZEB1	-0.1838054	2	2	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	4d	1d	CREB3L2	ZNF282	-0.31432772	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	4d	4d	CREB3L2	ZNF282	-0.7390821	2	2	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	1d	1d	CREB3L4	HES6	1.1915394	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	1d	4d	CREB3L4	HES6	0.002556195	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	4d	1d	CREB3L4	HNF4A	0.15942945	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	4d	4d	CREB3L4	HNF4A	0.63834155	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	1d	1d	CREB3L4	TOP2A	-1.5993365	3	2	1	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	1d	4d	CREB3L4	TOP2A	0.2986691	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	4d	1d	CREB3L4	ZFYVE9	-0.05580357	3	2	1	True	True
+HT29_TReK_AJ065G_salvaged	tfs_peaks	outgoing	4d	4d	CREB3L4	ZFYVE9	-0.54615057	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	incoming	1d,4d	1d	AEBP2	CREB3L4	0.35574338	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	incoming	1d,4d	4d	AEBP2	CREB3L4	0.40960425	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	incoming	1d,4d	1d	MAPK8IP1	CREB3L1	-0.36514768	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	incoming	1d,4d	4d	MAPK8IP1	CREB3L1	-0.4478081	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	incoming	1d,4d	1d	STAT2	CREB3L4	-0.36355847	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	incoming	1d,4d	4d	STAT2	CREB3L4	-0.22334199	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	incoming	1d,4d	1d	TCF7L2	CREB3L1	0.40946022	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	incoming	1d,4d	4d	TCF7L2	CREB3L1	0.57643694	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	incoming	1d,4d	1d	ZFYVE28	CREB3L2	0.48376456	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	incoming	1d,4d	4d	ZFYVE28	CREB3L2	0.4383477	2	0	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	incoming	1d,4d	1d	ZSWIM3	CREB3L2	-0.27979928	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	incoming	1d,4d	4d	ZSWIM3	CREB3L2	-0.1929346	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	outgoing	1d,4d	1d	CREB3L1	TEAD2	0.24525751	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	outgoing	1d,4d	4d	CREB3L1	TEAD2	0.31316972	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	outgoing	1d,4d	1d	CREB3L1	ZNF692	-0.23974015	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	outgoing	1d,4d	4d	CREB3L1	ZNF692	-0.29770535	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	outgoing	1d,4d	1d	CREB3L2	ZNF695	-0.3827325	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	outgoing	1d,4d	4d	CREB3L2	ZNF695	-0.48830888	2	2	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	outgoing	1d,4d	1d	CREB3L2	ZNF780B	0.43102387	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	outgoing	1d,4d	4d	CREB3L2	ZNF780B	0.32095492	2	0	2	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	outgoing	1d,4d	1d	CREB3L4	HOXB8	0.40614092	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	outgoing	1d,4d	4d	CREB3L4	HOXB8	0.22625034	3	0	3	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	outgoing	1d,4d	1d	CREB3L4	KLF16	-0.36172014	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	tfs_persistent	outgoing	1d,4d	4d	CREB3L4	KLF16	-0.5420173	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	1d	CREB3L1	CREB3L2	0.103263535	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	4d	CREB3L1	CREB3L2	0.047773793	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	1d	CREB3L1	CREB3L3	0.0	3	0	1	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	4d	CREB3L1	CREB3L3	0.0	3	0	0	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	1d	CREB3L1	CREB3L4	0.16421923	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	4d	CREB3L1	CREB3L4	0.13423967	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	1d	CREB3L2	CREB3L1	0.03513083	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	4d	CREB3L2	CREB3L1	0.013794363	2	1	1	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	1d	CREB3L2	CREB3L3	0.0	3	0	0	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	4d	CREB3L2	CREB3L3	0.0	2	0	0	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	1d	CREB3L2	CREB3L4	0.009948021	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	4d	CREB3L2	CREB3L4	0.13647035	2	1	1	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	1d	CREB3L4	CREB3L1	0.071545966	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	4d	CREB3L4	CREB3L1	0.1296781	3	1	2	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	1d	CREB3L4	CREB3L2	-0.20663379	3	2	1	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	4d	CREB3L4	CREB3L2	-0.2721686	3	3	0	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	1d	CREB3L4	CREB3L3	0.0	3	0	0	True	True
+HT29_TReK_AJ065G_salvaged	within_family	within_family	all measured	4d	CREB3L4	CREB3L3	0.0	3	0	0	True	True

@@ -291,9 +291,58 @@ uses the 06b on-target RNA export. To reproduce it locally, run
 `python scripts/creb3_perturbation.py --guide-qc-only --output-dir /tmp/creb3-guide-qc`
 with a fresh output directory.
 
-One prior result to check in the within-family heatmap is whether CREB3L4 RNA
-falls after CREB3L1 knockdown. Asada et al. observed reduced CREB3L4 induction
-in butyrate-treated LS174T colon cancer cells. Agreement in HT29 would extend
-that observation to another cell line and perturbation context. Direct binding
-and proteolytic activation of the TF require independent measurements.
-[Asada et al., Figure 6](https://pmc.ncbi.nlm.nih.gov/articles/PMC3318704/#F6)
+### Directed CREB3 networks
+
+The [network overview](results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_network_overview_rna_1d_4d.png)
+connects the four paralogs and their persistent external partners in one graph per
+timepoint. Each external partner is chosen from the all-gene ranking below, up to
+one per sign and direction per paralog. Every measured nonzero between-paralog
+response is shown. Exact effects and guide counts for each view are in the
+[network edge table](results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_network_edges_1d_4d.tsv).
+
+Read each arrow from the silenced gene to the responding transcript. Blue indicates
+lower RNA after knockdown, consistent with the source supporting the readout’s
+expression. Red indicates higher RNA after knockdown, consistent with the source
+restraining its expression. Either response can arise indirectly. Two consecutive
+arrows join separate knockdowns, so they leave mediation through the middle gene open.
+
+| Partners | Largest responses at either endpoint | Same direction at both endpoints |
+| --- | --- | --- |
+| All genes | [Peak network](results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_network_genes_peaks_rna_1d_4d.png) | [Persistent network](results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_network_genes_persistent_rna_1d_4d.png) |
+| Human pyVIPER TFs | [Peak TF network](results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_network_tfs_peaks_rna_1d_4d.png) | [Persistent TF network](results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_network_tfs_persistent_rna_1d_4d.png) |
+
+The peak networks nominate the largest increase and decrease per paralog, direction,
+and timepoint, then show those pairs at both endpoints. The persistent networks
+rank pairs with the same nonzero sign at both endpoints. They prioritize pairs
+where all guides agree (at least two at each endpoint), then rank by the smaller
+absolute median log2FC. These are display rankings. The full effects table retains
+every measurement. Each arrow label gives its median and the fraction of guides
+with that sign. The [within-family network](results/creb3_perturbation/HT29_TReK_AJ065G_salvaged/creb3_network_within_family_rna_1d_4d.png)
+shows every nonzero off-diagonal paralog response.
+
+The full Slurm job draws these networks automatically. To redraw them locally from
+the saved tables, choose a fresh destination. Set `--network-per-sign` to show
+more partners, or pass the same options to the Slurm script.
+
+```bash
+python scripts/creb3_perturbation.py --network-only --output-dir /tmp/creb3-networks
+```
+
+### Findings in HT29
+
+TCF7L2 knockdown raised CREB3L1 RNA (+0.41 and +0.58 log2FC at 24 and 96 h).
+CREB3L1 knockdown raised both TEAD2 (+0.25, +0.31) and DPP4 (+0.44, +0.45).
+All three guides agreed on each response at both endpoints. CREB3L4 knockdown
+produced a time-dependent response in FAM83D (−1.73, +0.27), also with agreement
+across all three guides at each endpoint.
+
+Within the family, CREB3L4 knockdown lowered CREB3L2 RNA (−0.21, −0.27).
+CREB3L1 knockdown produced small increases in CREB3L4 RNA (+0.16, +0.13), with
+two of three guides increasing it at both endpoints. The decrease in CREB3L4
+induction reported during butyrate-induced differentiation in LS174T cells
+therefore did not recur in this HT29 screen. [Asada et al., Figure 6](https://pmc.ncbi.nlm.nih.gov/articles/PMC3318704/)
+
+CREB3L3 RNA was assayed. Four of 979 external knockdowns at 24 h and two of 977
+at 96 h yielded a nonzero median for it. None recurred at both endpoints, and
+each came from one positive guide paired with a zero guide. The library had no
+CREB3L3 knockdown for measuring outgoing effects.

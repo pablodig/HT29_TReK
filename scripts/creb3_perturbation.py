@@ -3,6 +3,7 @@
 Run from the checkout with python scripts/creb3_perturbation.py. The default
 dataset matches the downstream 06b–08b analyses. Use --guide-qc-only to plot
 on-target RNA measurements from the tracked 06b export without the server H5AD.
+Use --network-only to draw directed networks from previously exported results.
 """
 import argparse
 import os
@@ -266,16 +267,27 @@ def main():
     parser.add_argument("--output-dir", type=Path, help="Default: results/creb3_perturbation/<dataset>")
     parser.add_argument("--top-per-sign", type=int, default=3, help="Display limit per focal gene and sign")
     parser.add_argument("--tf-list", type=Path, help="Optional TF annotations, one human gene symbol per line")
-    parser.add_argument("--guide-qc-only", action="store_true", help="Plot the tracked 06b on-target guide effects")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--guide-qc-only", action="store_true", help="Plot the tracked 06b on-target guide effects")
+    mode.add_argument("--network-only", nargs="?", const="", metavar="EFFECTS_TSV",
+                      help="Draw networks from the saved effect and coverage tables; defaults to this dataset's results")
+    parser.add_argument("--network-per-sign", type=int, default=1,
+                        help="Maximum partners per sign, focal gene and direction in each network ranking")
     args = parser.parse_args()
-    if args.top_per_sign < 1:
-        parser.error("--top-per-sign must be positive")
+    if args.top_per_sign < 1 or args.network_per_sign < 1:
+        parser.error("Display limits must be positive")
 
     data_root = args.data_base / args.source_dataset
-    output = args.output_dir or PROJECT_ROOT / "results/creb3_perturbation" / args.source_dataset
+    dataset_results = PROJECT_ROOT / "results/creb3_perturbation" / args.source_dataset
+    output = args.output_dir or dataset_results
     print(f"Source dataset: {args.source_dataset}\nData root: {data_root}")
-    reference = pd.read_csv(PROJECT_ROOT / "preprocessing/config/TREK_HT29_Feature_ref_xt.csv", usecols=["name"])
-    design_counts = reference["name"].drop_duplicates().str.rsplit("-", n=1).str[0].value_counts()
+    if __package__:
+        from .creb3_network import load_network_inputs, write_networks
+    else:
+        from creb3_network import load_network_inputs, write_networks
+    if args.network_only is None:
+        reference = pd.read_csv(PROJECT_ROOT / "preprocessing/config/TREK_HT29_Feature_ref_xt.csv", usecols=["name"])
+        design_counts = reference["name"].drop_duplicates().str.rsplit("-", n=1).str[0].value_counts()
 
     if args.guide_qc_only:
         guide_file = (PROJECT_ROOT / "results/06b_metacells_apparent_protein_activity_turnover"
@@ -284,6 +296,10 @@ def main():
             parser.error(f"Missing 06b guide export for the selected dataset: {guide_file}")
         guides = pd.read_csv(guide_file, sep="\t", usecols=["timepoint", TARGET, GUIDE, "expression_effect_log2fc"])
         print(f"Guide self-effects: {guide_file}")
+    elif args.network_only is not None:
+        effect_file = Path(args.network_only) if args.network_only else dataset_results / "creb3_rna_effects.tsv.gz"
+        print(f"Network input: {effect_file}")
+        effects, coverage = load_network_inputs(effect_file, args.source_dataset)
     else:
         signature = data_root / SIGNATURE
         if not signature.is_file():
@@ -310,11 +326,13 @@ def main():
             fig.savefig(stage / "creb3_on_target_guide_rna_1d_4d.png", dpi=180)
             plt.close(fig)
         else:
-            write_figures(effects, stage, args.top_per_sign, args.source_dataset)
-            effects.insert(0, "source_dataset", args.source_dataset)
-            coverage.insert(0, "source_dataset", args.source_dataset)
-            effects.sort_values(KEYS).to_csv(stage / "creb3_rna_effects.tsv.gz", sep="\t", index=False)
-            coverage.to_csv(stage / "creb3_coverage.tsv", sep="\t", index=False)
+            write_networks(effects, coverage, stage, FAMILY, TIMEPOINTS, args.source_dataset, args.network_per_sign)
+            if args.network_only is None:
+                write_figures(effects, stage, args.top_per_sign, args.source_dataset)
+                effects.insert(0, "source_dataset", args.source_dataset)
+                coverage.insert(0, "source_dataset", args.source_dataset)
+                effects.sort_values(KEYS).to_csv(stage / "creb3_rna_effects.tsv.gz", sep="\t", index=False)
+                coverage.to_csv(stage / "creb3_coverage.tsv", sep="\t", index=False)
         existing = [p.name for p in stage.iterdir() if (output / p.name).exists()]
         if existing:
             parser.error(f"Use a fresh --output-dir to preserve existing outputs: {', '.join(sorted(existing))}")
